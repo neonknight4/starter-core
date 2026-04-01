@@ -71,6 +71,12 @@ Podržane JVM system properties:
 - `-Dstarter.db.username=...`
 - `-Dstarter.db.password=...`
 
+Podržan je i lokalni fajl za development:
+
+- [`src/main/resources/local-db.properties.example`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/resources/local-db.properties.example)
+- stvarni lokalni fajl je `src/main/resources/local-db.properties`
+- `local-db.properties` je ignorisan kroz Git i ne ide na remote
+
 Za tvoj lokalni setup koristi ove vrednosti:
 
 ```bash
@@ -80,6 +86,13 @@ STARTER_DB_PASSWORD='<db_password>'
 ```
 
 Ako ove vrednosti nisu postavljene, aplikacija pada nazad na vrednosti iz [`web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml), ali taj fajl sada ostaje bez tajni da bi bezbedno išao na Git.
+
+Redosled učitavanja konfiguracije je:
+
+1. environment varijable
+2. JVM system properties
+3. `local-db.properties`
+4. `web.xml`
 
 SQL fajlove izvršavaš ručno redom iz foldera [`db/mysql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql).
 

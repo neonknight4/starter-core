@@ -1,6 +1,7 @@
 /target/
 /nbproject/private/
 /nb-configuration.xml
+/src/main/resources/local-db.properties
 /.idea/
 /.vscode/
 *.iml

@@ -1,0 +1,3 @@
+starter.db.url=jdbc:mysql://localhost:3306/db_init?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Belgrade
+starter.db.username=mihailo
+starter.db.password=<db_password>

@@ -1,5 +1,8 @@
 package com.itsinbox.starter.config;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -9,6 +12,7 @@ public class AppConfig implements ServletContextListener {
     private static String dbUrl;
     private static String dbUsername;
     private static String dbPassword;
+    private static final Properties LOCAL_PROPERTIES = loadLocalProperties();
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -50,7 +54,24 @@ public class AppConfig implements ServletContextListener {
             return systemValue;
         }
 
+        String localValue = trimToNull(LOCAL_PROPERTIES.getProperty(systemPropertyKey));
+        if (localValue != null) {
+            return localValue;
+        }
+
         return trimToNull(fallback);
+    }
+
+    private static Properties loadLocalProperties() {
+        Properties properties = new Properties();
+        try (InputStream inputStream = AppConfig.class.getClassLoader().getResourceAsStream("local-db.properties")) {
+            if (inputStream != null) {
+                properties.load(inputStream);
+            }
+        } catch (IOException ex) {
+            throw new IllegalStateException("Unable to load local-db.properties.", ex);
+        }
+        return properties;
     }
 
     private String trimToNull(String value) {
