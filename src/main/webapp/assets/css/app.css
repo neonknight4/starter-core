@@ -1,0 +1,110 @@
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #f5f7fb 0%, #eef3ff 100%);
+    color: #1f2937;
+}
+
+a {
+    color: #1746a2;
+}
+
+.page-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 20px;
+}
+
+.panel {
+    background: #ffffff;
+    border: 1px solid #dbe2ef;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 16px 40px rgba(23, 70, 162, 0.08);
+}
+
+.panel-narrow {
+    max-width: 560px;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #1746a2;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input,
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #c7d2e6;
+    border-radius: 10px;
+    box-sizing: border-box;
+    background: #fbfcff;
+}
+
+.button,
+button,
+input[type="submit"] {
+    display: inline-block;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #1746a2;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.button-secondary {
+    background: #2f6fed;
+}
+
+.alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
+
+.alert-error {
+    background: #fff1f2;
+    color: #b42318;
+    border: 1px solid #fecdd3;
+}
+
+.muted {
+    color: #667085;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.info-grid strong,
+.info-grid span {
+    display: block;
+}

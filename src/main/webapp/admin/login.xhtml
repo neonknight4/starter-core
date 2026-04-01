@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html">
+<h:head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css" />
+</h:head>
+<h:body>
+    <main class="page-shell">
+        <section class="panel panel-narrow">
+            <span class="eyebrow">Admin Area</span>
+            <h1>Admin / Superadmin Login</h1>
+            <h:form styleClass="stack">
+                <h:messages globalOnly="true" styleClass="alert alert-error"/>
+
+                <h:outputLabel for="email" value="Email" />
+                <h:inputText id="email" value="#{adminLoginBean.email}" required="true" styleClass="input" />
+
+                <h:outputLabel for="password" value="Password" />
+                <h:inputSecret id="password" value="#{adminLoginBean.password}" required="true" styleClass="input" redisplay="true" />
+
+                <h:commandButton value="Login" action="#{adminLoginBean.login()}" styleClass="button" />
+            </h:form>
+            <p class="muted"><a href="#{request.contextPath}/index.jsp">Nazad na pocetnu</a></p>
+        </section>
+    </main>
+</h:body>
+</html>

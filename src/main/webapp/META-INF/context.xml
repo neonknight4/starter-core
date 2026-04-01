@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context path="">
+  <Resource auth="Container" driverClassName="com.mysql.cj.jdbc.Driver" maxIdle="10" maxTotal="20" maxWaitMillis="10000" name="jdbc/starterDb" password="your_password" type="javax.sql.DataSource" url="jdbc:mysql://localhost:3306/your_database?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=Europe/Belgrade" username="your_user"/>
+</Context>

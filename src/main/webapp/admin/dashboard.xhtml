@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html">
+<h:head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css" />
+</h:head>
+<h:body>
+    <main class="page-shell">
+        <section class="panel">
+            <span class="eyebrow">Dashboard</span>
+            <h1>Admin Dashboard</h1>
+            <div class="info-grid">
+                <div>
+                    <span class="muted">Ime</span>
+                    <strong>#{adminLoginBean.currentUser.fullName}</strong>
+                </div>
+                <div>
+                    <span class="muted">Email</span>
+                    <strong>#{adminLoginBean.currentUser.email}</strong>
+                </div>
+                <div>
+                    <span class="muted">Rola</span>
+                    <strong>#{adminLoginBean.displayRole}</strong>
+                </div>
+            </div>
+            <p>Ovo je početni dashboard za admin i superadmin flow.</p>
+            <h:outputLink value="#{request.contextPath}/logout" styleClass="button">Logout</h:outputLink>
+        </section>
+    </main>
+</h:body>
+</html>

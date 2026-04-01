@@ -1,0 +1,39 @@
+package com.itsinbox.starter.web;
+
+import com.itsinbox.starter.model.User;
+import com.itsinbox.starter.service.AuthService;
+import java.io.IOException;
+import java.sql.SQLException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet(name = "LoginServlet", urlPatterns = "/login")
+public class LoginServlet extends HttpServlet {
+    private final AuthService authService = new AuthService();
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
+
+        try {
+            User user = authService.loginAnyUser(email, password);
+            if (user == null) {
+                request.setAttribute("errorMessage", "Pogresan login ili sifra.");
+                request.getRequestDispatcher("/login.jsp").forward(request, response);
+                return;
+            }
+
+            HttpSession session = request.getSession(true);
+            session.setAttribute(SessionKeys.CURRENT_USER, user);
+            response.sendRedirect(request.getContextPath() + "/user/home.jsp");
+        } catch (SQLException ex) {
+            throw new ServletException("Login failed.", ex);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+/target/
+/nbproject/private/
+/nb-configuration.xml
+/.idea/
+/.vscode/
+*.iml
+*.log
+*.tmp
+*.swp
+.DS_Store

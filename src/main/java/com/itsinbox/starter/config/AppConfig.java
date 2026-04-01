@@ -1,0 +1,63 @@
+package com.itsinbox.starter.config;
+
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+
+public class AppConfig implements ServletContextListener {
+    private static String dbJndiName;
+    private static String dbUrl;
+    private static String dbUsername;
+    private static String dbPassword;
+
+    @Override
+    public void contextInitialized(ServletContextEvent sce) {
+        ServletContext context = sce.getServletContext();
+        dbJndiName = resolve("STARTER_DB_JNDI", "starter.db.jndi", context.getInitParameter("app.db.jndi"));
+        dbUrl = resolve("STARTER_DB_URL", "starter.db.url", context.getInitParameter("app.db.url"));
+        dbUsername = resolve("STARTER_DB_USERNAME", "starter.db.username", context.getInitParameter("app.db.username"));
+        dbPassword = resolve("STARTER_DB_PASSWORD", "starter.db.password", context.getInitParameter("app.db.password"));
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent sce) {
+    }
+
+    public static String getDbJndiName() {
+        return dbJndiName;
+    }
+
+    public static String getDbUrl() {
+        return dbUrl;
+    }
+
+    public static String getDbUsername() {
+        return dbUsername;
+    }
+
+    public static String getDbPassword() {
+        return dbPassword;
+    }
+
+    private String resolve(String envKey, String systemPropertyKey, String fallback) {
+        String envValue = trimToNull(System.getenv(envKey));
+        if (envValue != null) {
+            return envValue;
+        }
+
+        String systemValue = trimToNull(System.getProperty(systemPropertyKey));
+        if (systemValue != null) {
+            return systemValue;
+        }
+
+        return trimToNull(fallback);
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+}

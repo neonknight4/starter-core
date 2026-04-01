@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>starter-core</display-name>
+
+    <context-param>
+        <param-name>jakarta.faces.PROJECT_STAGE</param-name>
+        <param-value>Development</param-value>
+    </context-param>
+    <context-param>
+        <param-name>app.db.jndi</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>app.db.url</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>app.db.username</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>app.db.password</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <listener>
+        <listener-class>com.itsinbox.starter.config.AppConfig</listener-class>
+    </listener>
+
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.itsinbox.starter.web.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+</web-app>
