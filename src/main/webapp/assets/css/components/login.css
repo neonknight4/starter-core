@@ -1,0 +1,212 @@
+.login-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: var(--bg-0);
+}
+
+.login-form-side {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 56px;
+  position: relative;
+  min-width: 0;
+}
+
+.login-shell {
+  max-width: 380px;
+  width: 100%;
+  margin: auto;
+  padding: 40px 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  margin-bottom: 48px;
+}
+
+.login-logo svg { flex-shrink: 0; }
+
+.login-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.login-logo-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.login-logo-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.login-heading { font-size: 28px; font-weight: 500; letter-spacing: -0.025em; }
+.login-sub { margin-top: 10px; font-size: 14px; color: var(--text-secondary); }
+
+.login-form {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-switch {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.login-footer {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-quaternary);
+  letter-spacing: 0.02em;
+  padding-top: 24px;
+  margin-top: auto;
+}
+
+.login-footer a { color: inherit; }
+
+.login-side-panel {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+}
+
+.deco-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deco-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.deco-card {
+  position: relative;
+  z-index: 2;
+  width: 340px;
+  padding: 26px 28px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.deco-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.deco-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+}
+
+.deco-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.deco-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.deco-stats {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.deco-stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.deco-stat-value { font-size: 18px; font-weight: 500; margin-top: 6px; letter-spacing: -0.02em; }
+.deco-stat-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+.deco-orb {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+  top: 15%;
+  left: 10%;
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.deco-orb-2 {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.72 0.16 268 / 0.08) 0%, transparent 70%);
+  bottom: 10%;
+  right: 10%;
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.deco-bottom {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-quaternary);
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 900px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-side-panel { display: none; }
+}

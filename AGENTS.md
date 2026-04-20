@@ -27,8 +27,8 @@ Projekat služi kao baza za buduće aplikacije i zato izmene moraju da ostanu:
 5. Seed podaci treba da budu u posebnom `seed` fajlu, odvojeno od `create table`.
 6. Ne menjati postojeće SQL fajlove retroaktivno ako su već primenjeni u bazi.
 7. Za novu tabelu dodavati novi numerisani fajl, ne dopisivati sve u jedan `schema.sql`.
-8. Stilovi idu u zasebne CSS fajlove pod `src/main/webapp/assets/css`.
-9. Novi UI ekrani moraju da koriste postojeću strukturu stilova ili da prošire CSS fajlove umesto inline stilova.
+8. Stilovi se organizuju modularno u više CSS fajlova pod `src/main/webapp/assets/css`, grupisano po odgovornosti.
+9. Novi UI ekrani moraju da koriste postojeću CSS strukturu ili da prošire odgovarajuće module umesto inline stilova.
 10. Ako se menja login ili autorizacija, mora da se dokumentuje koji tip korisnika ide na koju stranu.
 11. Ako se menja konekcija ka bazi, mora da se ažuriraju i [`README.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/README.md) i eventualni datasource primeri poput [`context.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/META-INF/context.xml).
 12. Tajne vrednosti ne smeju da ostanu u fajlovima koji idu na Git.

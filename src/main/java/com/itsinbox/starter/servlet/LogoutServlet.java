@@ -1,4 +1,4 @@
-package com.itsinbox.starter.web;
+package com.itsinbox.starter.servlet;
 
 import java.io.IOException;
 import jakarta.servlet.ServletException;

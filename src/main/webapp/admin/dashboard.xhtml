@@ -1,32 +1,184 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="jakarta.faces.html">
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      lang="sr">
 <h:head>
-    <title>Admin Dashboard</title>
-    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css" />
+    <title>Admin Dashboard — Starter Core</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
 </h:head>
 <h:body>
-    <main class="page-shell">
-        <section class="panel">
-            <span class="eyebrow">Dashboard</span>
-            <h1>Admin Dashboard</h1>
-            <div class="info-grid">
-                <div>
-                    <span class="muted">Ime</span>
-                    <strong>#{adminLoginBean.currentUser.fullName}</strong>
-                </div>
-                <div>
-                    <span class="muted">Email</span>
-                    <strong>#{adminLoginBean.currentUser.email}</strong>
-                </div>
-                <div>
-                    <span class="muted">Rola</span>
-                    <strong>#{adminLoginBean.displayRole}</strong>
-                </div>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+            <div class="sidebar-header-text">
+                <span class="sidebar-name">starter core</span>
+                <span class="sidebar-role-label mono">admin</span>
             </div>
-            <p>Ovo je početni dashboard za admin i superadmin flow.</p>
-            <h:outputLink value="#{request.contextPath}/logout" styleClass="button">Logout</h:outputLink>
-        </section>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section mono">MENU</div>
+
+            <a href="#" class="nav-item">
+                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
+                Pregled
+            </a>
+
+            <a href="#" class="nav-item nav-item--active">
+                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                Korisnici
+            </a>
+
+            <a href="#" class="nav-item">
+                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
+                Podešavanja
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+                <div class="user-chip">
+                <div class="avatar mono">#{adminDashboardBean.getInitials(adminLoginBean.currentUser)}</div>
+                <div class="user-chip-info">
+                    <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
+                    <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
+                </div>
+                <h:outputLink value="#{request.contextPath}/logout" styleClass="logout-btn" title="Odjava">
+                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
+                </h:outputLink>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="shell-main">
+
+        <header class="page-header">
+            <h1 class="page-title">Korisnici</h1>
+            <p class="page-subtitle">Upravljanje korisničkim nalozima i pristupom.</p>
+        </header>
+
+        <div class="page-content">
+            <div class="gap-grid">
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-label-row">
+                            <span class="stat-dot status-active"></span>
+                            <div class="stat-label">Ukupno korisnika</div>
+                        </div>
+                        <div class="stat-value tnum">#{adminDashboardBean.totalUsers}</div>
+                        <div class="stat-trend">Svi nalozi u sistemu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label-row">
+                            <span class="stat-dot status-active"></span>
+                            <div class="stat-label">Aktivni</div>
+                        </div>
+                        <div class="stat-value tnum">#{adminDashboardBean.activeUsers}</div>
+                        <div class="stat-trend">Mogu da se uloguju</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label-row">
+                            <span class="stat-dot"></span>
+                            <div class="stat-label">Admin nalozi</div>
+                        </div>
+                        <div class="stat-value tnum">#{adminDashboardBean.adminUsers}</div>
+                        <div class="stat-trend">ADMIN i SUPERADMIN</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label-row">
+                            <span class="stat-dot"></span>
+                            <div class="stat-label">Regular user</div>
+                        </div>
+                        <div class="stat-value tnum">#{adminDashboardBean.regularUsers}</div>
+                        <div class="stat-trend">User portal nalozi</div>
+                    </div>
+                </div>
+
+                <!-- Admin profile info panel -->
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="welcome-eyebrow mono">Ulogovani kao</div>
+                        <div class="info-grid">
+                            <div>
+                                <div class="info-item-label mono">Ime i prezime</div>
+                                <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                            </div>
+                            <div>
+                                <div class="info-item-label mono">Email</div>
+                                <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
+                            </div>
+                            <div>
+                                <div class="info-item-label mono">Uloga</div>
+                                <div class="info-item-value">#{adminLoginBean.displayRole}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="info-item-label mono">Pregled naloga</div>
+                            <div class="info-item-value">Lista korisnika iz baze</div>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Korisnik</th>
+                                    <th>Uloga</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:repeat value="#{adminDashboardBean.users}" var="user">
+                                    <tr>
+                                        <td>
+                                            <div class="cell-user">
+                                                <div class="table-avatar mono">#{adminDashboardBean.getInitials(user)}</div>
+                                                <div>
+                                                    <div class="cell-user-name">#{user.fullName}</div>
+                                                    <div class="cell-user-email">#{user.email}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="#{adminDashboardBean.getRoleBadgeClass(user)}">
+                                                #{adminDashboardBean.getRoleLabel(user)}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge">
+                                                <span class="#{adminDashboardBean.getStatusDotClass(user)}"></span>
+                                                #{adminDashboardBean.getStatusLabel(user)}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">
+                        <div class="table-count">Ukupno prikazano: #{adminDashboardBean.totalUsers}</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </main>
+
+</div>
+
 </h:body>
 </html>

@@ -1,28 +1,107 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="jakarta.faces.html">
+      xmlns:h="jakarta.faces.html"
+      lang="sr">
 <h:head>
-    <title>Admin Login</title>
-    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css" />
+    <title>Admin Login — Starter Core</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
 </h:head>
-<h:body>
-    <main class="page-shell">
-        <section class="panel panel-narrow">
-            <span class="eyebrow">Admin Area</span>
-            <h1>Admin / Superadmin Login</h1>
-            <h:form styleClass="stack">
-                <h:messages globalOnly="true" styleClass="alert alert-error"/>
+<h:body styleClass="grain">
 
-                <h:outputLabel for="email" value="Email" />
-                <h:inputText id="email" value="#{adminLoginBean.email}" required="true" styleClass="input" />
+<div class="login-page">
 
-                <h:outputLabel for="password" value="Password" />
-                <h:inputSecret id="password" value="#{adminLoginBean.password}" required="true" styleClass="input" redisplay="true" />
+    <!-- Left: form -->
+    <div class="login-form-side">
+        <div class="login-shell">
 
-                <h:commandButton value="Login" action="#{adminLoginBean.login()}" styleClass="button" />
+            <!-- Logo -->
+            <div class="login-logo">
+                <svg width="28" height="28"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+                <div class="login-logo-text">
+                    <span class="login-logo-name">starter core</span>
+                    <span class="login-logo-sub mono">admin console</span>
+                </div>
+            </div>
+
+            <h1 class="login-heading">Dobrodošao nazad</h1>
+            <p class="login-sub">Prijavi se na admin konzolu.</p>
+
+            <h:form styleClass="login-form">
+
+                <h:messages globalOnly="true" styleClass="alert-error" layout="table"/>
+
+                <div class="field-group">
+                    <div class="field-header">
+                        <h:outputLabel for="email" styleClass="field-label" value="Email adresa"/>
+                    </div>
+                    <h:inputText id="email" value="#{adminLoginBean.email}"
+                                 styleClass="field-input"
+                                 required="true"
+                                 autocomplete="email"/>
+                </div>
+
+                <div class="field-group">
+                    <div class="field-header">
+                        <h:outputLabel for="password" styleClass="field-label" value="Lozinka"/>
+                    </div>
+                    <h:inputSecret id="password" value="#{adminLoginBean.password}"
+                                   styleClass="field-input"
+                                   required="true"
+                                   autocomplete="current-password"/>
+                </div>
+
+                <h:commandButton value="Prijavi se" action="#{adminLoginBean.login()}"
+                                 styleClass="btn-primary"/>
+
             </h:form>
-            <p class="muted"><a href="#{request.contextPath}/index.jsp">Nazad na pocetnu</a></p>
-        </section>
-    </main>
+
+        </div>
+
+        <footer class="login-footer">
+            <span class="mono">v0.1.0</span>
+            <span>·</span>
+            <a href="#{request.contextPath}/index.jsp">Početna</a>
+        </footer>
+    </div>
+
+    <!-- Right: decorative panel -->
+    <div class="login-side-panel">
+        <div class="deco-wrap">
+            <div class="deco-grid"></div>
+
+            <div class="deco-card">
+                <div class="deco-card-header">
+                    <div class="deco-dot"></div>
+                    <span class="deco-status mono">system · online</span>
+                </div>
+                <p class="deco-desc">
+                    Pristup admin konzoli: upravljanje korisnicima, pregled sistemskih podataka i konfiguracija.
+                </p>
+                <div class="deco-stats">
+                    <div>
+                        <div class="deco-stat-label mono">Sesije</div>
+                        <div class="deco-stat-value">24h</div>
+                        <div class="deco-stat-sub">Rolling auth</div>
+                    </div>
+                    <div>
+                        <div class="deco-stat-label mono">Enkripcija</div>
+                        <div class="deco-stat-value">AES-256</div>
+                        <div class="deco-stat-sub">U tranzitu</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="deco-orb"></div>
+            <div class="deco-orb-2"></div>
+            <div class="deco-bottom mono">admin.starter.core</div>
+        </div>
+    </div>
+
+</div>
+
 </h:body>
 </html>

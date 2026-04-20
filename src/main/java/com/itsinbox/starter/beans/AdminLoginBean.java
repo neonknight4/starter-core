@@ -1,7 +1,8 @@
-package com.itsinbox.starter.web;
+package com.itsinbox.starter.beans;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.AuthService;
+import com.itsinbox.starter.util.SessionKeys;
 import java.io.Serializable;
 import java.sql.SQLException;
 import jakarta.enterprise.context.SessionScoped;

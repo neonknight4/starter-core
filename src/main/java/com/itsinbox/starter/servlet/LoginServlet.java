@@ -1,7 +1,8 @@
-package com.itsinbox.starter.web;
+package com.itsinbox.starter.servlet;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.AuthService;
+import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
 import java.sql.SQLException;
 import jakarta.servlet.ServletException;
@@ -18,11 +19,11 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String email = request.getParameter("email");
+        String identifier = request.getParameter("identifier");
         String password = request.getParameter("password");
 
         try {
-            User user = authService.loginAnyUser(email, password);
+            User user = authService.loginAnyUser(identifier, password);
             if (user == null) {
                 request.setAttribute("errorMessage", "Pogresan login ili sifra.");
                 request.getRequestDispatcher("/login.jsp").forward(request, response);

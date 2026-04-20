@@ -2,7 +2,7 @@
 
 Starter Maven `war` projekat za Java 17, JSP, JSF i MySQL na TomEE 10.
 
-Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila razvoja i održavanja su definisana u [`AGENTS.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/AGENTS.md).
+Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila razvoja i održavanja su definisana u [`AGENTS.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/AGENTS.md). Instrukcije za Claude Code su u [`CLAUDE.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/CLAUDE.md).
 
 ## Tehnologije
 
@@ -16,11 +16,14 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 ## Ugrađeno
 
 - poseban JSF login za `SUPERADMIN` i `ADMIN`
-- poseban JSP login za `REGULAR_USER`
+- poseban JSP login za user portal
 - redirect na `/admin/dashboard.xhtml` za admin flow
 - redirect na `/user/home.jsp` za regular user flow
 - JDBC DAO sloj spreman za lokalnu MySQL bazu
-- zaseban CSS u `src/main/webapp/assets/css/app.css`
+- modularni dark UI design sistem u `src/main/webapp/assets/css/`
+- app shell sa sidebar navigacijom za admin i user stranice
+- admin dashboard sa listom korisnika iz baze i osnovnim statistikama
+- Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
 
 ## Struktura projekta
 
@@ -36,6 +39,7 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 - uspešan admin login vodi na [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
 - `REGULAR_USER` koristi [`login.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/login.jsp)
 - običan login prihvata bilo kog aktivnog korisnika bez obzira na rolu
+- običan login prihvata email adresu ili lokalni login identifikator kao što je `admin`
 - običan login uvek vodi na [`user/home.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/home.jsp)
 
 ## Build
@@ -130,6 +134,27 @@ Pravilo za dalje:
 - `admin` / `admin`
 - `user@example.com` / `user123`
 
+## UI design sistem
+
+CSS je sada podeljen u više fajlova pod `src/main/webapp/assets/css/`.
+`app.css` služi samo kao ulazna tačka koja učitava module preko `@import`.
+
+Struktura:
+- `foundation/` — tokeni, base reset i utiliti klase
+- `components/` — forme, login layout, app shell, paneli, tabele i badge elementi
+- `pages/` — landing i error stranice
+
+Teme:
+- **Admin** — default tamna tema, indigo akcent
+- **User** — svetliji tamni tonovi, teal akcent (aktivira se atributom `data-role="user"` na `<html>` tagu)
+
+Layout klase:
+- `.login-page` — dvo-koloni login (forma + dekorativni panel)
+- `.app-shell` — sidebar (232px) + main area
+- `.panel`, `.stat-grid`, `.data-table` — kartice, metrike, tabele
+
+Ne dodavati inline stilove. Svaka nova stranica koristi postojeće module ili proširuje odgovarajući CSS fajl.
+
 ## Sledeći koraci
 
 Kada budemo dodavali nove module, radićemo ih ovim redom:
@@ -137,7 +162,7 @@ Kada budemo dodavali nove module, radićemo ih ovim redom:
 1. kod
 2. SQL fajlovi po tabeli
 3. ažuriranje `README.md`
-4. po potrebi ažuriranje `AGENTS.md`
+4. po potrebi ažuriranje `AGENTS.md` i `CLAUDE.md`
 
 ## Git bezbednost
 

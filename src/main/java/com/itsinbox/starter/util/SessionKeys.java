@@ -1,4 +1,4 @@
-package com.itsinbox.starter.web;
+package com.itsinbox.starter.util;
 
 public final class SessionKeys {
     public static final String CURRENT_USER = "currentUser";

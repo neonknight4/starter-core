@@ -1,7 +1,12 @@
 package com.itsinbox.starter.config;
 
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
 import java.util.Properties;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -25,6 +30,8 @@ public class AppConfig implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
+        shutdownMySqlCleanupThread();
+        deregisterJdbcDrivers();
     }
 
     public static String getDbJndiName() {
@@ -80,5 +87,25 @@ public class AppConfig implements ServletContextListener {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private void shutdownMySqlCleanupThread() {
+        AbandonedConnectionCleanupThread.checkedShutdown();
+    }
+
+    private void deregisterJdbcDrivers() {
+        ClassLoader appClassLoader = AppConfig.class.getClassLoader();
+        Enumeration<Driver> drivers = DriverManager.getDrivers();
+        while (drivers.hasMoreElements()) {
+            Driver driver = drivers.nextElement();
+            if (driver.getClass().getClassLoader() != appClassLoader) {
+                continue;
+            }
+            try {
+                DriverManager.deregisterDriver(driver);
+            } catch (SQLException ex) {
+                throw new IllegalStateException("Unable to deregister JDBC driver " + driver.getClass().getName(), ex);
+            }
+        }
     }
 }

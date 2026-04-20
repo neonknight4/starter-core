@@ -9,8 +9,8 @@ import java.sql.SQLException;
 public class AuthService {
     private final UserDao userDao = new UserDao();
 
-    public User loginAnyUser(String email, String rawPassword) throws SQLException {
-        return authenticate(email, rawPassword);
+    public User loginAnyUser(String identifier, String rawPassword) throws SQLException {
+        return authenticate(identifier, rawPassword);
     }
 
     public User loginRegularUser(String email, String rawPassword) throws SQLException {
@@ -29,12 +29,12 @@ public class AuthService {
         return user;
     }
 
-    private User authenticate(String email, String rawPassword) throws SQLException {
-        if (email == null || rawPassword == null) {
+    private User authenticate(String identifier, String rawPassword) throws SQLException {
+        if (identifier == null || rawPassword == null) {
             return null;
         }
 
-        User user = userDao.findByEmail(email.trim().toLowerCase());
+        User user = userDao.findByLoginIdentifier(identifier.trim().toLowerCase());
         if (user == null || !user.isActive()) {
             return null;
         }

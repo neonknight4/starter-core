@@ -1,6 +1,7 @@
 package com.itsinbox.starter.web;
 
 import com.itsinbox.starter.model.User;
+import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;

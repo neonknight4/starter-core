@@ -1,0 +1,111 @@
+.field-group { display: flex; flex-direction: column; gap: 7px; }
+
+.field-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.field-link {
+  font-size: 12px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.field-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-md);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.field-input:hover { border-color: var(--border-strong); }
+
+.field-input:focus {
+  border-color: var(--accent-border);
+  background: var(--bg-2);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  background: var(--text-primary);
+  color: var(--bg-0);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter .15s ease, transform .1s ease;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-primary:active:not(:disabled) { transform: translateY(0.5px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter .15s ease, color .15s ease;
+}
+
+.btn-ghost:hover { color: var(--text-primary); filter: brightness(1.1); }
+
+.btn-primary-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  background: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  border-radius: var(--r-md);
+  color: var(--bg-0);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter .15s ease;
+}
+
+.btn-primary-sm:hover { filter: brightness(1.08); }
+
+.alert-error {
+  font-size: 12px;
+  color: var(--danger);
+  padding: 9px 12px;
+  background: oklch(0.68 0.2 25 / 0.08);
+  border: 1px solid oklch(0.68 0.2 25 / 0.2);
+  border-radius: var(--r-sm);
+}
