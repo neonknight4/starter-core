@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 public class AuthFilter implements Filter {
+
     @Override
     public void init(FilterConfig filterConfig) {
     }

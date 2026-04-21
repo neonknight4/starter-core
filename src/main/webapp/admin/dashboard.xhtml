@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="jakarta.faces.passthrough"
       lang="sr">
 <h:head>
     <title>Admin Dashboard — Starter Core</title>
@@ -10,6 +12,25 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+    <script>
+        window.addEventListener('load', function () {
+            var targetId = window.sessionStorage.getItem('adminDashboardScrollTarget');
+            if (!targetId) {
+                return;
+            }
+
+            window.sessionStorage.removeItem('adminDashboardScrollTarget');
+            var target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
+        });
+
+        function rememberDashboardScrollTarget(targetId) {
+            window.sessionStorage.setItem('adminDashboardScrollTarget', targetId);
+            return true;
+        }
+    </script>
 </h:head>
 <h:body>
 
@@ -69,10 +90,48 @@
         <div class="page-content">
             <div class="gap-grid">
 
+                <h:messages globalOnly="true"
+                            layout="list"
+                            styleClass="page-messages"
+                            infoClass="alert-success"
+                            errorClass="alert-error"/>
+
+                <section class="dashboard-hero panel">
+                    <div class="panel-body dashboard-hero-body">
+                        <div class="dashboard-hero-copy">
+                            <div class="welcome-eyebrow mono">Admin overview</div>
+                            <h2 class="dashboard-hero-title">Kontrola pristupa i pregled naloga na jednom mestu.</h2>
+                            <p class="dashboard-hero-desc">
+                                #{adminDashboardBean.primaryInsight}
+                            </p>
+                            <div class="dashboard-hero-meta">
+                                <span class="dashboard-meta-pill">
+                                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#shield"/></svg>
+                                    #{adminDashboardBean.roleSummary}
+                                </span>
+                                <span class="dashboard-meta-pill">
+                                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                    #{adminDashboardBean.adoptionLabel}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="dashboard-hero-side">
+                            <div class="dashboard-progress-label mono">Aktivnost naloga</div>
+                            <div class="dashboard-progress-value tnum">#{adminDashboardBean.activePercent}%</div>
+                            <div class="dashboard-progress-bar">
+                                <span class="dashboard-progress-fill" style="width: #{adminDashboardBean.activePercent}%"></span>
+                            </div>
+                            <div class="dashboard-progress-note">
+                                #{adminDashboardBean.activeUsers} aktivnih, #{adminDashboardBean.inactiveUsers} neaktivnih
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <div class="stat-grid">
-                    <div class="stat-card">
+                    <div class="stat-card stat-card--primary">
                         <div class="stat-label-row">
-                            <span class="stat-dot status-active"></span>
+                            <span class="stat-dot"></span>
                             <div class="stat-label">Ukupno korisnika</div>
                         </div>
                         <div class="stat-value tnum">#{adminDashboardBean.totalUsers}</div>
@@ -96,81 +155,291 @@
                     </div>
                     <div class="stat-card">
                         <div class="stat-label-row">
-                            <span class="stat-dot"></span>
-                            <div class="stat-label">Regular user</div>
+                            <span class="stat-dot status-suspended"></span>
+                            <div class="stat-label">Neaktivni</div>
                         </div>
-                        <div class="stat-value tnum">#{adminDashboardBean.regularUsers}</div>
-                        <div class="stat-trend">User portal nalozi</div>
+                        <div class="stat-value tnum">#{adminDashboardBean.inactiveUsers}</div>
+                        <div class="stat-trend">Traže proveru pristupa</div>
                     </div>
                 </div>
 
-                <!-- Admin profile info panel -->
+                <div class="dashboard-summary-grid">
+                    <div class="panel">
+                        <div class="panel-body">
+                            <div class="welcome-eyebrow mono">Ulogovani kao</div>
+                            <div class="info-grid">
+                                <div>
+                                    <div class="info-item-label mono">Ime i prezime</div>
+                                    <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                                </div>
+                                <div>
+                                    <div class="info-item-label mono">Email</div>
+                                    <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
+                                </div>
+                                <div>
+                                    <div class="info-item-label mono">Uloga</div>
+                                    <div class="info-item-value">#{adminLoginBean.displayRole}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-body">
+                            <div class="welcome-eyebrow mono">Brzi sažetak</div>
+                            <div class="summary-stack">
+                                <div class="summary-item">
+                                    <div class="summary-label">Superadmin nalozi</div>
+                                    <div class="summary-value tnum">#{adminDashboardBean.superadminUsers}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Regular user nalozi</div>
+                                    <div class="summary-value tnum">#{adminDashboardBean.regularUsers}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Poslednji korisnik u listi</div>
+                                    <div class="summary-value summary-value--small">
+                                        #{empty adminDashboardBean.newestUser ? 'Nema podataka' : adminDashboardBean.newestUser.fullName}
+                                    </div>
+                                    <div class="summary-subvalue">
+                                        #{empty adminDashboardBean.newestUser ? '' : adminDashboardBean.newestUser.email}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-summary-grid dashboard-summary-grid--creation">
+                    <div class="panel">
+                        <h:form styleClass="dashboard-form">
+                            <div class="panel-header panel-header--spread">
+                                <div>
+                                    <div class="info-item-label mono">Kreiranje naloga</div>
+                                    <div class="info-item-value">Dodaj novi admin ili user nalog iz dashboarda</div>
+                                </div>
+                                <div class="table-count">#{adminDashboardBean.creationScopeLabel}</div>
+                            </div>
+
+                            <div class="panel-body">
+                                <div class="creation-form-grid">
+                                    <div class="field-group">
+                                        <label class="field-label" for="newFullName">Ime i prezime</label>
+                                        <h:inputText id="newFullName"
+                                                     value="#{adminDashboardBean.newUserFullName}"
+                                                     styleClass="field-input"
+                                                     autocomplete="name"
+                                                     p:placeholder="Primer Petar Petrovic"/>
+                                    </div>
+                                    <div class="field-group">
+                                        <label class="field-label" for="newEmail">Email / login</label>
+                                        <h:inputText id="newEmail"
+                                                     value="#{adminDashboardBean.newUserEmail}"
+                                                     styleClass="field-input"
+                                                     autocomplete="username"
+                                                     p:placeholder="novi.korisnik@example.com"/>
+                                    </div>
+                                    <div class="field-group">
+                                        <label class="field-label" for="newPassword">Privremena lozinka</label>
+                                        <h:inputSecret id="newPassword"
+                                                       value="#{adminDashboardBean.newUserPassword}"
+                                                       styleClass="field-input"
+                                                       redisplay="true"
+                                                       autocomplete="new-password"
+                                                       p:placeholder="Unesi pocetnu lozinku"/>
+                                    </div>
+                                    <div class="field-group">
+                                        <label class="field-label" for="newRole">Uloga novog naloga</label>
+                                        <h:selectOneMenu id="newRole"
+                                                         value="#{adminDashboardBean.newUserRole}"
+                                                         styleClass="field-input">
+                                            <f:selectItems value="#{adminDashboardBean.assignableRoleOptions}"/>
+                                        </h:selectOneMenu>
+                                    </div>
+                                </div>
+                                <div class="filter-actions">
+                                    <h:commandButton value="Kreiraj korisnika"
+                                                     action="#{adminDashboardBean.createUser}"
+                                                     styleClass="btn-primary-sm"/>
+                                    <h:commandButton value="Reset"
+                                                     action="#{adminDashboardBean.resetCreateUserForm}"
+                                                     immediate="true"
+                                                     styleClass="btn-ghost"/>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-body">
+                            <div class="welcome-eyebrow mono">Dozvoljene akcije</div>
+                            <div class="summary-stack">
+                                <div class="summary-item">
+                                    <div class="summary-label">Superadmin</div>
+                                    <div class="summary-value summary-value--small">
+                                        #{adminDashboardBean.currentUserSuperadmin ? 'Moze da kreira superadmin, admin i regular user naloge.' : 'Nije dostupno za trenutno ulogovanog admina.'}
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Admin</div>
+                                    <div class="summary-value summary-value--small">
+                                        Moze da kreira admin i regular user naloge.
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Regular user</div>
+                                    <div class="summary-subvalue">
+                                        Regular user nalozi se kreiraju iz admin zone i nemaju pristup ovoj konzoli.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="user-list-panel">
+                    <h:form styleClass="dashboard-form">
+                        <div class="panel-header panel-header--spread">
+                            <div>
+                                <div class="info-item-label mono">Pregled naloga</div>
+                                <div class="info-item-value">Lista korisnika iz baze</div>
+                            </div>
+                            <div class="table-count">#{adminDashboardBean.filteredCount} / #{adminDashboardBean.totalUsers} naloga</div>
+                        </div>
+
+                        <div class="filter-toolbar">
+                            <div class="filter-toolbar-grid">
+                                <div class="field-group">
+                                    <label class="field-label" for="search">Pretraga</label>
+                                    <h:inputText id="search"
+                                                 value="#{adminDashboardBean.searchTerm}"
+                                                 styleClass="field-input"
+                                                 autocomplete="off"
+                                                 p:placeholder="Ime ili email"/>
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="role">Uloga</label>
+                                    <h:selectOneMenu id="role"
+                                                     value="#{adminDashboardBean.selectedRole}"
+                                                     styleClass="field-input">
+                                        <f:selectItem itemValue="" itemLabel="Sve uloge"/>
+                                        <f:selectItem itemValue="SUPERADMIN" itemLabel="Superadmin"/>
+                                        <f:selectItem itemValue="ADMIN" itemLabel="Admin"/>
+                                        <f:selectItem itemValue="REGULAR_USER" itemLabel="Regular user"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="field-group">
+                                    <label class="field-label" for="status">Status</label>
+                                    <h:selectOneMenu id="status"
+                                                     value="#{adminDashboardBean.selectedStatus}"
+                                                     styleClass="field-input">
+                                        <f:selectItem itemValue="" itemLabel="Svi statusi"/>
+                                        <f:selectItem itemValue="ACTIVE" itemLabel="Aktivan"/>
+                                        <f:selectItem itemValue="INACTIVE" itemLabel="Neaktivan"/>
+                                    </h:selectOneMenu>
+                                </div>
+                            </div>
+                            <div class="filter-actions">
+                                <h:commandButton value="Primeni filtere"
+                                                 action="#{adminDashboardBean.applyFilters}"
+                                                 onclick="return rememberDashboardScrollTarget('user-list-panel');"
+                                                 styleClass="btn-primary-sm"/>
+                                <h:commandButton value="Reset"
+                                                 action="#{adminDashboardBean.resetFilters}"
+                                                 immediate="true"
+                                                 onclick="return rememberDashboardScrollTarget('user-list-panel');"
+                                                 styleClass="btn-ghost"/>
+                            </div>
+                        </div>
+
+                        <h:panelGroup rendered="#{empty adminDashboardBean.filteredUsers}">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <svg width="20" height="20"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                                </div>
+                                <div class="empty-title">Nema rezultata za zadate filtere</div>
+                                <div class="empty-desc">Promeni pretragu ili resetuj filtere da bi ponovo video sve korisnike.</div>
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{not empty adminDashboardBean.filteredUsers}">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Korisnik</th>
+                                            <th>Uloga</th>
+                                            <th>Status</th>
+                                            <th>Akcija</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:repeat value="#{adminDashboardBean.filteredUsers}" var="user">
+                                            <tr>
+                                                <td>
+                                                    <div class="cell-user">
+                                                        <div class="table-avatar mono">#{adminDashboardBean.getInitials(user)}</div>
+                                                        <div>
+                                                            <div class="cell-user-name">#{user.fullName}</div>
+                                                            <div class="cell-user-email">#{user.email}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="#{adminDashboardBean.getRoleBadgeClass(user)}">
+                                                        #{adminDashboardBean.getRoleLabel(user)}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="status-badge">
+                                                        <span class="#{adminDashboardBean.getStatusDotClass(user)}"></span>
+                                                        #{adminDashboardBean.getStatusLabel(user)}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <h:commandButton value="#{adminDashboardBean.getActionLabel(user)}"
+                                                                     action="#{adminDashboardBean.toggleUserStatus(user)}"
+                                                                     styleClass="#{adminDashboardBean.getActionButtonClass(user)}"/>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="table-footer">
+                                <div class="table-count">Ukupno prikazano: #{adminDashboardBean.filteredCount}</div>
+                            </div>
+                        </h:panelGroup>
+                    </h:form>
+                </div>
+
                 <div class="panel">
                     <div class="panel-body">
-                        <div class="welcome-eyebrow mono">Ulogovani kao</div>
-                        <div class="info-grid">
-                            <div>
-                                <div class="info-item-label mono">Ime i prezime</div>
-                                <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                        <div class="welcome-eyebrow mono">Sledeći koraci</div>
+                            <div class="quick-grid quick-grid--admin">
+                                <div class="quick-action quick-action--done">
+                                    <div class="quick-action-top">
+                                    <span class="quick-step mono">01</span>
+                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                </div>
+                                <div class="quick-title">Dashboard povezan</div>
+                                <div class="quick-desc">Korisnici i metrike se čitaju direktno iz baze.</div>
                             </div>
-                            <div>
-                                <div class="info-item-label mono">Email</div>
-                                <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
+                            <div class="quick-action quick-action--done">
+                                <div class="quick-action-top">
+                                    <span class="quick-step mono">02</span>
+                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                </div>
+                                <div class="quick-title">Kreiranje naloga</div>
+                                <div class="quick-desc">Role-aware forma sada poštuje ograničenja za SUPERADMIN i ADMIN.</div>
                             </div>
-                            <div>
-                                <div class="info-item-label mono">Uloga</div>
-                                <div class="info-item-value">#{adminLoginBean.displayRole}</div>
+                            <div class="quick-action">
+                                <div class="quick-action-top">
+                                    <span class="quick-step mono">03</span>
+                                </div>
+                                <div class="quick-title">Sledeće admin akcije</div>
+                                <div class="quick-desc">Aktivacija, deaktivacija, uređivanje i audit trag administrativnih promena.</div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <div class="info-item-label mono">Pregled naloga</div>
-                            <div class="info-item-value">Lista korisnika iz baze</div>
-                        </div>
-                    </div>
-                    <div class="table-wrap">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Korisnik</th>
-                                    <th>Uloga</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <ui:repeat value="#{adminDashboardBean.users}" var="user">
-                                    <tr>
-                                        <td>
-                                            <div class="cell-user">
-                                                <div class="table-avatar mono">#{adminDashboardBean.getInitials(user)}</div>
-                                                <div>
-                                                    <div class="cell-user-name">#{user.fullName}</div>
-                                                    <div class="cell-user-email">#{user.email}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="#{adminDashboardBean.getRoleBadgeClass(user)}">
-                                                #{adminDashboardBean.getRoleLabel(user)}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="status-badge">
-                                                <span class="#{adminDashboardBean.getStatusDotClass(user)}"></span>
-                                                #{adminDashboardBean.getStatusLabel(user)}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                </ui:repeat>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="table-footer">
-                        <div class="table-count">Ukupno prikazano: #{adminDashboardBean.totalUsers}</div>
                     </div>
                 </div>
 

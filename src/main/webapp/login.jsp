@@ -38,11 +38,11 @@
 
                         <div class="field-group">
                             <div class="field-header">
-                        <label class="field-label" for="identifier">Email adresa ili korisničko ime</label>
-                    </div>
-                    <input class="field-input" id="identifier" name="identifier" type="text"
-                           placeholder="ti@example.com ili admin" autocomplete="username" required>
-                </div>
+                                <label class="field-label" for="identifier">Email adresa ili korisničko ime</label>
+                            </div>
+                            <input class="field-input" id="identifier" name="identifier" type="text"
+                                   placeholder="email@example.com" autocomplete="username" required>
+                        </div>
 
                         <div class="field-group">
                             <div class="field-header">

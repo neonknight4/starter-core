@@ -13,6 +13,7 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 
 public class AppConfig implements ServletContextListener {
+    
     private static String dbJndiName;
     private static String dbUrl;
     private static String dbUsername;

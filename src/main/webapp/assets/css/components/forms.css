@@ -109,3 +109,23 @@
   border: 1px solid oklch(0.68 0.2 25 / 0.2);
   border-radius: var(--r-sm);
 }
+
+.alert-success {
+  font-size: 12px;
+  color: var(--success);
+  padding: 9px 12px;
+  background: oklch(0.75 0.14 155 / 0.08);
+  border: 1px solid oklch(0.75 0.14 155 / 0.18);
+  border-radius: var(--r-sm);
+}
+
+.btn-ghost-danger {
+  border-color: oklch(0.68 0.2 25 / 0.24);
+  color: oklch(0.78 0.13 25);
+}
+
+.btn-ghost-danger:hover {
+  color: var(--danger);
+  border-color: oklch(0.68 0.2 25 / 0.45);
+  filter: none;
+}

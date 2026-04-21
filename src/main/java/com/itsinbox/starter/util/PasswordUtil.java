@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 public final class PasswordUtil {
+    
     private PasswordUtil() {
     }
 

@@ -3,6 +3,7 @@ package com.itsinbox.starter.model;
 import java.io.Serializable;
 
 public class User implements Serializable {
+    
     private Long id;
     private String email;
     private String passwordHash;

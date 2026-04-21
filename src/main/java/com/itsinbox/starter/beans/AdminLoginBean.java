@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpSession;
 @Named
 @SessionScoped
 public class AdminLoginBean implements Serializable {
+
     private final AuthService authService = new AuthService();
 
     private String email;

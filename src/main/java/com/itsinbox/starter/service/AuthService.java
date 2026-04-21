@@ -7,6 +7,7 @@ import com.itsinbox.starter.util.PasswordUtil;
 import java.sql.SQLException;
 
 public class AuthService {
+    
     private final UserDao userDao = new UserDao();
 
     public User loginAnyUser(String identifier, String rawPassword) throws SQLException {

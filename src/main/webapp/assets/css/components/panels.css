@@ -17,6 +17,10 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.panel-header--spread {
+  justify-content: space-between;
+}
+
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -40,6 +44,10 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-top: 28px;
+}
+
+.quick-grid--admin {
+  margin-top: 20px;
 }
 
 .quick-action {
@@ -93,3 +101,41 @@
 
 .empty-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
 .empty-desc { font-size: 12px; max-width: 360px; margin: 0 auto; }
+
+.summary-stack {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.summary-item {
+  padding: 14px 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+.summary-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.summary-value {
+  margin-top: 8px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.summary-value--small {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.summary-subvalue {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}

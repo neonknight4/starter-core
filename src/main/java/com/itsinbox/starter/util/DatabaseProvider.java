@@ -9,6 +9,7 @@ import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 public final class DatabaseProvider {
+
     private DatabaseProvider() {
     }
 

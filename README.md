@@ -23,6 +23,8 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 - modularni dark UI design sistem u `src/main/webapp/assets/css/`
 - app shell sa sidebar navigacijom za admin i user stranice
 - admin dashboard sa listom korisnika iz baze i osnovnim statistikama
+- admin dashboard sa pretragom, filterima i aktivacijom/deaktivacijom korisnika
+- admin dashboard sa role-aware sekcijom za kreiranje novih korisnika
 - Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
 
 ## Struktura projekta
@@ -37,6 +39,8 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 
 - `SUPERADMIN` i `ADMIN` koriste [`admin/login.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/login.xhtml)
 - uspešan admin login vodi na [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
+- `SUPERADMIN` sa dashboarda može da kreira `SUPERADMIN`, `ADMIN` i `REGULAR_USER` naloge
+- `ADMIN` sa dashboarda može da kreira `ADMIN` i `REGULAR_USER` naloge
 - `REGULAR_USER` koristi [`login.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/login.jsp)
 - običan login prihvata bilo kog aktivnog korisnika bez obzira na rolu
 - običan login prihvata email adresu ili lokalni login identifikator kao što je `admin`
