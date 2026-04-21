@@ -143,6 +143,8 @@ Pravilo za dalje:
 CSS je sada podeljen u više fajlova pod `src/main/webapp/assets/css/`.
 `app.css` služi samo kao ulazna tačka koja učitava module preko `@import`.
 
+Interaktivne akcije na JSF/JSP ekranima treba po default-u da koriste AJAX/parcijalni update gde god je to praktično, kako UI ne bi radio full-page refresh za filtere, forme i akcione dugmiće. Klasičan full submit koristi se samo kada je stvarno potreban redirect, promena cele rute ili pun reload stranice.
+
 Struktura:
 - `foundation/` — tokeni, base reset i utiliti klase
 - `components/` — forme, login layout, app shell, paneli, tabele i badge elementi

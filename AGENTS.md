@@ -33,6 +33,8 @@ Projekat služi kao baza za buduće aplikacije i zato izmene moraju da ostanu:
 11. Ako se menja konekcija ka bazi, mora da se ažuriraju i [`README.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/README.md) i eventualni datasource primeri poput [`context.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/META-INF/context.xml).
 12. Tajne vrednosti ne smeju da ostanu u fajlovima koji idu na Git.
 13. Lozinke, API ključevi i lokalni kredencijali moraju da dolaze iz environment varijabli, system properties ili lokalne server konfiguracije.
+14. Interaktivne UI akcije treba po default-u da koriste AJAX/parcijalni update gde god je to moguće, umesto full-page refresh pristupa.
+15. Full submit i pun reload stranice koristiti samo kada su stvarno potrebni zbog redirect-a, promene rute ili kompletnog reload flow-a.
 
 ## SQL konvencija
 

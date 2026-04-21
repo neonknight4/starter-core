@@ -110,6 +110,8 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 
 **Pravilo:** novi UI ekrani koriste postojeće klase. Inline stilovi su zabranjeni. Ako treba nova klasa, dodaje se u odgovarajući modularni CSS fajl, dok `app.css` ostaje samo entrypoint.
 
+**AJAX pravilo:** za interaktivne UI akcije koristiti AJAX/parcijalni update gde god je moguće i smisleno. Filteri, forme, tabele i akcioni dugmići ne treba da rade full-page refresh ako akcija može da se reši parcijalnim rerenderom. Full submit ostaviti za logine, eksplicitne redirect flow-ove i promene rute.
+
 ## Sigurnost — poznati problemi (TODO)
 
 1. **KRITIČNO:** `PasswordUtil.sha256()` koristi nesalted SHA-256. Zameniti sa PBKDF2WithHmacSHA256 pre produkcije. Sve postojeće lozinke su pokvarene nakon promene.
@@ -128,6 +130,7 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 6. `context.xml` sadrži samo primer placeholdere, ne prave kredencijale.
 7. Ne dodavati Spring, Hibernate, JPA ili druge frameworke — ovo je Jakarta EE projekat.
 8. Ne dodavati automatske test infrastrukture — projekat nema testove.
+9. Kod novih JSF interakcija podrazumevano koristiti `f:ajax` ili ekvivalentan parcijalni update, osim ako postoji jasan razlog za full-page submit.
 
 ## Korisni grep paterni
 
