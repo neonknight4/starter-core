@@ -3,6 +3,7 @@
 Starter Maven `war` projekat za Java 17, JSP, JSF i MySQL na TomEE 10.
 
 Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila razvoja i održavanja su definisana u [`AGENTS.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/AGENTS.md). Instrukcije za Claude Code su u [`CLAUDE.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/CLAUDE.md).
+Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/DEVELOPMENT_PLAN.md).
 
 ## Tehnologije
 
@@ -25,6 +26,7 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 - admin dashboard sa listom korisnika iz baze i osnovnim statistikama
 - admin dashboard sa pretragom, filterima i aktivacijom/deaktivacijom korisnika
 - admin dashboard sa role-aware sekcijom za kreiranje novih korisnika
+- obavezna promena lozinke pri prvom logovanju (onboarding flow)
 - Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
 
 ## Struktura projekta
@@ -45,6 +47,19 @@ Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila 
 - običan login prihvata bilo kog aktivnog korisnika bez obzira na rolu
 - običan login prihvata email adresu ili lokalni login identifikator kao što je `admin`
 - običan login uvek vodi na [`user/home.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/home.jsp)
+
+### Onboarding flow (first login)
+
+Svi novi korisnici kreirani iz admin dashboarda dobijaju `must_change_password = 1`.
+
+1. Admin kreira korisnika sa privremenom lozinkom
+2. Korisnik se loguje privremenom lozinkom
+3. Sistem preusmerava na [`user/complete-profile.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/complete-profile.jsp)
+4. Korisnik postavlja novu lozinku (min. 8 karaktera)
+5. Nakon uspešne promene: `must_change_password = 0`, `activated_at` i `password_changed_at` se postavljaju na `CURRENT_TIMESTAMP`
+6. Korisnik ulazi u normalan flow (admin → dashboard, regular user → home)
+
+`AuthFilter` blokira pristup svim rutama osim `/user/complete-profile.jsp` i `/complete-profile` dok `must_change_password = 1`.
 
 ## Build
 
@@ -122,8 +137,9 @@ Preporuka:
 Redosled za trenutno stanje:
 
 1. [`001_create_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/001_create_app_user.sql)
-2. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-3. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+2. [`002_alter_app_user_onboarding.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/002_alter_app_user_onboarding.sql)
+3. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+4. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
 
 Pravilo za dalje:
 

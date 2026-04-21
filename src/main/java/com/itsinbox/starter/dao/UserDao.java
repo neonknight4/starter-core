@@ -13,19 +13,26 @@ import java.util.List;
 public class UserDao {
 
     private static final String FIND_BY_LOGIN_IDENTIFIER_SQL
-            = "SELECT id, email, password_hash, full_name, role, active "
+            = "SELECT id, email, password_hash, full_name, role, active, "
+            + "must_change_password, activated_at, password_changed_at "
             + "FROM app_user WHERE email = ? LIMIT 1";
     private static final String FIND_BY_EMAIL_SQL
-            = "SELECT id, email, password_hash, full_name, role, active "
+            = "SELECT id, email, password_hash, full_name, role, active, "
+            + "must_change_password, activated_at, password_changed_at "
             + "FROM app_user WHERE email = ? LIMIT 1";
     private static final String FIND_ALL_SQL
-            = "SELECT id, email, password_hash, full_name, role, active "
+            = "SELECT id, email, password_hash, full_name, role, active, "
+            + "must_change_password, activated_at, password_changed_at "
             + "FROM app_user ORDER BY created_at DESC, id DESC";
     private static final String UPDATE_ACTIVE_STATUS_SQL
             = "UPDATE app_user SET active = ? WHERE id = ?";
     private static final String INSERT_USER_SQL
-            = "INSERT INTO app_user (email, password_hash, full_name, role, active) "
-            + "VALUES (?, ?, ?, ?, ?)";
+            = "INSERT INTO app_user (email, password_hash, full_name, role, active, must_change_password) "
+            + "VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String COMPLETE_ONBOARDING_SQL
+            = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
+            + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
+            + "WHERE id = ?";
 
     public User findByLoginIdentifier(String identifier) throws SQLException {
         try (Connection connection = DatabaseProvider.getConnection(); PreparedStatement statement = connection.prepareStatement(FIND_BY_LOGIN_IDENTIFIER_SQL)) {
@@ -34,7 +41,6 @@ public class UserDao {
                 if (!resultSet.next()) {
                     return null;
                 }
-
                 return mapUser(resultSet);
             }
         }
@@ -57,7 +63,6 @@ public class UserDao {
                 if (!resultSet.next()) {
                     return null;
                 }
-
                 return mapUser(resultSet);
             }
         }
@@ -78,6 +83,15 @@ public class UserDao {
             statement.setString(3, user.getFullName());
             statement.setString(4, user.getRole().name());
             statement.setBoolean(5, user.isActive());
+            statement.setBoolean(6, user.isMustChangePassword());
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean completeOnboarding(Long userId, String passwordHash) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection(); PreparedStatement statement = connection.prepareStatement(COMPLETE_ONBOARDING_SQL)) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
             return statement.executeUpdate() > 0;
         }
     }
@@ -90,6 +104,9 @@ public class UserDao {
         user.setFullName(resultSet.getString("full_name"));
         user.setRole(UserRole.valueOf(resultSet.getString("role")));
         user.setActive(resultSet.getBoolean("active"));
+        user.setMustChangePassword(resultSet.getBoolean("must_change_password"));
+        user.setActivatedAt(resultSet.getTimestamp("activated_at"));
+        user.setPasswordChangedAt(resultSet.getTimestamp("password_changed_at"));
         return user;
     }
 }

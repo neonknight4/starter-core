@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class UserService {
-    
+
     private final UserDao userDao = new UserDao();
 
     public List<User> findAllUsers() throws SQLException {
@@ -30,7 +30,13 @@ public class UserService {
         user.setFullName(fullName == null ? null : fullName.trim());
         user.setRole(Enum.valueOf(com.itsinbox.starter.model.UserRole.class, roleName));
         user.setActive(true);
+        user.setMustChangePassword(true);
         return userDao.insert(user);
+    }
+
+    public boolean completeOnboarding(Long userId, String rawPassword) throws SQLException {
+        String hash = PasswordUtil.sha256(rawPassword);
+        return userDao.completeOnboarding(userId, hash);
     }
 
     private String normalizeEmail(String email) {

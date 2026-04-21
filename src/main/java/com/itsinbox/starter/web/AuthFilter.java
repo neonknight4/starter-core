@@ -44,6 +44,11 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        if (currentUser.isMustChangePassword() && !isOnboardingAllowed(path)) {
+            httpResponse.sendRedirect(contextPath + "/user/complete-profile.jsp");
+            return;
+        }
+
         chain.doFilter(request, response);
     }
 
@@ -61,6 +66,10 @@ public class AuthFilter implements Filter {
                 || "/admin/login.xhtml".equals(path)
                 || path.startsWith("/assets/")
                 || path.startsWith("/jakarta.faces.resource/");
+    }
+
+    private boolean isOnboardingAllowed(String path) {
+        return "/user/complete-profile.jsp".equals(path) || "/complete-profile".equals(path);
     }
 
     private void redirectToLogin(HttpServletResponse response, String contextPath, String path) throws IOException {

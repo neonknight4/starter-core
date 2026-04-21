@@ -145,6 +145,14 @@
                             <div class="stat-value tnum">#{adminDashboardBean.inactiveUsers}</div>
                             <div class="stat-trend">Traže proveru pristupa</div>
                         </div>
+                        <div class="stat-card">
+                            <div class="stat-label-row">
+                                <span class="stat-dot status-suspended"></span>
+                                <div class="stat-label">Čeka onboarding</div>
+                            </div>
+                            <div class="stat-value tnum">#{adminDashboardBean.pendingOnboardingCount}</div>
+                            <div class="stat-trend">Nisu postavili novu lozinku</div>
+                        </div>
                     </div>
                 </h:panelGroup>
 
@@ -250,14 +258,14 @@
                                                      action="#{adminDashboardBean.createUser}"
                                                      styleClass="btn-primary-sm">
                                         <f:ajax execute="@form"
-                                                render=":dashboardContent:messages :dashboardContent:overviewSection :dashboardContent:statsSection :dashboardContent:summarySection :dashboardContent:creationSection :dashboardContent:userListSection"/>
+                                                render=":messages :overviewSection :statsSection :summarySection :creationSection :userListSection"/>
                                     </h:commandButton>
                                     <h:commandButton value="Reset"
                                                      action="#{adminDashboardBean.resetCreateUserForm}"
                                                      immediate="true"
                                                      styleClass="btn-ghost">
                                         <f:ajax execute="@this"
-                                                render=":dashboardContent:messages :dashboardContent:creationSection"
+                                                render=":messages :creationSection"
                                                 resetValues="true"/>
                                     </h:commandButton>
                                 </div>
@@ -341,14 +349,14 @@
                                                  action="#{adminDashboardBean.applyFilters}"
                                                  styleClass="btn-primary-sm">
                                     <f:ajax execute="@form"
-                                            render=":dashboardContent:messages :dashboardContent:userListSection"/>
+                                            render=":messages :userListSection"/>
                                 </h:commandButton>
                                 <h:commandButton value="Reset"
                                                  action="#{adminDashboardBean.resetFilters}"
                                                  immediate="true"
                                                  styleClass="btn-ghost">
                                     <f:ajax execute="@this"
-                                            render=":dashboardContent:messages :dashboardContent:userListSection"
+                                            render=":messages :userListSection"
                                             resetValues="true"/>
                                 </h:commandButton>
                             </div>
@@ -371,6 +379,7 @@
                                             <th>Korisnik</th>
                                             <th>Uloga</th>
                                             <th>Status</th>
+                                            <th>Onboarding</th>
                                             <th>Akcija</th>
                                         </tr>
                                     </thead>
@@ -398,11 +407,17 @@
                                                     </span>
                                                 </td>
                                                 <td>
+                                                    <span class="#{adminDashboardBean.getOnboardingStatusClass(user)}">
+                                                        <span class="#{user.mustChangePassword ? 'status-dot status-suspended' : 'status-dot status-active'}"></span>
+                                                        #{adminDashboardBean.getOnboardingStatusLabel(user)}
+                                                    </span>
+                                                </td>
+                                                <td>
                                                     <h:commandButton value="#{adminDashboardBean.getActionLabel(user)}"
                                                                      action="#{adminDashboardBean.toggleUserStatus(user)}"
                                                                      styleClass="#{adminDashboardBean.getActionButtonClass(user)}">
                                                         <f:ajax execute="@this"
-                                                                render=":dashboardContent:messages :dashboardContent:overviewSection :dashboardContent:statsSection :dashboardContent:summarySection :dashboardContent:userListSection"/>
+                                                                render=":messages :overviewSection :statsSection :summarySection :userListSection"/>
                                                     </h:commandButton>
                                                 </td>
                                             </tr>
@@ -438,12 +453,20 @@
                                 <div class="quick-title">Kreiranje naloga</div>
                                 <div class="quick-desc">Role-aware forma sada poštuje ograničenja za SUPERADMIN i ADMIN.</div>
                             </div>
-                            <div class="quick-action">
+                            <div class="quick-action quick-action--done">
                                 <div class="quick-action-top">
                                     <span class="quick-step mono">03</span>
+                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
                                 </div>
-                                <div class="quick-title">Sledeće admin akcije</div>
-                                <div class="quick-desc">Aktivacija, deaktivacija, uređivanje i audit trag administrativnih promena.</div>
+                                <div class="quick-title">Onboarding flow</div>
+                                <div class="quick-desc">Novi korisnici moraju da postave lozinku pri prvom logovanju pre pristupa sistemu.</div>
+                            </div>
+                            <div class="quick-action">
+                                <div class="quick-action-top">
+                                    <span class="quick-step mono">04</span>
+                                </div>
+                                <div class="quick-title">Admin reset lozinke</div>
+                                <div class="quick-desc">Admin ponovo postavlja privremenu lozinku i vraća must_change_password flag.</div>
                             </div>
                         </div>
                     </div>

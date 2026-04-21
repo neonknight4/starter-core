@@ -1,15 +1,19 @@
 package com.itsinbox.starter.model;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 public class User implements Serializable {
-    
+
     private Long id;
     private String email;
     private String passwordHash;
     private String fullName;
     private UserRole role;
     private boolean active;
+    private boolean mustChangePassword;
+    private Timestamp activatedAt;
+    private Timestamp passwordChangedAt;
 
     public Long getId() {
         return id;
@@ -57,5 +61,29 @@ public class User implements Serializable {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public Timestamp getActivatedAt() {
+        return activatedAt;
+    }
+
+    public void setActivatedAt(Timestamp activatedAt) {
+        this.activatedAt = activatedAt;
+    }
+
+    public Timestamp getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(Timestamp passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
     }
 }

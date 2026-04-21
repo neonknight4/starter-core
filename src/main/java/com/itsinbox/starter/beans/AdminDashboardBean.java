@@ -72,6 +72,10 @@ public class AdminDashboardBean implements Serializable {
         return getTotalUsers() - getActiveUsers();
     }
 
+    public int getPendingOnboardingCount() {
+        return (int) getUsers().stream().filter(User::isMustChangePassword).count();
+    }
+
     public int getSuperadminUsers() {
         return (int) getUsers().stream().filter(user -> user.getRole() == UserRole.SUPERADMIN).count();
     }
@@ -287,6 +291,17 @@ public class AdminDashboardBean implements Serializable {
 
     public String getActionLabel(User user) {
         return user != null && user.isActive() ? "Deaktiviraj" : "Aktiviraj";
+    }
+
+    public String getOnboardingStatusLabel(User user) {
+        if (user == null) {
+            return "";
+        }
+        return user.isMustChangePassword() ? "Čeka" : "Završen";
+    }
+
+    public String getOnboardingStatusClass(User user) {
+        return "status-badge";
     }
 
     public String getSearchTerm() {
