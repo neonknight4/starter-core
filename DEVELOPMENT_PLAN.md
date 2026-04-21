@@ -1,125 +1,112 @@
 # Development Plan
 
-Plan razvoja za sledece iteracije projekta `starter-core`.
+Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu implementirani.
 
-Ovaj fajl cuva dogovorene naredne korake koji jos nisu implementirani, kako bi razvoj ostao jasan i ponovljiv.
+---
 
-## Sledeca iteracija
+## Sledece iteracije — predlozi
 
-Tema: onboarding korisnika posle kreiranja naloga i obavezna promena lozinke pri prvom logovanju.
+### A. Admin reset lozinke *(direktan nastavak)*
 
-### Klucna odluka
+Logican sledeci korak posle onboarding flowa.
 
-Ne koristiti `active = false` za stanje "korisnik jos nije zavrsio prvo logovanje".
+- dugme "Resetuj lozinku" u tabeli korisnika na dashboardu
+- admin unosi privremenu lozinku za korisnika
+- sistem postavlja `must_change_password = 1`
+- korisnik ce pri sledecoj prijavi proci kroz `complete-profile.jsp` flow
+- opciono: automatski generisana privremena lozinka umesto rucnog unosa
 
-Razlog:
-- `active` trenutno znaci da nalog moze ili ne moze da se uloguje
-- ako je korisnik kreiran kao neaktivan, ne moze ni da dodje do ekrana za postavljanje nove lozinke
-- zato onboarding status mora biti odvojen od admin aktivacije/deaktivacije naloga
+---
 
-Predlog modela:
-- `active` ostaje admin enable/disable flag
-- dodati `must_change_password` za obaveznu promenu lozinke pri prvom logovanju
-- dodati `activated_at` da se zna kada je korisnik stvarno zavrsio prvi ulaz u sistem
-- opciono dodati `password_changed_at` za audit i buduca pravila
+### B. Editovanje korisnika iz admina
 
-## Faze implementacije
+Trenutno admin moze samo da kreira i aktivira/deaktivira. Fale:
 
-### 1. SQL i baza
+- promena imena (`full_name`)
+- promena role (uz role-aware ogranicenja — admin ne moze da postavi superadmin)
+- promena emaila uz proveru jedinstvenosti
+- opciono brisanje naloga (soft delete ili hard delete uz `ON DELETE CASCADE`)
 
-- dodati novi numerisani SQL fajl za prosirenje `app_user` tabele
-- ne menjati retroaktivno postojece SQL fajlove
-- planirane kolone:
-- `must_change_password TINYINT(1) NOT NULL DEFAULT 0`
-- `activated_at TIMESTAMP NULL`
-- opciono `password_changed_at TIMESTAMP NULL`
+Implementacija: inline modal ili nova admin stranica `/admin/edit-user.xhtml`.
 
-### 2. Model i DAO sloj
+---
 
-- prosiriti `User` model novim poljima
-- azurirati `UserDao` mapiranje i postojece upite
-- dodati metode za:
-- setovanje nove lozinke
-- postavljanje `must_change_password = 0`
-- upis `activated_at`
-- opciono upis `password_changed_at`
+### C. Profil — puno ime
 
-### 3. Kreiranje korisnika iz admin dashboarda
+Na `/user/profile.jsp` trenutno se moze menjati samo email, lozinka i avatar.
+Nedostaje promena punog imena (`full_name`).
 
-- pri kreiranju naloga postaviti privremenu lozinku
-- postaviti `must_change_password = 1`
-- postaviti `activated_at = null`
-- ostaviti `active = 1`
+- novi panel ili prosirenje Email panela
+- `UserDao.updateFullName()` + `UserService`
+- azurirati sesijskog usera i sidebar inicijale nakon promene
 
-To omogucava:
-- korisnik moze da se uloguje prvi put
-- ali ne moze da nastavi normalan flow dok ne promeni lozinku
+---
 
-### 4. Login flow
+### D. Sigurnosna ocvrsnjivanja
 
-- posle uspesnog logina proveravati `must_change_password`
-- ako je ukljucen, preusmeriti korisnika na stranicu za zavrsetak prvog logovanja umesto na regularan home ekran
-- zadrzati postojece role-based redirecte tek nakon uspesne promene lozinke
+Poznati problemi iz `CLAUDE.md` koje treba resiti pre produkcije:
 
-Predlog ruta:
-- `/user/complete-profile.jsp`
-- ili `/user/change-password.jsp`
+1. **KRITICNO** — `PasswordUtil.sha256()` je unsalted SHA-256. Zameniti sa `PBKDF2WithHmacSHA256`. Sve postojece lozinke su pokvarene nakon migracije — treba plan za reset.
+2. **VISOKO** — `AuthFilter` ne salje HTTP security headere. Dodati `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store` za zasticene rute.
+3. **SREDNJE** — Nema rate limitinga na `/login` i `/complete-profile`. Minimalan in-memory throttle po IP adresi.
+4. **NIZKO** — `web.xml` ima `PROJECT_STAGE = Development`. Promeniti na `Production` za deployment.
 
-## 5. Profil stranica
+---
 
-- napraviti stranicu za editovanje profila
-- ista stranica treba da podrzi:
-- obavezni first-login flow
-- kasnije redovno editovanje profila
+### E. Audit log
 
-Minimalne sekcije:
-- osnovni podaci
-- promena lozinke
-- poruka da je promena lozinke obavezna pri prvom ulasku
+Trag administrativnih akcija — ko je sta radio i kada.
 
-Ako je first-login flow aktivan:
-- korisnik ne sme da nastavi dalje dok ne postavi novu lozinku
+Nova tabela `audit_log`:
+- `id`, `actor_id` (ko je uradio), `target_user_id` (nad kim), `action` (CREATE, DEACTIVATE, RESET_PASSWORD, itd.), `created_at`
 
-### 6. Auth zastita ruta
+Logovanje u:
+- `AdminDashboardBean.createUser()`
+- `AdminDashboardBean.toggleUserStatus()`
+- buduce reset-password akcije
 
-- ako korisnik ima `must_change_password = 1`, ograniciti pristup ostalim stranicama
-- dozvoliti samo:
-- logout
-- change-password ili complete-profile ekran
-- staticke resurse
+Prikaz u dashboardu: nova sekcija "Poslednje aktivnosti" sa poslednjih N zapisa.
 
-### 7. Aktivacija naloga
+---
 
-Umesto:
-- "nalog je neaktivan dok se korisnik prvi put ne uloguje"
+### F. Paginacija korisnicke liste
 
-Koristiti:
-- nalog je aktivan za login od trenutka kreiranja
-- `activated_at` se popunjava kada korisnik uspesno zavrsi obaveznu promenu lozinke
+Trenutno `findAll()` vraca sve korisnike odjednom. Za veci broj naloga treba stranicenje.
 
-To daje cistije znacenje polja:
-- `active` = admin kontrola pristupa
-- `activated_at` = korisnik je zavrsio prvi onboarding
+- `UserDao.findPage(int offset, int limit, UserFilter filter)` + `UserDao.countFiltered(UserFilter filter)`
+- `AdminDashboardBean` drzi `currentPage`, `pageSize`
+- AJAX navigacija kroz stranice (prethodno/sledece, broj stranice)
+- `UserFilter` POJO koji enkapsulira `searchTerm`, `selectedRole`, `selectedStatus`
 
-### 8. Dashboard izmene
+---
 
-- prikazati onboarding status u tabeli korisnika
-- dodati pregled koliko korisnika jos nije zavrsilo prvo podesavanje lozinke
-- pripremiti teren za admin reset lozinke u narednoj iteraciji
+### G. Zaboravljena lozinka *(zahteva SMTP)*
 
-### 9. Dokumentacija
+Klasican "Forgot password" flow:
 
-- azurirati `README.md`
-- dodati nove SQL skripte u dokumentovani redosled izvrsavanja
-- opisati novi login flow:
-- admin kreira korisnika
-- korisnik se loguje privremenom lozinkom
-- sistem trazi novu lozinku
-- nakon toga korisnik ulazi u normalan flow
+- korisnik unosi email na `/forgot-password.jsp`
+- sistem generise token (UUID), cuva ga u novoj tabeli `password_reset_token` sa `expires_at`
+- salje email sa linkom `/reset-password?token=...`
+- korisnik postavlja novu lozinku, token se brise
+- zahteva SMTP konfiguraciju (JavaMail ili Sendgrid HTTP API)
 
-## Posle ove iteracije
+Ovo uvodi prvu eksternu zavisnost u projekat — odluciti da li je u opsegu template-a.
 
-Sledeci logican korak:
-- admin reset lozinke koji ponovo postavlja privremenu lozinku
-- `must_change_password = 1`
-- opcioni audit trag za administrativne promene nad korisnicima
+---
+
+### H. Admin profil stranica
+
+Admin trenutno nema nacin da promeni sopstveni email, lozinku ili avatar iz admin zone.
+
+- nova stranica `/admin/profile.xhtml` (JSF, admin tema)
+- iste sekcije kao `/user/profile.jsp` ali sa admin stilom
+- ili: redirekt na `/user/profile.jsp` koji vec radi za sve role
+
+---
+
+## Tehnicke napomene
+
+- Svaka nova tabela = novi numerisani SQL fajl u `db/mysql/`
+- Redosled SQL fajlova dokumentovati u `README.md`
+- Nema automatskih testova, nema Spring-a, nema ORM-a
+- AJAX/parcijalni update podrazumevano za sve JSF interakcije
