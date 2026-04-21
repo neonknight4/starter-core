@@ -1,0 +1,106 @@
+package com.itsinbox.starter.servlet;
+
+import com.itsinbox.starter.model.User;
+import com.itsinbox.starter.service.UserService;
+import com.itsinbox.starter.util.PasswordUtil;
+import com.itsinbox.starter.util.SessionKeys;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Locale;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet(name = "UserProfileServlet", urlPatterns = "/update-profile")
+public class UserProfileServlet extends HttpServlet {
+
+    private final UserService userService = new UserService();
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
+
+        if (user == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
+
+        String action = request.getParameter("action");
+        String ctx = request.getContextPath();
+
+        if ("email".equals(action)) {
+            handleEmailUpdate(request, response, user, ctx);
+        } else if ("password".equals(action)) {
+            handlePasswordUpdate(request, response, user, ctx);
+        } else {
+            response.sendRedirect(ctx + "/user/profile.jsp");
+        }
+    }
+
+    private void handleEmailUpdate(HttpServletRequest request, HttpServletResponse response,
+            User user, String ctx) throws ServletException, IOException {
+        String newEmail = request.getParameter("email");
+
+        if (isBlank(newEmail)) {
+            response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=blank");
+            return;
+        }
+
+        try {
+            String error = userService.updateEmail(user.getId(), newEmail);
+            if ("taken".equals(error)) {
+                response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=taken");
+                return;
+            }
+        } catch (SQLException ex) {
+            throw new ServletException("Email update failed.", ex);
+        }
+
+        user.setEmail(newEmail.trim().toLowerCase(Locale.ROOT));
+        response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=changed");
+    }
+
+    private void handlePasswordUpdate(HttpServletRequest request, HttpServletResponse response,
+            User user, String ctx) throws ServletException, IOException {
+        String currentPassword = request.getParameter("currentPassword");
+        String newPassword = request.getParameter("newPassword");
+        String confirmPassword = request.getParameter("confirmPassword");
+
+        if (isBlank(currentPassword) || isBlank(newPassword) || isBlank(confirmPassword)) {
+            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=blank");
+            return;
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=mismatch");
+            return;
+        }
+
+        if (newPassword.length() < 8) {
+            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=short");
+            return;
+        }
+
+        try {
+            boolean updated = userService.updatePassword(user.getId(), currentPassword, user.getPasswordHash(), newPassword);
+            if (!updated) {
+                response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=wrong_pass");
+                return;
+            }
+        } catch (SQLException ex) {
+            throw new ServletException("Password update failed.", ex);
+        }
+
+        user.setPasswordHash(PasswordUtil.sha256(newPassword));
+        response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=pass_changed");
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+}

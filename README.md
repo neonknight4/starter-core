@@ -27,6 +27,7 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 - admin dashboard sa pretragom, filterima i aktivacijom/deaktivacijom korisnika
 - admin dashboard sa role-aware sekcijom za kreiranje novih korisnika
 - obavezna promena lozinke pri prvom logovanju (onboarding flow)
+- korisnički profil sa promenom emaila, lozinke i upload profilne slike
 - Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
 
 ## Struktura projekta
@@ -138,8 +139,17 @@ Redosled za trenutno stanje:
 
 1. [`001_create_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/001_create_app_user.sql)
 2. [`002_alter_app_user_onboarding.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/002_alter_app_user_onboarding.sql)
-3. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-4. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+3. [`003_create_user_avatar.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/003_create_user_avatar.sql)
+4. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+5. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+
+### Upload direktorijum
+
+Profilne slike se čuvaju na fajlsistemu servera. Podrazumevano: `~/starter-core-uploads/avatars/`.
+
+Konfiguriše se putem:
+- env varijabla `STARTER_UPLOAD_DIR`
+- JVM system property `-Dstarter.upload.dir=...`
 
 Pravilo za dalje:
 

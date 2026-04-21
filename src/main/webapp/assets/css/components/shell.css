@@ -123,6 +123,36 @@
   font-family: var(--font-mono);
 }
 
+.avatar-lg {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--r-md);
+  font-size: 22px;
+}
+
+img.avatar-img {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  border: 1px solid var(--border-default);
+  display: block;
+}
+
+.avatar-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.avatar-panel-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .user-chip-info { flex: 1; min-width: 0; }
 
 .user-chip-name {

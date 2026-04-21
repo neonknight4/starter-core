@@ -29,6 +29,10 @@ public class UserDao {
     private static final String INSERT_USER_SQL
             = "INSERT INTO app_user (email, password_hash, full_name, role, active, must_change_password) "
             + "VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String UPDATE_EMAIL_SQL
+            = "UPDATE app_user SET email = ? WHERE id = ?";
+    private static final String UPDATE_PASSWORD_SQL
+            = "UPDATE app_user SET password_hash = ?, password_changed_at = CURRENT_TIMESTAMP WHERE id = ?";
     private static final String COMPLETE_ONBOARDING_SQL
             = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
             + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
@@ -84,6 +88,24 @@ public class UserDao {
             statement.setString(4, user.getRole().name());
             statement.setBoolean(5, user.isActive());
             statement.setBoolean(6, user.isMustChangePassword());
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateEmail(Long userId, String email) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UPDATE_EMAIL_SQL)) {
+            statement.setString(1, email);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updatePassword(Long userId, String passwordHash) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UPDATE_PASSWORD_SQL)) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
             return statement.executeUpdate() > 0;
         }
     }

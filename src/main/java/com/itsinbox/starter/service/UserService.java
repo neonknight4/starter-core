@@ -39,6 +39,29 @@ public class UserService {
         return userDao.completeOnboarding(userId, hash);
     }
 
+    /**
+     * Returns null on success, "taken" if email belongs to another user.
+     */
+    public String updateEmail(Long userId, String newEmail) throws SQLException {
+        String normalized = normalizeEmail(newEmail);
+        User existing = userDao.findByEmail(normalized);
+        if (existing != null && !existing.getId().equals(userId)) {
+            return "taken";
+        }
+        userDao.updateEmail(userId, normalized);
+        return null;
+    }
+
+    /**
+     * Returns true on success, false if current password is wrong.
+     */
+    public boolean updatePassword(Long userId, String currentRaw, String storedHash, String newRaw) throws SQLException {
+        if (!PasswordUtil.matches(currentRaw, storedHash)) {
+            return false;
+        }
+        return userDao.updatePassword(userId, PasswordUtil.sha256(newRaw));
+    }
+
     private String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }

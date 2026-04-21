@@ -44,7 +44,7 @@
                 Početna
             </a>
 
-            <a href="#" class="nav-item">
+            <a href="<%= ctx %>/user/profile.jsp" class="nav-item">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#user"></use></svg>
                 Profil
             </a>
