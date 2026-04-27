@@ -31,6 +31,8 @@ public class AdminDashboardBean implements Serializable {
     private String newUserEmail;
     private String newUserPassword;
     private String newUserRole;
+    private Long resetTargetUserId;
+    private String resetPasswordInput;
 
     public List<User> getUsers() {
         if (users != null) {
@@ -185,6 +187,52 @@ public class AdminDashboardBean implements Serializable {
         users = null;
         clearCreateUserForm();
         addMessage(FacesMessage.SEVERITY_INFO, message("admin.dashboard.message.user_created.title"), message("admin.dashboard.message.user_created.body", getRoleLabel(requestedRole).toLowerCase(Locale.ROOT)));
+        return null;
+    }
+
+    public String selectResetTarget(User user) {
+        Long targetId = user != null ? user.getId() : null;
+        resetTargetUserId = targetId != null && targetId.equals(resetTargetUserId) ? null : targetId;
+        resetPasswordInput = null;
+        return null;
+    }
+
+    public boolean isResetTargetSelected(User user) {
+        return user != null && user.getId() != null && user.getId().equals(resetTargetUserId);
+    }
+
+    public String resetUserPassword(User user) {
+        if (user == null || user.getId() == null) {
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.user_missing.body"));
+            return null;
+        }
+
+        User currentUser = getCurrentUser();
+        if (currentUser != null && currentUser.getId().equals(user.getId())) {
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_denied.title"), message("admin.dashboard.message.reset_self.body"));
+            return null;
+        }
+
+        if (isBlank(resetPasswordInput)) {
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.reset_blank.body"));
+            return null;
+        }
+
+        try {
+            boolean updated = userService.resetPassword(user.getId(), resetPasswordInput);
+            if (!updated) {
+                addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.reset_db_error.body"));
+                return null;
+            }
+        } catch (SQLException ex) {
+            addMessage(FacesMessage.SEVERITY_ERROR, message("common.error.db.title"), message("admin.dashboard.message.reset_db_error.body"));
+            return null;
+        }
+
+        users = null;
+        resetTargetUserId = null;
+        resetPasswordInput = null;
+        addMessage(FacesMessage.SEVERITY_INFO, message("admin.dashboard.message.reset_done.title"), message("admin.dashboard.message.reset_done.body", user.getFullName()));
         return null;
     }
 

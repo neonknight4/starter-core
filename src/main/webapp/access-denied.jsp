@@ -1,11 +1,11 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.starter.util.LocaleUtil"%>
 <%@page import="java.util.Locale"%>
 <%@page import="java.util.Map"%>
 <%
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
+    @SuppressWarnings("unchecked")
+    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
 %>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -23,9 +23,9 @@
         <div class="error-page">
             <div class="error-card">
                 <div class="language-switcher language-switcher-center">
-                    <% for (Map.Entry<String, String> entry : supportedLanguages.entrySet()) { %>
-                    <a class="language-switcher-link <%= entry.getKey().equals(lang) ? "is-active" : "" %>" href="<%= ctx %>/access-denied.jsp?lang=<%= entry.getKey() %>"><img src="<%= ctx %>/assets/flags/<%= "sr".equals(entry.getKey()) ? "sr.svg" : "gb.svg" %>" alt="<%= entry.getValue() %>"><%= entry.getKey().toUpperCase(Locale.ROOT) %></a>
-                    <% } %>
+                    <% for (Map.Entry<String, String> entry : supportedLanguages.entrySet()) {%>
+                    <a class="language-switcher-link <%= entry.getKey().equals(lang) ? "is-active" : ""%>" href="<%= ctx%>/access-denied.jsp?lang=<%= entry.getKey()%>"><img src="<%= ctx%>/assets/flags/<%= "sr".equals(entry.getKey()) ? "sr.svg" : "gb.svg"%>" alt="<%= entry.getValue()%>"><%= entry.getKey().toUpperCase(Locale.ROOT)%></a>
+                        <% }%>
                 </div>
                 <div class="error-code mono">403</div>
                 <h1 class="error-title">${i18n['access.denied.title']}</h1>

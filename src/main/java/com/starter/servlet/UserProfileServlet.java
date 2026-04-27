@@ -38,6 +38,8 @@ public class UserProfileServlet extends HttpServlet {
             handleEmailUpdate(request, response, user, ctx);
         } else if ("password".equals(action)) {
             handlePasswordUpdate(request, response, user, ctx);
+        } else if ("fullname".equals(action)) {
+            handleFullNameUpdate(request, response, user, ctx);
         } else {
             response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp", request));
         }
@@ -99,6 +101,25 @@ public class UserProfileServlet extends HttpServlet {
 
         user.setPasswordHash(PasswordUtil.sha256(newPassword));
         response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=pass_changed", request));
+    }
+
+    private void handleFullNameUpdate(HttpServletRequest request, HttpServletResponse response,
+            User user, String ctx) throws ServletException, IOException {
+        String fullName = request.getParameter("fullName");
+
+        if (isBlank(fullName)) {
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=fullname&msg=blank", request));
+            return;
+        }
+
+        try {
+            userService.updateFullName(user.getId(), fullName);
+        } catch (SQLException ex) {
+            throw new ServletException("Full name update failed.", ex);
+        }
+
+        user.setFullName(fullName.trim());
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=fullname&msg=fn_changed", request));
     }
 
     private boolean isBlank(String value) {

@@ -8,7 +8,8 @@
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
+    @SuppressWarnings("unchecked")
+    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
     String initials = "";
     if (currentUser != null && currentUser.getFullName() != null) {
         String[] parts = currentUser.getFullName().trim().split("\\s+");

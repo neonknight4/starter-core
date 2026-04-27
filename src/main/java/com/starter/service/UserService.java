@@ -34,6 +34,14 @@ public class UserService {
         return userDao.insert(user);
     }
 
+    public boolean resetPassword(Long userId, String rawPassword) throws SQLException {
+        return userDao.resetPassword(userId, PasswordUtil.sha256(rawPassword));
+    }
+
+    public boolean updateFullName(Long userId, String fullName) throws SQLException {
+        return userDao.updateFullName(userId, fullName == null ? null : fullName.trim());
+    }
+
     public boolean completeOnboarding(Long userId, String rawPassword) throws SQLException {
         String hash = PasswordUtil.sha256(rawPassword);
         return userDao.completeOnboarding(userId, hash);

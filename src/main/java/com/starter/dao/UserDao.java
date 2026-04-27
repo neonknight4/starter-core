@@ -33,6 +33,10 @@ public class UserDao {
             = "UPDATE app_user SET email = ? WHERE id = ?";
     private static final String UPDATE_PASSWORD_SQL
             = "UPDATE app_user SET password_hash = ?, password_changed_at = CURRENT_TIMESTAMP WHERE id = ?";
+    private static final String RESET_PASSWORD_SQL
+            = "UPDATE app_user SET password_hash = ?, must_change_password = 1 WHERE id = ?";
+    private static final String UPDATE_FULL_NAME_SQL
+            = "UPDATE app_user SET full_name = ? WHERE id = ?";
     private static final String COMPLETE_ONBOARDING_SQL
             = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
             + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
@@ -105,6 +109,24 @@ public class UserDao {
         try (Connection connection = DatabaseProvider.getConnection();
              PreparedStatement statement = connection.prepareStatement(UPDATE_PASSWORD_SQL)) {
             statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean resetPassword(Long userId, String passwordHash) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(RESET_PASSWORD_SQL)) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateFullName(Long userId, String fullName) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UPDATE_FULL_NAME_SQL)) {
+            statement.setString(1, fullName);
             statement.setLong(2, userId);
             return statement.executeUpdate() > 0;
         }

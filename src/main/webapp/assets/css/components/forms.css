@@ -138,3 +138,37 @@
   border-color: oklch(0.68 0.2 25 / 0.45);
   filter: none;
 }
+
+.btn-ghost-warning {
+  border-color: oklch(0.78 0.15 70 / 0.3);
+  color: oklch(0.82 0.14 70);
+}
+
+.btn-ghost-warning:hover {
+  color: oklch(0.88 0.16 70);
+  border-color: oklch(0.78 0.15 70 / 0.55);
+  filter: none;
+}
+
+.btn-ghost-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.input-sm {
+  height: 32px;
+  padding: 0 10px;
+  background: var(--bg-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-sm);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+}
+
+.input-sm:focus {
+  border-color: var(--accent);
+}

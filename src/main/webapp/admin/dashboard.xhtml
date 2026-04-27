@@ -4,499 +4,528 @@
         xmlns:ui="jakarta.faces.facelets"
         xmlns:p="jakarta.faces.passthrough"
         locale="#{languageBean.locale}">
-<html lang="#{languageBean.currentLanguage}">
-<h:head>
-    <title>#{msg['admin.dashboard.meta.title']}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-    <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
-</h:head>
-<h:body>
+    <html lang="#{languageBean.currentLanguage}">
+        <h:head>
+            <title>#{msg['admin.dashboard.meta.title']}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+            <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+        </h:head>
+        <h:body>
 
-<div class="app-shell">
+            <div class="app-shell">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
-            <div class="sidebar-header-text">
-                <span class="sidebar-name">starter core</span>
-                <span class="sidebar-role-label mono">#{msg['common.role.admin_short']}</span>
-            </div>
-        </div>
-
-        <nav class="sidebar-nav">
-            <div class="nav-section mono">#{msg['common.menu']}</div>
-
-            <a href="#" class="nav-item">
-                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
-                #{msg['admin.dashboard.nav.overview']}
-            </a>
-
-            <a href="#" class="nav-item nav-item--active">
-                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
-                #{msg['admin.dashboard.nav.users']}
-            </a>
-
-            <a href="#" class="nav-item">
-                <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
-                #{msg['common.settings']}
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-                <div class="user-chip">
-                <div class="avatar mono">#{adminDashboardBean.getInitials(adminLoginBean.currentUser)}</div>
-                <div class="user-chip-info">
-                    <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
-                    <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
-                </div>
-                <h:outputLink value="#{request.contextPath}/logout?lang=#{languageBean.currentLanguage}" styleClass="logout-btn" title="#{msg['common.logout']}">
-                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
-                </h:outputLink>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main -->
-    <main class="shell-main">
-
-        <header class="page-header page-header--split">
-            <div>
-                <h1 class="page-title">#{msg['admin.dashboard.title']}</h1>
-                <p class="page-subtitle">#{msg['admin.dashboard.subtitle']}</p>
-            </div>
-            <div class="page-header-actions">
-                <div class="language-switcher">
-                    <ui:repeat value="#{languageBean.supportedLanguages.entrySet()}" var="language">
-                        <h:outputLink styleClass="language-switcher-link #{languageBean.currentLanguage eq language.key ? 'is-active' : ''}"
-                                      value="#{request.contextPath}/admin/dashboard.xhtml">
-                            <f:param name="lang" value="#{language.key}"/>
-                            <ui:fragment rendered="#{language.key eq 'sr'}">
-                                <img src="#{request.contextPath}/assets/flags/sr.svg" alt="Srpski"/>
-                            </ui:fragment>
-                            <ui:fragment rendered="#{language.key eq 'en'}">
-                                <img src="#{request.contextPath}/assets/flags/gb.svg" alt="English"/>
-                            </ui:fragment>
-                            #{language.key.toUpperCase()}
-                        </h:outputLink>
-                    </ui:repeat>
-                </div>
-            </div>
-        </header>
-
-        <div class="page-content">
-            <h:panelGroup id="dashboardContent" layout="block" styleClass="gap-grid">
-                <h:messages id="messages"
-                            globalOnly="true"
-                            layout="list"
-                            styleClass="page-messages"
-                            infoClass="alert-success"
-                            errorClass="alert-error"/>
-                
-                <h:panelGroup id="overviewSection" layout="block">
-                    <section class="dashboard-hero panel">
-                        <div class="panel-body dashboard-hero-body">
-                            <div class="dashboard-hero-copy">
-                                <div class="welcome-eyebrow mono">#{msg['admin.dashboard.hero.eyebrow']}</div>
-                                <h2 class="dashboard-hero-title">#{msg['admin.dashboard.hero.title']}</h2>
-                                <p class="dashboard-hero-desc">
-                                    #{adminDashboardBean.primaryInsight}
-                                </p>
-                                <div class="dashboard-hero-meta">
-                                    <span class="dashboard-meta-pill">
-                                        <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#shield"/></svg>
-                                        #{adminDashboardBean.roleSummary}
-                                    </span>
-                                    <span class="dashboard-meta-pill">
-                                        <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
-                                        #{adminDashboardBean.adoptionLabel}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="dashboard-hero-side">
-                                <div class="dashboard-progress-label mono">#{msg['admin.dashboard.hero.activity']}</div>
-                                <div class="dashboard-progress-value tnum">#{adminDashboardBean.activePercent}%</div>
-                                <div class="dashboard-progress-bar">
-                                    <span class="dashboard-progress-fill" style="width: #{adminDashboardBean.activePercent}%"></span>
-                                </div>
-                                <div class="dashboard-progress-note">
-                                    #{adminDashboardBean.activeUsers} #{msg['common.status.active'].toLowerCase()}, #{adminDashboardBean.inactiveUsers} #{msg['common.status.inactive'].toLowerCase()}
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </h:panelGroup>
-
-                <h:panelGroup id="statsSection" layout="block">
-                    <div class="stat-grid">
-                        <div class="stat-card stat-card--primary">
-                            <div class="stat-label-row">
-                                <span class="stat-dot"></span>
-                                <div class="stat-label">#{msg['admin.dashboard.stats.total.label']}</div>
-                            </div>
-                            <div class="stat-value tnum">#{adminDashboardBean.totalUsers}</div>
-                            <div class="stat-trend">#{msg['admin.dashboard.stats.total.desc']}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label-row">
-                                <span class="stat-dot status-active"></span>
-                                <div class="stat-label">#{msg['admin.dashboard.stats.active.label']}</div>
-                            </div>
-                            <div class="stat-value tnum">#{adminDashboardBean.activeUsers}</div>
-                            <div class="stat-trend">#{msg['admin.dashboard.stats.active.desc']}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label-row">
-                                <span class="stat-dot"></span>
-                                <div class="stat-label">#{msg['admin.dashboard.stats.admin.label']}</div>
-                            </div>
-                            <div class="stat-value tnum">#{adminDashboardBean.adminUsers}</div>
-                            <div class="stat-trend">#{msg['admin.dashboard.stats.admin.desc']}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label-row">
-                                <span class="stat-dot status-suspended"></span>
-                                <div class="stat-label">#{msg['admin.dashboard.stats.inactive.label']}</div>
-                            </div>
-                            <div class="stat-value tnum">#{adminDashboardBean.inactiveUsers}</div>
-                            <div class="stat-trend">#{msg['admin.dashboard.stats.inactive.desc']}</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label-row">
-                                <span class="stat-dot status-suspended"></span>
-                                <div class="stat-label">#{msg['admin.dashboard.stats.onboarding.label']}</div>
-                            </div>
-                            <div class="stat-value tnum">#{adminDashboardBean.pendingOnboardingCount}</div>
-                            <div class="stat-trend">#{msg['admin.dashboard.stats.onboarding.desc']}</div>
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+                        <div class="sidebar-header-text">
+                            <span class="sidebar-name">starter core</span>
+                            <span class="sidebar-role-label mono">#{msg['common.role.admin_short']}</span>
                         </div>
                     </div>
-                </h:panelGroup>
 
-                <h:panelGroup id="summarySection" layout="block">
-                    <div class="dashboard-summary-grid">
-                        <div class="panel">
-                            <div class="panel-body">
-                                <div class="welcome-eyebrow mono">#{msg['admin.dashboard.logged_in_as']}</div>
-                                <div class="info-grid">
-                                    <div>
-                                        <div class="info-item-label mono">#{msg['common.full_name']}</div>
-                                        <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
-                                    </div>
-                                    <div>
-                                        <div class="info-item-label mono">#{msg['common.email']}</div>
-                                        <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
-                                    </div>
-                                    <div>
-                                        <div class="info-item-label mono">#{msg['common.role']}</div>
-                                        <div class="info-item-value">#{adminLoginBean.displayRole}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <nav class="sidebar-nav">
+                        <div class="nav-section mono">#{msg['common.menu']}</div>
 
-                        <div class="panel">
-                            <div class="panel-body">
-                                <div class="welcome-eyebrow mono">#{msg['admin.dashboard.summary.eyebrow']}</div>
-                                <div class="summary-stack">
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['admin.dashboard.summary.superadmin']}</div>
-                                        <div class="summary-value tnum">#{adminDashboardBean.superadminUsers}</div>
-                                    </div>
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['admin.dashboard.summary.regular']}</div>
-                                        <div class="summary-value tnum">#{adminDashboardBean.regularUsers}</div>
-                                    </div>
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['admin.dashboard.summary.latest']}</div>
-                                        <div class="summary-value summary-value--small">
-                                            #{empty adminDashboardBean.newestUser ? msg['common.no_data'] : adminDashboardBean.newestUser.fullName}
-                                        </div>
-                                        <div class="summary-subvalue">
-                                            #{empty adminDashboardBean.newestUser ? '' : adminDashboardBean.newestUser.email}
-                                        </div>
-                                    </div>
-                                </div>
+                        <a href="#" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
+                                #{msg['admin.dashboard.nav.overview']}
+                        </a>
+
+                        <a href="#" class="nav-item nav-item--active">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                                #{msg['admin.dashboard.nav.users']}
+                        </a>
+
+                        <a href="#" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
+                                #{msg['common.settings']}
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <div class="user-chip">
+                            <div class="avatar mono">#{adminDashboardBean.getInitials(adminLoginBean.currentUser)}</div>
+                            <div class="user-chip-info">
+                                <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
+                                <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
                             </div>
+                            <h:outputLink value="#{request.contextPath}/logout?lang=#{languageBean.currentLanguage}" styleClass="logout-btn" title="#{msg['common.logout']}">
+                                <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
+                            </h:outputLink>
                         </div>
                     </div>
-                </h:panelGroup>
+                </aside>
 
-                <h:panelGroup id="creationSection" layout="block">
-                    <div class="dashboard-summary-grid dashboard-summary-grid--creation">
-                        <div class="panel">
-                            <h:form id="createUserForm" styleClass="dashboard-form">
-                            <div class="panel-header panel-header--spread">
-                                <div>
-                                    <div class="info-item-label mono">#{msg['admin.dashboard.create.eyebrow']}</div>
-                                    <div class="info-item-value">#{msg['admin.dashboard.create.description']}</div>
-                                </div>
-                                <div class="table-count">#{adminDashboardBean.creationScopeLabel}</div>
-                            </div>
+                <!-- Main -->
+                <main class="shell-main">
 
-                            <div class="panel-body">
-                                <div class="creation-form-grid">
-                                    <div class="field-group">
-                                        <label class="field-label" for="newFullName">#{msg['common.full_name']}</label>
-                                        <h:inputText id="newFullName"
-                                                     value="#{adminDashboardBean.newUserFullName}"
-                                                     styleClass="field-input"
-                                                     autocomplete="name"
-                                                     p:placeholder="#{msg['admin.dashboard.create.name.placeholder']}"/>
-                                    </div>
-                                    <div class="field-group">
-                                        <label class="field-label" for="newEmail">#{msg['admin.dashboard.create.email.label']}</label>
-                                        <h:inputText id="newEmail"
-                                                     value="#{adminDashboardBean.newUserEmail}"
-                                                     styleClass="field-input"
-                                                     autocomplete="username"
-                                                     p:placeholder="#{msg['admin.dashboard.create.email.placeholder']}"/>
-                                    </div>
-                                    <div class="field-group">
-                                        <label class="field-label" for="newPassword">#{msg['admin.dashboard.create.password.label']}</label>
-                                        <h:inputSecret id="newPassword"
-                                                       value="#{adminDashboardBean.newUserPassword}"
-                                                       styleClass="field-input"
-                                                       redisplay="true"
-                                                       autocomplete="new-password"
-                                                       p:placeholder="#{msg['admin.dashboard.create.password.placeholder']}"/>
-                                    </div>
-                                    <div class="field-group">
-                                        <label class="field-label" for="newRole">#{msg['admin.dashboard.create.role.label']}</label>
-                                        <h:selectOneMenu id="newRole"
-                                                         value="#{adminDashboardBean.newUserRole}"
-                                                         styleClass="field-input">
-                                            <f:selectItems value="#{adminDashboardBean.assignableRoleOptions}"/>
-                                        </h:selectOneMenu>
-                                    </div>
-                                </div>
-                                <div class="filter-actions">
-                                    <h:commandButton value="#{msg['admin.dashboard.create.submit']}"
-                                                     action="#{adminDashboardBean.createUser}"
-                                                     styleClass="btn-primary-sm">
-                                        <f:ajax execute="@form"
-                                                render=":messages :overviewSection :statsSection :summarySection :creationSection :userListSection"/>
-                                    </h:commandButton>
-                                    <h:commandButton value="#{msg['common.reset']}"
-                                                     action="#{adminDashboardBean.resetCreateUserForm}"
-                                                     immediate="true"
-                                                     styleClass="btn-ghost">
-                                        <f:ajax execute="@this"
-                                                render=":messages :creationSection"
-                                                resetValues="true"/>
-                                    </h:commandButton>
-                                </div>
-                            </div>
-                            </h:form>
+                    <header class="page-header page-header--split">
+                        <div>
+                            <h1 class="page-title">#{msg['admin.dashboard.title']}</h1>
+                            <p class="page-subtitle">#{msg['admin.dashboard.subtitle']}</p>
                         </div>
+                        <div class="page-header-actions">
+                            <div class="language-switcher">
+                                <ui:repeat value="#{languageBean.supportedLanguages.entrySet()}" var="language">
+                                    <h:outputLink styleClass="language-switcher-link #{languageBean.currentLanguage eq language.key ? 'is-active' : ''}"
+                                                  value="#{request.contextPath}/admin/dashboard.xhtml">
+                                        <f:param name="lang" value="#{language.key}"/>
+                                        <ui:fragment rendered="#{language.key eq 'sr'}">
+                                            <img src="#{request.contextPath}/assets/flags/sr.svg" alt="Srpski"/>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{language.key eq 'en'}">
+                                            <img src="#{request.contextPath}/assets/flags/gb.svg" alt="English"/>
+                                        </ui:fragment>
+                                        #{language.key.toUpperCase()}
+                                    </h:outputLink>
+                                </ui:repeat>
+                            </div>
+                        </div>
+                    </header>
 
-                        <div class="panel">
-                            <div class="panel-body">
-                                <div class="welcome-eyebrow mono">#{msg['admin.dashboard.actions.eyebrow']}</div>
-                                <div class="summary-stack">
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['role.superadmin']}</div>
-                                        <div class="summary-value summary-value--small">
-                                            #{adminDashboardBean.currentUserSuperadmin ? msg['admin.dashboard.actions.superadmin.allowed'] : msg['admin.dashboard.actions.superadmin.denied']}
+                    <div class="page-content">
+                        <h:panelGroup id="dashboardContent" layout="block" styleClass="gap-grid">
+                            <h:messages id="messages"
+                                        globalOnly="true"
+                                        layout="list"
+                                        styleClass="page-messages"
+                                        infoClass="alert-success"
+                                        errorClass="alert-error"/>
+
+                            <h:panelGroup id="overviewSection" layout="block">
+                                <section class="dashboard-hero panel">
+                                    <div class="panel-body dashboard-hero-body">
+                                        <div class="dashboard-hero-copy">
+                                            <div class="welcome-eyebrow mono">#{msg['admin.dashboard.hero.eyebrow']}</div>
+                                            <h2 class="dashboard-hero-title">#{msg['admin.dashboard.hero.title']}</h2>
+                                            <p class="dashboard-hero-desc">
+                                                #{adminDashboardBean.primaryInsight}
+                                            </p>
+                                            <div class="dashboard-hero-meta">
+                                                <span class="dashboard-meta-pill">
+                                                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#shield"/></svg>
+                                                        #{adminDashboardBean.roleSummary}
+                                                </span>
+                                                <span class="dashboard-meta-pill">
+                                                    <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                                        #{adminDashboardBean.adoptionLabel}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="dashboard-hero-side">
+                                            <div class="dashboard-progress-label mono">#{msg['admin.dashboard.hero.activity']}</div>
+                                            <div class="dashboard-progress-value tnum">#{adminDashboardBean.activePercent}%</div>
+                                            <div class="dashboard-progress-bar">
+                                                <span class="dashboard-progress-fill" style="width: #{adminDashboardBean.activePercent}%"></span>
+                                            </div>
+                                            <div class="dashboard-progress-note">
+                                                #{adminDashboardBean.activeUsers} #{msg['common.status.active'].toLowerCase()}, #{adminDashboardBean.inactiveUsers} #{msg['common.status.inactive'].toLowerCase()}
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['role.admin']}</div>
-                                        <div class="summary-value summary-value--small">
-                                            #{msg['admin.dashboard.actions.admin.allowed']}
+                                </section>
+                            </h:panelGroup>
+
+                            <h:panelGroup id="statsSection" layout="block">
+                                <div class="stat-grid">
+                                    <div class="stat-card stat-card--primary">
+                                        <div class="stat-label-row">
+                                            <span class="stat-dot"></span>
+                                            <div class="stat-label">#{msg['admin.dashboard.stats.total.label']}</div>
+                                        </div>
+                                        <div class="stat-value tnum">#{adminDashboardBean.totalUsers}</div>
+                                        <div class="stat-trend">#{msg['admin.dashboard.stats.total.desc']}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-label-row">
+                                            <span class="stat-dot status-active"></span>
+                                            <div class="stat-label">#{msg['admin.dashboard.stats.active.label']}</div>
+                                        </div>
+                                        <div class="stat-value tnum">#{adminDashboardBean.activeUsers}</div>
+                                        <div class="stat-trend">#{msg['admin.dashboard.stats.active.desc']}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-label-row">
+                                            <span class="stat-dot"></span>
+                                            <div class="stat-label">#{msg['admin.dashboard.stats.admin.label']}</div>
+                                        </div>
+                                        <div class="stat-value tnum">#{adminDashboardBean.adminUsers}</div>
+                                        <div class="stat-trend">#{msg['admin.dashboard.stats.admin.desc']}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-label-row">
+                                            <span class="stat-dot status-suspended"></span>
+                                            <div class="stat-label">#{msg['admin.dashboard.stats.inactive.label']}</div>
+                                        </div>
+                                        <div class="stat-value tnum">#{adminDashboardBean.inactiveUsers}</div>
+                                        <div class="stat-trend">#{msg['admin.dashboard.stats.inactive.desc']}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-label-row">
+                                            <span class="stat-dot status-suspended"></span>
+                                            <div class="stat-label">#{msg['admin.dashboard.stats.onboarding.label']}</div>
+                                        </div>
+                                        <div class="stat-value tnum">#{adminDashboardBean.pendingOnboardingCount}</div>
+                                        <div class="stat-trend">#{msg['admin.dashboard.stats.onboarding.desc']}</div>
+                                    </div>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup id="summarySection" layout="block">
+                                <div class="dashboard-summary-grid">
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="welcome-eyebrow mono">#{msg['admin.dashboard.logged_in_as']}</div>
+                                            <div class="info-grid">
+                                                <div>
+                                                    <div class="info-item-label mono">#{msg['common.full_name']}</div>
+                                                    <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                                                </div>
+                                                <div>
+                                                    <div class="info-item-label mono">#{msg['common.email']}</div>
+                                                    <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
+                                                </div>
+                                                <div>
+                                                    <div class="info-item-label mono">#{msg['common.role']}</div>
+                                                    <div class="info-item-value">#{adminLoginBean.displayRole}</div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="summary-item">
-                                        <div class="summary-label">#{msg['role.regular_user']}</div>
-                                        <div class="summary-subvalue">
-                                            #{msg['admin.dashboard.actions.regular.info']}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </h:panelGroup>
 
-                <h:panelGroup id="userListSection" layout="block">
-                    <div class="panel" id="user-list-panel">
-                    <h:form id="userListForm" styleClass="dashboard-form">
-                        <div class="panel-header panel-header--spread">
-                            <div>
-                                <div class="info-item-label mono">#{msg['admin.dashboard.list.eyebrow']}</div>
-                                <div class="info-item-value">#{msg['admin.dashboard.list.description']}</div>
-                            </div>
-                            <div class="table-count">#{adminDashboardBean.filteredCount} / #{adminDashboardBean.totalUsers} naloga</div>
-                        </div>
-
-                        <div class="filter-toolbar">
-                            <div class="filter-toolbar-grid">
-                                <div class="field-group">
-                                    <label class="field-label" for="search">#{msg['admin.dashboard.filters.search.label']}</label>
-                                    <h:inputText id="search"
-                                                 value="#{adminDashboardBean.searchTerm}"
-                                                 styleClass="field-input"
-                                                 autocomplete="off"
-                                                 p:placeholder="#{msg['admin.dashboard.filters.search.placeholder']}"/>
-                                </div>
-                                <div class="field-group">
-                                    <label class="field-label" for="role">#{msg['common.role']}</label>
-                                    <h:selectOneMenu id="role"
-                                                     value="#{adminDashboardBean.selectedRole}"
-                                                     styleClass="field-input">
-                                        <f:selectItem itemValue="" itemLabel="#{msg['admin.dashboard.filters.role.all']}"/>
-                                        <f:selectItem itemValue="SUPERADMIN" itemLabel="#{msg['role.superadmin']}"/>
-                                        <f:selectItem itemValue="ADMIN" itemLabel="#{msg['role.admin']}"/>
-                                        <f:selectItem itemValue="REGULAR_USER" itemLabel="#{msg['role.regular_user']}"/>
-                                    </h:selectOneMenu>
-                                </div>
-                                <div class="field-group">
-                                    <label class="field-label" for="status">#{msg['common.status']}</label>
-                                    <h:selectOneMenu id="status"
-                                                     value="#{adminDashboardBean.selectedStatus}"
-                                                     styleClass="field-input">
-                                        <f:selectItem itemValue="" itemLabel="#{msg['admin.dashboard.filters.status.all']}"/>
-                                        <f:selectItem itemValue="ACTIVE" itemLabel="#{msg['common.status.active']}"/>
-                                        <f:selectItem itemValue="INACTIVE" itemLabel="#{msg['common.status.inactive']}"/>
-                                    </h:selectOneMenu>
-                                </div>
-                            </div>
-                            <div class="filter-actions">
-                                <h:commandButton value="#{msg['admin.dashboard.filters.apply']}"
-                                                 action="#{adminDashboardBean.applyFilters}"
-                                                 styleClass="btn-primary-sm">
-                                    <f:ajax execute="@form"
-                                            render=":messages :userListSection"/>
-                                </h:commandButton>
-                                <h:commandButton value="#{msg['common.reset']}"
-                                                 action="#{adminDashboardBean.resetFilters}"
-                                                 immediate="true"
-                                                 styleClass="btn-ghost">
-                                    <f:ajax execute="@this"
-                                            render=":messages :userListSection"
-                                            resetValues="true"/>
-                                </h:commandButton>
-                            </div>
-                        </div>
-
-                        <h:panelGroup rendered="#{empty adminDashboardBean.filteredUsers}">
-                            <div class="empty-state">
-                                <div class="empty-icon">
-                                    <svg width="20" height="20"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
-                                </div>
-                                <div class="empty-title">#{msg['admin.dashboard.empty.title']}</div>
-                                <div class="empty-desc">#{msg['admin.dashboard.empty.description']}</div>
-                            </div>
-                        </h:panelGroup>
-                        <h:panelGroup rendered="#{not empty adminDashboardBean.filteredUsers}">
-                            <div class="table-wrap">
-                                <table class="data-table">
-                                    <thead>
-                                        <tr>
-                                            <th>#{msg['admin.dashboard.table.user']}</th>
-                                            <th>#{msg['common.role']}</th>
-                                            <th>#{msg['common.status']}</th>
-                                            <th>#{msg['common.onboarding']}</th>
-                                            <th>#{msg['common.action']}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <ui:repeat value="#{adminDashboardBean.filteredUsers}" var="user">
-                                            <tr>
-                                                <td>
-                                                    <div class="cell-user">
-                                                        <div class="table-avatar mono">#{adminDashboardBean.getInitials(user)}</div>
-                                                        <div>
-                                                            <div class="cell-user-name">#{user.fullName}</div>
-                                                            <div class="cell-user-email">#{user.email}</div>
-                                                        </div>
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="welcome-eyebrow mono">#{msg['admin.dashboard.summary.eyebrow']}</div>
+                                            <div class="summary-stack">
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['admin.dashboard.summary.superadmin']}</div>
+                                                    <div class="summary-value tnum">#{adminDashboardBean.superadminUsers}</div>
+                                                </div>
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['admin.dashboard.summary.regular']}</div>
+                                                    <div class="summary-value tnum">#{adminDashboardBean.regularUsers}</div>
+                                                </div>
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['admin.dashboard.summary.latest']}</div>
+                                                    <div class="summary-value summary-value--small">
+                                                        #{empty adminDashboardBean.newestUser ? msg['common.no_data'] : adminDashboardBean.newestUser.fullName}
                                                     </div>
-                                                </td>
-                                                <td>
-                                                    <span class="#{adminDashboardBean.getRoleBadgeClass(user)}">
-                                                        #{adminDashboardBean.getRoleLabel(user)}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span class="status-badge">
-                                                        <span class="#{adminDashboardBean.getStatusDotClass(user)}"></span>
-                                                        #{adminDashboardBean.getStatusLabel(user)}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span class="#{adminDashboardBean.getOnboardingStatusClass(user)}">
-                                                        <span class="#{user.mustChangePassword ? 'status-dot status-suspended' : 'status-dot status-active'}"></span>
-                                                        #{adminDashboardBean.getOnboardingStatusLabel(user)}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <h:commandButton value="#{adminDashboardBean.getActionLabel(user)}"
-                                                                     action="#{adminDashboardBean.toggleUserStatus(user)}"
-                                                                     styleClass="#{adminDashboardBean.getActionButtonClass(user)}">
-                                                        <f:ajax execute="@this"
-                                                                render=":messages :overviewSection :statsSection :summarySection :userListSection"/>
+                                                    <div class="summary-subvalue">
+                                                        #{empty adminDashboardBean.newestUser ? '' : adminDashboardBean.newestUser.email}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup id="creationSection" layout="block">
+                                <div class="dashboard-summary-grid dashboard-summary-grid--creation">
+                                    <div class="panel">
+                                        <h:form id="createUserForm" styleClass="dashboard-form">
+                                            <div class="panel-header panel-header--spread">
+                                                <div>
+                                                    <div class="info-item-label mono">#{msg['admin.dashboard.create.eyebrow']}</div>
+                                                    <div class="info-item-value">#{msg['admin.dashboard.create.description']}</div>
+                                                </div>
+                                                <div class="table-count">#{adminDashboardBean.creationScopeLabel}</div>
+                                            </div>
+
+                                            <div class="panel-body">
+                                                <div class="creation-form-grid">
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="newFullName">#{msg['common.full_name']}</label>
+                                                        <h:inputText id="newFullName"
+                                                                     value="#{adminDashboardBean.newUserFullName}"
+                                                                     styleClass="field-input"
+                                                                     autocomplete="name"
+                                                                     p:placeholder="#{msg['admin.dashboard.create.name.placeholder']}"/>
+                                                    </div>
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="newEmail">#{msg['admin.dashboard.create.email.label']}</label>
+                                                        <h:inputText id="newEmail"
+                                                                     value="#{adminDashboardBean.newUserEmail}"
+                                                                     styleClass="field-input"
+                                                                     autocomplete="username"
+                                                                     p:placeholder="#{msg['admin.dashboard.create.email.placeholder']}"/>
+                                                    </div>
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="newPassword">#{msg['admin.dashboard.create.password.label']}</label>
+                                                        <h:inputSecret id="newPassword"
+                                                                       value="#{adminDashboardBean.newUserPassword}"
+                                                                       styleClass="field-input"
+                                                                       redisplay="true"
+                                                                       autocomplete="new-password"
+                                                                       p:placeholder="#{msg['admin.dashboard.create.password.placeholder']}"/>
+                                                    </div>
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="newRole">#{msg['admin.dashboard.create.role.label']}</label>
+                                                        <h:selectOneMenu id="newRole"
+                                                                         value="#{adminDashboardBean.newUserRole}"
+                                                                         styleClass="field-input">
+                                                            <f:selectItems value="#{adminDashboardBean.assignableRoleOptions}"/>
+                                                        </h:selectOneMenu>
+                                                    </div>
+                                                </div>
+                                                <div class="filter-actions">
+                                                    <h:commandButton value="#{msg['admin.dashboard.create.submit']}"
+                                                                     action="#{adminDashboardBean.createUser}"
+                                                                     styleClass="btn-primary-sm">
+                                                        <f:ajax execute="@form"
+                                                                render=":messages :overviewSection :statsSection :summarySection :creationSection :userListSection"/>
                                                     </h:commandButton>
-                                                </td>
-                                            </tr>
-                                        </ui:repeat>
-                                    </tbody>
-                                </table>
+                                                    <h:commandButton value="#{msg['common.reset']}"
+                                                                     action="#{adminDashboardBean.resetCreateUserForm}"
+                                                                     immediate="true"
+                                                                     styleClass="btn-ghost">
+                                                        <f:ajax execute="@this"
+                                                                render=":messages :creationSection"
+                                                                resetValues="true"/>
+                                                    </h:commandButton>
+                                                </div>
+                                            </div>
+                                        </h:form>
+                                    </div>
+
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="welcome-eyebrow mono">#{msg['admin.dashboard.actions.eyebrow']}</div>
+                                            <div class="summary-stack">
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['role.superadmin']}</div>
+                                                    <div class="summary-value summary-value--small">
+                                                        #{adminDashboardBean.currentUserSuperadmin ? msg['admin.dashboard.actions.superadmin.allowed'] : msg['admin.dashboard.actions.superadmin.denied']}
+                                                    </div>
+                                                </div>
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['role.admin']}</div>
+                                                    <div class="summary-value summary-value--small">
+                                                        #{msg['admin.dashboard.actions.admin.allowed']}
+                                                    </div>
+                                                </div>
+                                                <div class="summary-item">
+                                                    <div class="summary-label">#{msg['role.regular_user']}</div>
+                                                    <div class="summary-subvalue">
+                                                        #{msg['admin.dashboard.actions.regular.info']}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </h:panelGroup>
+
+                            <h:panelGroup id="userListSection" layout="block">
+                                <div class="panel" id="user-list-panel">
+                                    <h:form id="userListForm" styleClass="dashboard-form">
+                                        <div class="panel-header panel-header--spread">
+                                            <div>
+                                                <div class="info-item-label mono">#{msg['admin.dashboard.list.eyebrow']}</div>
+                                                <div class="info-item-value">#{msg['admin.dashboard.list.description']}</div>
+                                            </div>
+                                            <div class="table-count">#{adminDashboardBean.filteredCount} / #{adminDashboardBean.totalUsers} naloga</div>
+                                        </div>
+
+                                        <div class="filter-toolbar">
+                                            <div class="filter-toolbar-grid">
+                                                <div class="field-group">
+                                                    <label class="field-label" for="search">#{msg['admin.dashboard.filters.search.label']}</label>
+                                                    <h:inputText id="search"
+                                                                 value="#{adminDashboardBean.searchTerm}"
+                                                                 styleClass="field-input"
+                                                                 autocomplete="off"
+                                                                 p:placeholder="#{msg['admin.dashboard.filters.search.placeholder']}"/>
+                                                </div>
+                                                <div class="field-group">
+                                                    <label class="field-label" for="role">#{msg['common.role']}</label>
+                                                    <h:selectOneMenu id="role"
+                                                                     value="#{adminDashboardBean.selectedRole}"
+                                                                     styleClass="field-input">
+                                                        <f:selectItem itemValue="" itemLabel="#{msg['admin.dashboard.filters.role.all']}"/>
+                                                        <f:selectItem itemValue="SUPERADMIN" itemLabel="#{msg['role.superadmin']}"/>
+                                                        <f:selectItem itemValue="ADMIN" itemLabel="#{msg['role.admin']}"/>
+                                                        <f:selectItem itemValue="REGULAR_USER" itemLabel="#{msg['role.regular_user']}"/>
+                                                    </h:selectOneMenu>
+                                                </div>
+                                                <div class="field-group">
+                                                    <label class="field-label" for="status">#{msg['common.status']}</label>
+                                                    <h:selectOneMenu id="status"
+                                                                     value="#{adminDashboardBean.selectedStatus}"
+                                                                     styleClass="field-input">
+                                                        <f:selectItem itemValue="" itemLabel="#{msg['admin.dashboard.filters.status.all']}"/>
+                                                        <f:selectItem itemValue="ACTIVE" itemLabel="#{msg['common.status.active']}"/>
+                                                        <f:selectItem itemValue="INACTIVE" itemLabel="#{msg['common.status.inactive']}"/>
+                                                    </h:selectOneMenu>
+                                                </div>
+                                            </div>
+                                            <div class="filter-actions">
+                                                <h:commandButton value="#{msg['admin.dashboard.filters.apply']}"
+                                                                 action="#{adminDashboardBean.applyFilters}"
+                                                                 styleClass="btn-primary-sm">
+                                                    <f:ajax execute="@form"
+                                                            render=":messages :userListSection"/>
+                                                </h:commandButton>
+                                                <h:commandButton value="#{msg['common.reset']}"
+                                                                 action="#{adminDashboardBean.resetFilters}"
+                                                                 immediate="true"
+                                                                 styleClass="btn-ghost">
+                                                    <f:ajax execute="@this"
+                                                            render=":messages :userListSection"
+                                                            resetValues="true"/>
+                                                </h:commandButton>
+                                            </div>
+                                        </div>
+
+                                        <h:panelGroup rendered="#{empty adminDashboardBean.filteredUsers}">
+                                            <div class="empty-state">
+                                                <div class="empty-icon">
+                                                    <svg width="20" height="20"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                                                </div>
+                                                <div class="empty-title">#{msg['admin.dashboard.empty.title']}</div>
+                                                <div class="empty-desc">#{msg['admin.dashboard.empty.description']}</div>
+                                            </div>
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{not empty adminDashboardBean.filteredUsers}">
+                                            <div class="table-wrap">
+                                                <table class="data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#{msg['admin.dashboard.table.user']}</th>
+                                                            <th>#{msg['common.role']}</th>
+                                                            <th>#{msg['common.status']}</th>
+                                                            <th>#{msg['common.onboarding']}</th>
+                                                            <th>#{msg['common.action']}</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <ui:repeat value="#{adminDashboardBean.filteredUsers}" var="user">
+                                                            <tr>
+                                                                <td>
+                                                                    <div class="cell-user">
+                                                                        <div class="table-avatar mono">#{adminDashboardBean.getInitials(user)}</div>
+                                                                        <div>
+                                                                            <div class="cell-user-name">#{user.fullName}</div>
+                                                                            <div class="cell-user-email">#{user.email}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="#{adminDashboardBean.getRoleBadgeClass(user)}">
+                                                                        #{adminDashboardBean.getRoleLabel(user)}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="status-badge">
+                                                                        <span class="#{adminDashboardBean.getStatusDotClass(user)}"></span>
+                                                                        #{adminDashboardBean.getStatusLabel(user)}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <span class="#{adminDashboardBean.getOnboardingStatusClass(user)}">
+                                                                        <span class="#{user.mustChangePassword ? 'status-dot status-suspended' : 'status-dot status-active'}"></span>
+                                                                        #{adminDashboardBean.getOnboardingStatusLabel(user)}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="action-cell">
+                                                                        <h:commandButton value="#{adminDashboardBean.getActionLabel(user)}"
+                                                                                         action="#{adminDashboardBean.toggleUserStatus(user)}"
+                                                                                         styleClass="#{adminDashboardBean.getActionButtonClass(user)}">
+                                                                            <f:ajax execute="@this"
+                                                                                    render=":messages :overviewSection :statsSection :summarySection :userListSection"/>
+                                                                        </h:commandButton>
+                                                                        <h:commandButton value="#{msg['admin.dashboard.action.reset_password']}"
+                                                                                         action="#{adminDashboardBean.selectResetTarget(user)}"
+                                                                                         styleClass="btn-ghost btn-ghost-warning">
+                                                                            <f:ajax execute="@this"
+                                                                                    render=":userListSection"/>
+                                                                        </h:commandButton>
+                                                                    </div>
+                                                                    <h:panelGroup rendered="#{adminDashboardBean.isResetTargetSelected(user)}"
+                                                                                  styleClass="reset-inline-panel">
+                                                                        <h:inputSecret value="#{adminDashboardBean.resetPasswordInput}"
+                                                                                       styleClass="input-sm"
+                                                                                       placeholder="#{msg['admin.dashboard.action.reset_placeholder']}"
+                                                                                       redisplay="true"/>
+                                                                        <div class="reset-inline-actions">
+                                                                            <h:commandButton value="#{msg['admin.dashboard.action.reset_confirm']}"
+                                                                                             action="#{adminDashboardBean.resetUserPassword(user)}"
+                                                                                             styleClass="btn-primary-sm">
+                                                                                <f:ajax execute="@form"
+                                                                                        render=":messages :overviewSection :statsSection :summarySection :userListSection"/>
+                                                                            </h:commandButton>
+                                                                            <h:commandButton value="#{msg['common.action.cancel']}"
+                                                                                             action="#{adminDashboardBean.selectResetTarget(user)}"
+                                                                                             styleClass="btn-ghost btn-ghost-sm">
+                                                                                <f:ajax execute="@this"
+                                                                                        render=":userListSection"/>
+                                                                            </h:commandButton>
+                                                                        </div>
+                                                                    </h:panelGroup>
+                                                                </td>
+                                                            </tr>
+                                                        </ui:repeat>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="table-footer">
+                                                <div class="table-count">#{msg['admin.dashboard.table.total_shown']}: #{adminDashboardBean.filteredCount}</div>
+                                            </div>
+                                        </h:panelGroup>
+                                    </h:form>
+                                </div>
+                            </h:panelGroup>
+
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <div class="welcome-eyebrow mono">#{msg['admin.dashboard.next_steps.eyebrow']}</div>
+                                    <div class="quick-grid quick-grid--admin">
+                                        <div class="quick-action quick-action--done">
+                                            <div class="quick-action-top">
+                                                <span class="quick-step mono">01</span>
+                                                <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                            </div>
+                                            <div class="quick-title">#{msg['admin.dashboard.next_steps.dashboard.title']}</div>
+                                            <div class="quick-desc">#{msg['admin.dashboard.next_steps.dashboard.desc']}</div>
+                                        </div>
+                                        <div class="quick-action quick-action--done">
+                                            <div class="quick-action-top">
+                                                <span class="quick-step mono">02</span>
+                                                <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                            </div>
+                                            <div class="quick-title">#{msg['admin.dashboard.next_steps.create.title']}</div>
+                                            <div class="quick-desc">#{msg['admin.dashboard.next_steps.create.desc']}</div>
+                                        </div>
+                                        <div class="quick-action quick-action--done">
+                                            <div class="quick-action-top">
+                                                <span class="quick-step mono">03</span>
+                                                <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
+                                            </div>
+                                            <div class="quick-title">#{msg['admin.dashboard.next_steps.onboarding.title']}</div>
+                                            <div class="quick-desc">#{msg['admin.dashboard.next_steps.onboarding.desc']}</div>
+                                        </div>
+                                        <div class="quick-action">
+                                            <div class="quick-action-top">
+                                                <span class="quick-step mono">04</span>
+                                            </div>
+                                            <div class="quick-title">#{msg['admin.dashboard.next_steps.reset.title']}</div>
+                                            <div class="quick-desc">#{msg['admin.dashboard.next_steps.reset.desc']}</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="table-footer">
-                                <div class="table-count">#{msg['admin.dashboard.table.total_shown']}: #{adminDashboardBean.filteredCount}</div>
-                            </div>
+
                         </h:panelGroup>
-                    </h:form>
-                </div>
-                </h:panelGroup>
-
-                <div class="panel">
-                    <div class="panel-body">
-                        <div class="welcome-eyebrow mono">#{msg['admin.dashboard.next_steps.eyebrow']}</div>
-                            <div class="quick-grid quick-grid--admin">
-                                <div class="quick-action quick-action--done">
-                                    <div class="quick-action-top">
-                                    <span class="quick-step mono">01</span>
-                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
-                                </div>
-                                <div class="quick-title">#{msg['admin.dashboard.next_steps.dashboard.title']}</div>
-                                <div class="quick-desc">#{msg['admin.dashboard.next_steps.dashboard.desc']}</div>
-                            </div>
-                            <div class="quick-action quick-action--done">
-                                <div class="quick-action-top">
-                                    <span class="quick-step mono">02</span>
-                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
-                                </div>
-                                <div class="quick-title">#{msg['admin.dashboard.next_steps.create.title']}</div>
-                                <div class="quick-desc">#{msg['admin.dashboard.next_steps.create.desc']}</div>
-                            </div>
-                            <div class="quick-action quick-action--done">
-                                <div class="quick-action-top">
-                                    <span class="quick-step mono">03</span>
-                                    <svg width="14" height="14" class="text-accent"><use href="#{request.contextPath}/assets/icons.svg#check"/></svg>
-                                </div>
-                                <div class="quick-title">#{msg['admin.dashboard.next_steps.onboarding.title']}</div>
-                                <div class="quick-desc">#{msg['admin.dashboard.next_steps.onboarding.desc']}</div>
-                            </div>
-                            <div class="quick-action">
-                                <div class="quick-action-top">
-                                    <span class="quick-step mono">04</span>
-                                </div>
-                                <div class="quick-title">#{msg['admin.dashboard.next_steps.reset.title']}</div>
-                                <div class="quick-desc">#{msg['admin.dashboard.next_steps.reset.desc']}</div>
-                            </div>
-                        </div>
                     </div>
-                </div>
+                </main>
 
-            </h:panelGroup>
-        </div>
-    </main>
+            </div>
 
-</div>
-
-</h:body>
-</html>
+        </h:body>
+    </html>
 </f:view>

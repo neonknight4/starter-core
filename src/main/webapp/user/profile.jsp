@@ -9,7 +9,8 @@
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
+    @SuppressWarnings("unchecked")
+    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
     String initials = "";
     if (currentUser != null && currentUser.getFullName() != null) {
         String[] parts = currentUser.getFullName().trim().split("\\s+");
@@ -29,6 +30,7 @@
     String emailMsg = null; boolean emailSuccess = false;
     String passwordMsg = null; boolean passwordSuccess = false;
     String avatarMsg = null; boolean avatarSuccess = false;
+    String fullnameMsg = null; boolean fullnameSuccess = false;
 
     if (msg != null) {
         switch (msg) {
@@ -42,13 +44,16 @@
             case "avatar_too_large": avatarMsg = LocaleUtil.message(request, "profile.avatar.too_large"); break;
             case "avatar_bad_type":  avatarMsg = LocaleUtil.message(request, "profile.avatar.bad_type"); break;
             case "avatar_empty":     avatarMsg = LocaleUtil.message(request, "profile.avatar.empty"); break;
+            case "fn_changed":       fullnameMsg = LocaleUtil.message(request, "profile.fullname.changed"); fullnameSuccess = true; break;
             case "blank":
                 if ("email".equals(section)) emailMsg = LocaleUtil.message(request, "profile.email.blank");
+                else if ("fullname".equals(section)) fullnameMsg = LocaleUtil.message(request, "profile.fullname.blank");
                 else passwordMsg = LocaleUtil.message(request, "profile.password.blank");
                 break;
             default:
                 if ("email".equals(section)) emailMsg = LocaleUtil.message(request, "common.error.retry");
                 else if ("password".equals(section)) passwordMsg = LocaleUtil.message(request, "common.error.retry");
+                else if ("fullname".equals(section)) fullnameMsg = LocaleUtil.message(request, "common.error.retry");
                 else avatarMsg = LocaleUtil.message(request, "common.error.retry");
         }
     }
@@ -169,6 +174,36 @@
                                 </form>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Full name panel -->
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="welcome-eyebrow mono">${i18n['profile.fullname.eyebrow']}</div>
+
+                        <% if (fullnameMsg != null) { %>
+                        <div class="<%= fullnameSuccess ? "alert-success" : "alert-error" %>"><%= fullnameMsg %></div>
+                        <% } %>
+
+                        <div class="info-grid">
+                            <div>
+                                <div class="info-item-label mono">${i18n['profile.fullname.current']}</div>
+                                <div class="info-item-value"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
+                            </div>
+                        </div>
+
+                        <form method="post" action="<%= ctx %>/update-profile?lang=${lang}" class="form-stack">
+                            <input type="hidden" name="action" value="fullname">
+                            <div class="field-group">
+                                <label class="field-label" for="fullName">${i18n['profile.fullname.new']}</label>
+                                <input class="field-input" type="text" id="fullName" name="fullName"
+                                       placeholder="${i18n['profile.fullname.placeholder']}" autocomplete="name" required>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn-primary-sm">${i18n['profile.fullname.submit']}</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 

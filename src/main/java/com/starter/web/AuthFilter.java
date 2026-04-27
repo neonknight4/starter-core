@@ -27,6 +27,10 @@ public class AuthFilter implements Filter {
         String contextPath = httpRequest.getContextPath();
         String path = httpRequest.getRequestURI().substring(contextPath.length());
 
+        httpResponse.setHeader("X-Content-Type-Options", "nosniff");
+        httpResponse.setHeader("X-Frame-Options", "DENY");
+        httpResponse.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+
         if (isPublic(path)) {
             chain.doFilter(request, response);
             return;

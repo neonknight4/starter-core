@@ -9,7 +9,8 @@
     String errorMessage = (String) request.getAttribute("errorMessage");
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
+    @SuppressWarnings("unchecked")
+    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
     String displayName = currentUser != null ? currentUser.getFullName() : LocaleUtil.message(request, "common.user.fallback");
 %>
 <!DOCTYPE html>
