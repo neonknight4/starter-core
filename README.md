@@ -19,6 +19,7 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 - poseban JSF login za `SUPERADMIN` i `ADMIN`
 - poseban JSP login za user portal
 - dvojezični public i app ekranovi (`sr` i `en`) preko resource bundle fajlova
+- JSP stranice čitaju poruke kroz EL (`${i18n['key']}`) — bez scriptlet i18n poziva
 - language switcher u zaglavlju koji čita aktivne jezike iz baze (`app_language`)
 - redirect na `/admin/dashboard.xhtml` za admin flow
 - redirect na `/user/home.jsp` za regular user flow
@@ -44,6 +45,9 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 ## Login flow
 
 - javni landing, login, onboarding, admin dashboard i user stranice čuvaju tekstove u `src/main/resources/i18n/messages_sr.properties` i `messages_en.properties`
+- `LocaleFilter` injektuje `${i18n}` (`ResourceBundleMap`) i `${lang}` kao request atribute pre svakog requesta
+- JSP stranice čitaju poruke kroz EL: `${i18n['key']}` i `${lang}` — bez scriptlet i18n poziva
+- JSF stranice koriste `#{msg['key']}` (bundle deklarisan u `faces-config.xml`)
 - aktivni jezici za switcher dolaze iz tabele `app_language`
 - aktivni jezik se bira preko `?lang=<code>` i čuva u session-u za naredne requestove
 - `SUPERADMIN` i `ADMIN` koriste [`admin/login.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/login.xhtml)

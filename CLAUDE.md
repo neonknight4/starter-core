@@ -13,15 +13,15 @@ mvn clean package -DskipTests  # čist build
 ## Struktura projekta
 
 ```
-src/main/java/com/itsinbox/starter/
+src/main/java/com/starter/
   beans/       — JSF @Named managed beans (AdminLoginBean)
   config/      — AppConfig (ServletContextListener, učitava DB konfiguraciju)
   dao/         — JDBC DAO, UserDao
   model/       — User, UserRole
   service/     — AuthService
   servlet/     — @WebServlet handleri (LoginServlet, LogoutServlet)
-  util/        — DatabaseProvider, PasswordUtil, SessionKeys
-  web/         — AuthFilter
+  util/        — DatabaseProvider, PasswordUtil, SessionKeys, ResourceBundleMap
+  web/         — AuthFilter, LocaleFilter
 
 src/main/webapp/
   assets/css/app.css         — CSS entrypoint koji učitava modularne stilove
@@ -87,7 +87,8 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 - Svi statički resursi (slike, fontovi, fajlovi) idu u `assets/` direktorijum
 
 **SVG ikone:** nikad inline SVG u JSP/XHTML stranicama. Koristiti sprite:
-- JSP: `<svg width="N" height="N"><use href="<%= ctx %>/assets/icons.svg#id"></use></svg>`
+- JSP (sa scriptletom): `<svg width="N" height="N"><use href="<%= ctx %>/assets/icons.svg#id"></use></svg>`
+- JSP (bez scriptleta): `<svg width="N" height="N"><use href="${pageContext.request.contextPath}/assets/icons.svg#id"></use></svg>`
 - XHTML: `<svg width="N" height="N"><use href="#{request.contextPath}/assets/icons.svg#id"/></svg>`
 - Nova ikona = novi `<symbol>` u `icons.svg`
 
@@ -131,6 +132,26 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 7. Ne dodavati Spring, Hibernate, JPA ili druge frameworke — ovo je Jakarta EE projekat.
 8. Ne dodavati automatske test infrastrukture — projekat nema testove.
 9. Kod novih JSF interakcija podrazumevano koristiti `f:ajax` ili ekvivalentan parcijalni update, osim ako postoji jasan razlog za full-page submit.
+
+## i18n — pristup porukama u JSP
+
+JSP stranice pristupaju porukama isključivo kroz EL — bez scriptleta za i18n:
+
+```jsp
+${i18n['key']}          <%-- statička poruka --%>
+${lang}                 <%-- kod aktivnog jezika: "sr" ili "en" --%>
+```
+
+`LocaleFilter` injektuje oba atributa pre svakog requesta:
+- `"i18n"` → `ResourceBundleMap` (wraps `ResourceBundle`, implements `Map<String,String>`)
+- `"lang"` → `String` kod aktivnog jezika
+
+JSF stranice koriste `#{msg['key']}` (deklarisano u `faces-config.xml` kao `<var>msg</var>`).
+
+Scriptlet ostaje samo za:
+- Java logiku (switch/case za flash poruke, dinamički ključevi tipa `"role." + role.name()`)
+- `LocaleUtil.format(request, "key", arg)` — MessageFormat sa runtime argumentima
+- Kontrolne strukture (if/else za conditional rendering, language switcher petlja)
 
 ## Korisni grep paterni
 

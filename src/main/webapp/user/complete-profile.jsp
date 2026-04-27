@@ -8,16 +8,16 @@
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String errorMessage = (String) request.getAttribute("errorMessage");
     String ctx = request.getContextPath();
-    String lang = LocaleUtil.getLanguageTag(request);
+    String lang = (String) request.getAttribute("lang");
     Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
     String displayName = currentUser != null ? currentUser.getFullName() : LocaleUtil.message(request, "common.user.fallback");
 %>
 <!DOCTYPE html>
-<html lang="<%= lang %>" data-role="user">
+<html lang="${lang}" data-role="user">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= LocaleUtil.message(request, "onboarding.meta.title") %></title>
+    <title>${i18n['onboarding.meta.title']}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -37,14 +37,14 @@
                 <svg width="28" height="28"><use href="<%= ctx %>/assets/icons.svg#logo"></use></svg>
                 <div class="login-logo-text">
                     <span class="login-logo-name">starter core</span>
-                    <span class="login-logo-sub mono"><%= LocaleUtil.message(request, "onboarding.logo.sub") %></span>
+                    <span class="login-logo-sub mono">${i18n['onboarding.logo.sub']}</span>
                 </div>
             </div>
 
-            <h1 class="login-heading"><%= LocaleUtil.message(request, "onboarding.heading") %></h1>
+            <h1 class="login-heading">${i18n['onboarding.heading']}</h1>
             <p class="login-sub"><%= LocaleUtil.format(request, "onboarding.subheading", displayName) %></p>
 
-            <form method="post" action="<%= ctx %>/complete-profile?lang=<%= lang %>" class="login-form">
+            <form method="post" action="<%= ctx %>/complete-profile?lang=${lang}" class="login-form">
 
                 <% if (errorMessage != null) { %>
                 <div class="alert-error"><%= errorMessage %></div>
@@ -52,22 +52,22 @@
 
                 <div class="field-group">
                     <div class="field-header">
-                        <label class="field-label" for="newPassword"><%= LocaleUtil.message(request, "onboarding.new_password.label") %></label>
+                        <label class="field-label" for="newPassword">${i18n['onboarding.new_password.label']}</label>
                     </div>
                     <input class="field-input" id="newPassword" name="newPassword" type="password"
-                           placeholder="<%= LocaleUtil.message(request, "onboarding.new_password.placeholder") %>" autocomplete="new-password" required>
+                           placeholder="${i18n['onboarding.new_password.placeholder']}" autocomplete="new-password" required>
                 </div>
 
                 <div class="field-group">
                     <div class="field-header">
-                        <label class="field-label" for="confirmPassword"><%= LocaleUtil.message(request, "onboarding.confirm_password.label") %></label>
+                        <label class="field-label" for="confirmPassword">${i18n['onboarding.confirm_password.label']}</label>
                     </div>
                     <input class="field-input" id="confirmPassword" name="confirmPassword" type="password"
-                           placeholder="<%= LocaleUtil.message(request, "onboarding.confirm_password.placeholder") %>" autocomplete="new-password" required>
+                           placeholder="${i18n['onboarding.confirm_password.placeholder']}" autocomplete="new-password" required>
                 </div>
 
                 <button type="submit" class="btn-primary">
-                    <%= LocaleUtil.message(request, "onboarding.submit") %>
+                    ${i18n['onboarding.submit']}
                     <svg width="14" height="14"><use href="<%= ctx %>/assets/icons.svg#arrow-right"></use></svg>
                 </button>
 
@@ -78,7 +78,7 @@
         <footer class="login-footer">
             <span class="mono">v0.1.0</span>
             <span>·</span>
-            <a href="<%= LocaleUtil.appendLanguage(ctx + "/logout", request) %>"><%= LocaleUtil.message(request, "common.logout") %></a>
+            <a href="<%= ctx %>/logout?lang=${lang}">${i18n['common.logout']}</a>
         </footer>
     </div>
 
@@ -89,19 +89,19 @@
             <div class="deco-card">
                 <div class="deco-card-header">
                     <div class="deco-dot"></div>
-                    <span class="deco-status mono"><%= LocaleUtil.message(request, "onboarding.deco.status") %></span>
+                    <span class="deco-status mono">${i18n['onboarding.deco.status']}</span>
                 </div>
-                <p class="deco-desc"><%= LocaleUtil.message(request, "onboarding.deco.description") %></p>
+                <p class="deco-desc">${i18n['onboarding.deco.description']}</p>
                 <div class="deco-stats">
                     <div>
-                        <div class="deco-stat-label mono"><%= LocaleUtil.message(request, "onboarding.deco.minimum.label") %></div>
+                        <div class="deco-stat-label mono">${i18n['onboarding.deco.minimum.label']}</div>
                         <div class="deco-stat-value">8</div>
-                        <div class="deco-stat-sub"><%= LocaleUtil.message(request, "onboarding.deco.minimum.value") %></div>
+                        <div class="deco-stat-sub">${i18n['onboarding.deco.minimum.value']}</div>
                     </div>
                     <div>
-                        <div class="deco-stat-label mono"><%= LocaleUtil.message(request, "onboarding.deco.step.label") %></div>
+                        <div class="deco-stat-label mono">${i18n['onboarding.deco.step.label']}</div>
                         <div class="deco-stat-value">1/1</div>
-                        <div class="deco-stat-sub"><%= LocaleUtil.message(request, "onboarding.deco.step.value") %></div>
+                        <div class="deco-stat-sub">${i18n['onboarding.deco.step.value']}</div>
                     </div>
                 </div>
             </div>

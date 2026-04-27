@@ -7,7 +7,7 @@
 <%
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String ctx = request.getContextPath();
-    String lang = LocaleUtil.getLanguageTag(request);
+    String lang = (String) request.getAttribute("lang");
     Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
     String initials = "";
     if (currentUser != null && currentUser.getFullName() != null) {
@@ -21,11 +21,11 @@
             : "";
 %>
 <!DOCTYPE html>
-<html lang="<%= lang %>" data-role="user">
+<html lang="${lang}" data-role="user">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= LocaleUtil.message(request, "user.home.meta.title") %></title>
+    <title>${i18n['user.home.meta.title']}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -41,26 +41,26 @@
             <svg width="24" height="24"><use href="<%= ctx %>/assets/icons.svg#logo"></use></svg>
             <div class="sidebar-header-text">
                 <span class="sidebar-name">starter core</span>
-                <span class="sidebar-role-label mono"><%= LocaleUtil.message(request, "common.role.user_short") %></span>
+                <span class="sidebar-role-label mono">${i18n['common.role.user_short']}</span>
             </div>
         </div>
 
         <nav class="sidebar-nav">
-            <div class="nav-section mono"><%= LocaleUtil.message(request, "common.menu") %></div>
+            <div class="nav-section mono">${i18n['common.menu']}</div>
 
-            <a href="<%= LocaleUtil.appendLanguage(ctx + "/user/home.jsp", request) %>" class="nav-item nav-item--active">
+            <a href="<%= ctx %>/user/home.jsp?lang=${lang}" class="nav-item nav-item--active">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#home"></use></svg>
-                <%= LocaleUtil.message(request, "common.home") %>
+                ${i18n['common.home']}
             </a>
 
-            <a href="<%= LocaleUtil.appendLanguage(ctx + "/user/profile.jsp", request) %>" class="nav-item">
+            <a href="<%= ctx %>/user/profile.jsp?lang=${lang}" class="nav-item">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#user"></use></svg>
-                <%= LocaleUtil.message(request, "common.profile") %>
+                ${i18n['common.profile']}
             </a>
 
             <a href="#" class="nav-item">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#settings"></use></svg>
-                <%= LocaleUtil.message(request, "common.settings") %>
+                ${i18n['common.settings']}
             </a>
         </nav>
 
@@ -71,7 +71,7 @@
                     <div class="user-chip-name"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
                     <div class="user-chip-email"><%= currentUser != null ? currentUser.getEmail() : "" %></div>
                 </div>
-                <a href="<%= LocaleUtil.appendLanguage(ctx + "/logout", request) %>" class="logout-btn" title="<%= LocaleUtil.message(request, "common.logout") %>">
+                <a href="<%= ctx %>/logout?lang=${lang}" class="logout-btn" title="${i18n['common.logout']}">
                     <svg width="14" height="14"><use href="<%= ctx %>/assets/icons.svg#logout"></use></svg>
                 </a>
             </div>
@@ -83,8 +83,8 @@
 
         <header class="page-header page-header--split">
             <div>
-                <h1 class="page-title"><%= LocaleUtil.message(request, "user.home.title") %></h1>
-                <p class="page-subtitle"><%= LocaleUtil.message(request, "user.home.subtitle") %></p>
+                <h1 class="page-title">${i18n['user.home.title']}</h1>
+                <p class="page-subtitle">${i18n['user.home.subtitle']}</p>
             </div>
             <div class="page-header-actions">
                 <div class="language-switcher">
@@ -101,9 +101,9 @@
                 <!-- Welcome card -->
                 <div class="panel">
                     <div class="panel-body-lg">
-                        <div class="welcome-eyebrow mono"><%= LocaleUtil.message(request, "user.home.welcome.eyebrow") %></div>
+                        <div class="welcome-eyebrow mono">${i18n['user.home.welcome.eyebrow']}</div>
                         <div class="welcome-title"><%= LocaleUtil.format(request, "user.home.welcome.title", fullName) %></div>
-                        <div class="welcome-desc"><%= LocaleUtil.message(request, "user.home.welcome.description") %></div>
+                        <div class="welcome-desc">${i18n['user.home.welcome.description']}</div>
 
                         <div class="quick-grid">
                             <div class="quick-action quick-action--done">
@@ -111,22 +111,22 @@
                                     <span class="quick-step mono">01</span>
                                     <svg width="14" height="14" class="text-accent"><use href="<%= ctx %>/assets/icons.svg#check"></use></svg>
                                 </div>
-                                <div class="quick-title"><%= LocaleUtil.message(request, "user.home.quick.account.title") %></div>
-                                <div class="quick-desc"><%= LocaleUtil.message(request, "user.home.quick.account.description") %></div>
+                                <div class="quick-title">${i18n['user.home.quick.account.title']}</div>
+                                <div class="quick-desc">${i18n['user.home.quick.account.description']}</div>
                             </div>
                             <div class="quick-action">
                                 <div class="quick-action-top">
                                     <span class="quick-step mono">02</span>
                                 </div>
-                                <div class="quick-title"><%= LocaleUtil.message(request, "user.home.quick.profile.title") %></div>
-                                <div class="quick-desc"><%= LocaleUtil.message(request, "user.home.quick.profile.description") %></div>
+                                <div class="quick-title">${i18n['user.home.quick.profile.title']}</div>
+                                <div class="quick-desc">${i18n['user.home.quick.profile.description']}</div>
                             </div>
                             <div class="quick-action quick-action--locked">
                                 <div class="quick-action-top">
                                     <span class="quick-step mono">03</span>
                                 </div>
-                                <div class="quick-title"><%= LocaleUtil.message(request, "user.home.quick.team.title") %></div>
-                                <div class="quick-desc"><%= LocaleUtil.message(request, "user.home.quick.team.description") %></div>
+                                <div class="quick-title">${i18n['user.home.quick.team.title']}</div>
+                                <div class="quick-desc">${i18n['user.home.quick.team.description']}</div>
                             </div>
                         </div>
                     </div>
@@ -135,18 +135,18 @@
                 <!-- User info panel -->
                 <div class="panel">
                     <div class="panel-body">
-                        <div class="welcome-eyebrow mono"><%= LocaleUtil.message(request, "user.home.account.eyebrow") %></div>
+                        <div class="welcome-eyebrow mono">${i18n['user.home.account.eyebrow']}</div>
                         <div class="info-grid">
                             <div>
-                                <div class="info-item-label mono"><%= LocaleUtil.message(request, "common.full_name") %></div>
+                                <div class="info-item-label mono">${i18n['common.full_name']}</div>
                                 <div class="info-item-value"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
                             </div>
                             <div>
-                                <div class="info-item-label mono"><%= LocaleUtil.message(request, "common.email") %></div>
+                                <div class="info-item-label mono">${i18n['common.email']}</div>
                                 <div class="info-item-value"><%= currentUser != null ? currentUser.getEmail() : "" %></div>
                             </div>
                             <div>
-                                <div class="info-item-label mono"><%= LocaleUtil.message(request, "common.role") %></div>
+                                <div class="info-item-label mono">${i18n['common.role']}</div>
                                 <div class="info-item-value"><%= roleLabel %></div>
                             </div>
                         </div>
@@ -159,8 +159,8 @@
                         <div class="empty-icon">
                             <svg width="20" height="20"><use href="<%= ctx %>/assets/icons.svg#table"></use></svg>
                         </div>
-                        <div class="empty-title"><%= LocaleUtil.message(request, "user.home.empty.title") %></div>
-                        <div class="empty-desc"><%= LocaleUtil.message(request, "user.home.empty.description") %></div>
+                        <div class="empty-title">${i18n['user.home.empty.title']}</div>
+                        <div class="empty-desc">${i18n['user.home.empty.description']}</div>
                     </div>
                 </div>
 

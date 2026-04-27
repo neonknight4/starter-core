@@ -8,7 +8,7 @@
 <%
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String ctx = request.getContextPath();
-    String lang = LocaleUtil.getLanguageTag(request);
+    String lang = (String) request.getAttribute("lang");
     Map<String, String> supportedLanguages = LocaleUtil.getSupportedLanguages(request);
     String initials = "";
     if (currentUser != null && currentUser.getFullName() != null) {
@@ -57,11 +57,11 @@
             : "";
 %>
 <!DOCTYPE html>
-<html lang="<%= lang %>" data-role="user">
+<html lang="${lang}" data-role="user">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= LocaleUtil.message(request, "profile.meta.title") %></title>
+    <title>${i18n['profile.meta.title']}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -76,23 +76,23 @@
             <svg width="24" height="24"><use href="<%= ctx %>/assets/icons.svg#logo"></use></svg>
             <div class="sidebar-header-text">
                 <span class="sidebar-name">starter core</span>
-                <span class="sidebar-role-label mono"><%= LocaleUtil.message(request, "common.role.user_short") %></span>
+                <span class="sidebar-role-label mono">${i18n['common.role.user_short']}</span>
             </div>
         </div>
 
         <nav class="sidebar-nav">
-            <div class="nav-section mono"><%= LocaleUtil.message(request, "common.menu") %></div>
-            <a href="<%= LocaleUtil.appendLanguage(ctx + "/user/home.jsp", request) %>" class="nav-item">
+            <div class="nav-section mono">${i18n['common.menu']}</div>
+            <a href="<%= ctx %>/user/home.jsp?lang=${lang}" class="nav-item">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#home"></use></svg>
-                <%= LocaleUtil.message(request, "common.home") %>
+                ${i18n['common.home']}
             </a>
-            <a href="<%= LocaleUtil.appendLanguage(ctx + "/user/profile.jsp", request) %>" class="nav-item nav-item--active">
+            <a href="<%= ctx %>/user/profile.jsp?lang=${lang}" class="nav-item nav-item--active">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#user"></use></svg>
-                <%= LocaleUtil.message(request, "common.profile") %>
+                ${i18n['common.profile']}
             </a>
             <a href="#" class="nav-item">
                 <svg width="16" height="16"><use href="<%= ctx %>/assets/icons.svg#settings"></use></svg>
-                <%= LocaleUtil.message(request, "common.settings") %>
+                ${i18n['common.settings']}
             </a>
         </nav>
 
@@ -103,7 +103,7 @@
                     <div class="user-chip-name"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
                     <div class="user-chip-email"><%= currentUser != null ? currentUser.getEmail() : "" %></div>
                 </div>
-                <a href="<%= LocaleUtil.appendLanguage(ctx + "/logout", request) %>" class="logout-btn" title="<%= LocaleUtil.message(request, "common.logout") %>">
+                <a href="<%= ctx %>/logout?lang=${lang}" class="logout-btn" title="${i18n['common.logout']}">
                     <svg width="14" height="14"><use href="<%= ctx %>/assets/icons.svg#logout"></use></svg>
                 </a>
             </div>
@@ -114,8 +114,8 @@
 
         <header class="page-header page-header--split">
             <div>
-                <h1 class="page-title"><%= LocaleUtil.message(request, "profile.title") %></h1>
-                <p class="page-subtitle"><%= LocaleUtil.message(request, "profile.subtitle") %></p>
+                <h1 class="page-title">${i18n['profile.title']}</h1>
+                <p class="page-subtitle">${i18n['profile.subtitle']}</p>
             </div>
             <div class="page-header-actions">
                 <div class="language-switcher">
@@ -132,7 +132,7 @@
                 <!-- Avatar panel -->
                 <div class="panel">
                     <div class="panel-body">
-                        <div class="welcome-eyebrow mono"><%= LocaleUtil.message(request, "profile.avatar.eyebrow") %></div>
+                        <div class="welcome-eyebrow mono">${i18n['profile.avatar.eyebrow']}</div>
 
                         <% if (avatarMsg != null) { %>
                         <div class="<%= avatarSuccess ? "alert-success" : "alert-error" %>"><%= avatarMsg %></div>
@@ -142,29 +142,29 @@
                             <div>
                                 <% if (hasAvatar) { %>
                                 <img src="<%= ctx %>/avatar/<%= currentUser.getId() %>"
-                                     class="avatar-img avatar-lg" alt="<%= LocaleUtil.message(request, "profile.avatar.alt") %>">
+                                     class="avatar-img avatar-lg" alt="${i18n['profile.avatar.alt']}">
                                 <% } else { %>
                                 <div class="avatar avatar-lg mono"><%= initials %></div>
                                 <% } %>
                             </div>
                             <div class="avatar-panel-info">
                                 <div>
-                                    <div class="info-item-label mono"><%= LocaleUtil.message(request, "common.full_name") %></div>
+                                    <div class="info-item-label mono">${i18n['common.full_name']}</div>
                                     <div class="info-item-value"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
                                 </div>
                                 <div>
-                                    <div class="info-item-label mono"><%= LocaleUtil.message(request, "profile.avatar.allowed_formats.label") %></div>
-                                    <div class="info-item-value"><%= LocaleUtil.message(request, "profile.avatar.allowed_formats.value") %></div>
+                                    <div class="info-item-label mono">${i18n['profile.avatar.allowed_formats.label']}</div>
+                                    <div class="info-item-value">${i18n['profile.avatar.allowed_formats.value']}</div>
                                 </div>
-                                <form method="post" action="<%= ctx %>/upload-avatar?lang=<%= lang %>"
+                                <form method="post" action="<%= ctx %>/upload-avatar?lang=${lang}"
                                       enctype="multipart/form-data" class="form-stack">
                                     <div class="field-group">
-                                        <label class="field-label" for="avatarFile"><%= LocaleUtil.message(request, "profile.avatar.choose") %></label>
+                                        <label class="field-label" for="avatarFile">${i18n['profile.avatar.choose']}</label>
                                         <input class="field-input" type="file" id="avatarFile" name="avatar"
                                                accept="image/jpeg,image/png,image/gif,image/webp">
                                     </div>
                                     <div>
-                                        <button type="submit" class="btn-primary-sm"><%= LocaleUtil.message(request, "profile.avatar.submit") %></button>
+                                        <button type="submit" class="btn-primary-sm">${i18n['profile.avatar.submit']}</button>
                                     </div>
                                 </form>
                             </div>
@@ -178,7 +178,7 @@
                     <!-- Email -->
                     <div class="panel">
                         <div class="panel-body">
-                            <div class="welcome-eyebrow mono"><%= LocaleUtil.message(request, "profile.email.eyebrow") %></div>
+                            <div class="welcome-eyebrow mono">${i18n['profile.email.eyebrow']}</div>
 
                             <% if (emailMsg != null) { %>
                             <div class="<%= emailSuccess ? "alert-success" : "alert-error" %>"><%= emailMsg %></div>
@@ -186,20 +186,20 @@
 
                             <div class="info-grid">
                                 <div>
-                                    <div class="info-item-label mono"><%= LocaleUtil.message(request, "profile.email.current") %></div>
+                                    <div class="info-item-label mono">${i18n['profile.email.current']}</div>
                                     <div class="info-item-value"><%= currentUser != null ? currentUser.getEmail() : "" %></div>
                                 </div>
                             </div>
 
-                            <form method="post" action="<%= ctx %>/update-profile?lang=<%= lang %>" class="form-stack">
+                            <form method="post" action="<%= ctx %>/update-profile?lang=${lang}" class="form-stack">
                                 <input type="hidden" name="action" value="email">
                                 <div class="field-group">
-                                    <label class="field-label" for="email"><%= LocaleUtil.message(request, "profile.email.new") %></label>
+                                    <label class="field-label" for="email">${i18n['profile.email.new']}</label>
                                     <input class="field-input" type="email" id="email" name="email"
-                                           placeholder="<%= LocaleUtil.message(request, "profile.email.placeholder") %>" autocomplete="email" required>
+                                           placeholder="${i18n['profile.email.placeholder']}" autocomplete="email" required>
                                 </div>
                                 <div>
-                                    <button type="submit" class="btn-primary-sm"><%= LocaleUtil.message(request, "profile.email.submit") %></button>
+                                    <button type="submit" class="btn-primary-sm">${i18n['profile.email.submit']}</button>
                                 </div>
                             </form>
                         </div>
@@ -208,32 +208,32 @@
                     <!-- Password -->
                     <div class="panel">
                         <div class="panel-body">
-                            <div class="welcome-eyebrow mono"><%= LocaleUtil.message(request, "profile.password.eyebrow") %></div>
+                            <div class="welcome-eyebrow mono">${i18n['profile.password.eyebrow']}</div>
 
                             <% if (passwordMsg != null) { %>
                             <div class="<%= passwordSuccess ? "alert-success" : "alert-error" %>"><%= passwordMsg %></div>
                             <% } %>
 
-                            <form method="post" action="<%= ctx %>/update-profile?lang=<%= lang %>" class="form-stack">
+                            <form method="post" action="<%= ctx %>/update-profile?lang=${lang}" class="form-stack">
                                 <input type="hidden" name="action" value="password">
                                 <div class="field-group">
-                                    <label class="field-label" for="currentPassword"><%= LocaleUtil.message(request, "profile.password.current") %></label>
+                                    <label class="field-label" for="currentPassword">${i18n['profile.password.current']}</label>
                                     <input class="field-input" type="password" id="currentPassword"
                                            name="currentPassword" autocomplete="current-password" required>
                                 </div>
                                 <div class="field-group">
-                                    <label class="field-label" for="newPassword"><%= LocaleUtil.message(request, "profile.password.new") %></label>
+                                    <label class="field-label" for="newPassword">${i18n['profile.password.new']}</label>
                                     <input class="field-input" type="password" id="newPassword"
-                                           name="newPassword" placeholder="<%= LocaleUtil.message(request, "profile.password.placeholder") %>"
+                                           name="newPassword" placeholder="${i18n['profile.password.placeholder']}"
                                            autocomplete="new-password" required>
                                 </div>
                                 <div class="field-group">
-                                    <label class="field-label" for="confirmPassword"><%= LocaleUtil.message(request, "profile.password.confirm") %></label>
+                                    <label class="field-label" for="confirmPassword">${i18n['profile.password.confirm']}</label>
                                     <input class="field-input" type="password" id="confirmPassword"
                                            name="confirmPassword" autocomplete="new-password" required>
                                 </div>
                                 <div>
-                                    <button type="submit" class="btn-primary-sm"><%= LocaleUtil.message(request, "profile.password.submit") %></button>
+                                    <button type="submit" class="btn-primary-sm">${i18n['profile.password.submit']}</button>
                                 </div>
                             </form>
                         </div>
