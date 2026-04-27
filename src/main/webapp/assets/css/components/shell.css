@@ -199,7 +199,41 @@ img.avatar-img {
   background: var(--bg-0);
 }
 
+.page-header--split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
 .page-title { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
 .page-subtitle { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; }
 
 .page-content { padding: 24px 32px 40px; flex: 1; }
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .page-header--split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header-actions {
+    justify-content: flex-start;
+  }
+}

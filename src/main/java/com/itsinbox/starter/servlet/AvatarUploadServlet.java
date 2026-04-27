@@ -2,6 +2,7 @@ package com.itsinbox.starter.servlet;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.UserAvatarService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -31,7 +32,7 @@ public class AvatarUploadServlet extends HttpServlet {
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
             return;
         }
 
@@ -47,11 +48,11 @@ public class AvatarUploadServlet extends HttpServlet {
 
         if (error != null) {
             String msgKey = toMsgKey(error);
-            response.sendRedirect(ctx + "/user/profile.jsp?section=avatar&msg=" + msgKey);
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=avatar&msg=" + msgKey, request));
             return;
         }
 
-        response.sendRedirect(ctx + "/user/profile.jsp?section=avatar&msg=avatar_saved");
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=avatar&msg=avatar_saved", request));
     }
 
     private String toMsgKey(String serviceError) {

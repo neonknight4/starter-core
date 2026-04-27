@@ -2,9 +2,11 @@ package com.itsinbox.starter.beans;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.AuthService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import java.io.Serializable;
 import java.sql.SQLException;
+import java.util.Locale;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -26,7 +28,7 @@ public class AdminLoginBean implements Serializable {
             if (user == null) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                                "Neuspesan login", "Nalog ne postoji ili nema admin pristup."));
+                                message("admin.login.error.title"), message("admin.login.error.invalid")));
                 return null;
             }
 
@@ -41,7 +43,7 @@ public class AdminLoginBean implements Serializable {
         } catch (SQLException ex) {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                            "DB greska", "Proveri konekciju i query konfiguraciju."));
+                            message("common.error.db.title"), message("common.error.db.body")));
             return null;
         }
     }
@@ -53,7 +55,7 @@ public class AdminLoginBean implements Serializable {
 
     public String getDisplayRole() {
         User user = getCurrentUser();
-        return user == null ? "" : user.getRole().name();
+        return user == null || user.getRole() == null ? "" : message("role." + user.getRole().name().toLowerCase(Locale.ROOT));
     }
 
     public String getEmail() {
@@ -75,5 +77,12 @@ public class AdminLoginBean implements Serializable {
     private void clearCredentials() {
         this.email = null;
         this.password = null;
+    }
+
+    private String message(String key) {
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot() == null
+                ? null
+                : FacesContext.getCurrentInstance().getViewRoot().getLocale();
+        return LocaleUtil.message(locale == null ? LocaleUtil.resolveLocale((String) null) : locale, key);
     }
 }

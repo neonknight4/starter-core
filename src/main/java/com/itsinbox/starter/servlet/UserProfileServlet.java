@@ -2,6 +2,7 @@ package com.itsinbox.starter.servlet;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.UserService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.PasswordUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
@@ -26,7 +27,7 @@ public class UserProfileServlet extends HttpServlet {
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
             return;
         }
 
@@ -38,7 +39,7 @@ public class UserProfileServlet extends HttpServlet {
         } else if ("password".equals(action)) {
             handlePasswordUpdate(request, response, user, ctx);
         } else {
-            response.sendRedirect(ctx + "/user/profile.jsp");
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp", request));
         }
     }
 
@@ -47,14 +48,14 @@ public class UserProfileServlet extends HttpServlet {
         String newEmail = request.getParameter("email");
 
         if (isBlank(newEmail)) {
-            response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=blank");
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=blank", request));
             return;
         }
 
         try {
             String error = userService.updateEmail(user.getId(), newEmail);
             if ("taken".equals(error)) {
-                response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=taken");
+                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=taken", request));
                 return;
             }
         } catch (SQLException ex) {
@@ -62,7 +63,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setEmail(newEmail.trim().toLowerCase(Locale.ROOT));
-        response.sendRedirect(ctx + "/user/profile.jsp?section=email&msg=changed");
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=changed", request));
     }
 
     private void handlePasswordUpdate(HttpServletRequest request, HttpServletResponse response,
@@ -72,24 +73,24 @@ public class UserProfileServlet extends HttpServlet {
         String confirmPassword = request.getParameter("confirmPassword");
 
         if (isBlank(currentPassword) || isBlank(newPassword) || isBlank(confirmPassword)) {
-            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=blank");
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=blank", request));
             return;
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=mismatch");
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=mismatch", request));
             return;
         }
 
         if (newPassword.length() < 8) {
-            response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=short");
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=short", request));
             return;
         }
 
         try {
             boolean updated = userService.updatePassword(user.getId(), currentPassword, user.getPasswordHash(), newPassword);
             if (!updated) {
-                response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=wrong_pass");
+                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=wrong_pass", request));
                 return;
             }
         } catch (SQLException ex) {
@@ -97,7 +98,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setPasswordHash(PasswordUtil.sha256(newPassword));
-        response.sendRedirect(ctx + "/user/profile.jsp?section=password&msg=pass_changed");
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=pass_changed", request));
     }
 
     private boolean isBlank(String value) {

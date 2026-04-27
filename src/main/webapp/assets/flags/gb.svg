@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16" role="img" aria-labelledby="title">
+  <title>United Kingdom</title>
+  <rect width="24" height="16" rx="2" fill="#0A3161"/>
+  <path d="M0 0l24 16M24 0L0 16" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M0 0l24 16M24 0L0 16" stroke="#C8102E" stroke-width="2"/>
+  <path d="M12 0v16M0 8h24" stroke="#FFFFFF" stroke-width="6"/>
+  <path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="4"/>
+</svg>

@@ -2,6 +2,7 @@ package com.itsinbox.starter.servlet;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.UserService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -24,7 +25,7 @@ public class CompleteProfileServlet extends HttpServlet {
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
             return;
         }
 
@@ -32,19 +33,19 @@ public class CompleteProfileServlet extends HttpServlet {
         String confirmPassword = request.getParameter("confirmPassword");
 
         if (isBlank(newPassword) || isBlank(confirmPassword)) {
-            request.setAttribute("errorMessage", "Oba polja su obavezna.");
+            request.setAttribute("errorMessage", LocaleUtil.message(request, "onboarding.error.blank"));
             request.getRequestDispatcher("/user/complete-profile.jsp").forward(request, response);
             return;
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            request.setAttribute("errorMessage", "Lozinke se ne podudaraju.");
+            request.setAttribute("errorMessage", LocaleUtil.message(request, "onboarding.error.mismatch"));
             request.getRequestDispatcher("/user/complete-profile.jsp").forward(request, response);
             return;
         }
 
         if (newPassword.length() < 8) {
-            request.setAttribute("errorMessage", "Lozinka mora imati najmanje 8 karaktera.");
+            request.setAttribute("errorMessage", LocaleUtil.message(request, "onboarding.error.short"));
             request.getRequestDispatcher("/user/complete-profile.jsp").forward(request, response);
             return;
         }
@@ -52,7 +53,7 @@ public class CompleteProfileServlet extends HttpServlet {
         try {
             boolean updated = userService.completeOnboarding(user.getId(), newPassword);
             if (!updated) {
-                request.setAttribute("errorMessage", "Promena lozinke nije uspela. Pokušaj ponovo.");
+                request.setAttribute("errorMessage", LocaleUtil.message(request, "onboarding.error.update_failed"));
                 request.getRequestDispatcher("/user/complete-profile.jsp").forward(request, response);
                 return;
             }
@@ -66,7 +67,7 @@ public class CompleteProfileServlet extends HttpServlet {
         String redirectTarget = user.getRole().isAdminAreaRole()
                 ? "/admin/dashboard.xhtml"
                 : "/user/home.jsp";
-        response.sendRedirect(request.getContextPath() + redirectTarget);
+        response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + redirectTarget, request));
     }
 
     private boolean isBlank(String value) {

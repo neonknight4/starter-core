@@ -2,6 +2,7 @@ package com.itsinbox.starter.servlet;
 
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.service.AuthService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -26,7 +27,7 @@ public class LoginServlet extends HttpServlet {
         try {
             User user = authService.loginAnyUser(identifier, password);
             if (user == null) {
-                request.setAttribute("errorMessage", "Pogresan login ili sifra.");
+                request.setAttribute("errorMessage", LocaleUtil.message(request, "user.login.error.invalid"));
                 request.getRequestDispatcher("/login.jsp").forward(request, response);
                 return;
             }

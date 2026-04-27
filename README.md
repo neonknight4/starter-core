@@ -18,6 +18,8 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 
 - poseban JSF login za `SUPERADMIN` i `ADMIN`
 - poseban JSP login za user portal
+- dvojezični public i app ekranovi (`sr` i `en`) preko resource bundle fajlova
+- language switcher u zaglavlju koji čita aktivne jezike iz baze (`app_language`)
 - redirect na `/admin/dashboard.xhtml` za admin flow
 - redirect na `/user/home.jsp` za regular user flow
 - JDBC DAO sloj spreman za lokalnu MySQL bazu
@@ -37,9 +39,13 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 - CSS: [`src/main/webapp/assets/css`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/assets/css)
 - Web konfiguracija: [`src/main/webapp/WEB-INF/web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml)
 - SQL skripte za ručno izvršavanje: [`db/mysql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql)
+- flag asseti za language switcher: [`src/main/webapp/assets/flags`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/assets/flags)
 
 ## Login flow
 
+- javni landing, login, onboarding, admin dashboard i user stranice čuvaju tekstove u `src/main/resources/i18n/messages_sr.properties` i `messages_en.properties`
+- aktivni jezici za switcher dolaze iz tabele `app_language`
+- aktivni jezik se bira preko `?lang=<code>` i čuva u session-u za naredne requestove
 - `SUPERADMIN` i `ADMIN` koriste [`admin/login.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/login.xhtml)
 - uspešan admin login vodi na [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
 - `SUPERADMIN` sa dashboarda može da kreira `SUPERADMIN`, `ADMIN` i `REGULAR_USER` naloge
@@ -140,8 +146,23 @@ Redosled za trenutno stanje:
 1. [`001_create_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/001_create_app_user.sql)
 2. [`002_alter_app_user_onboarding.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/002_alter_app_user_onboarding.sql)
 3. [`003_create_user_avatar.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/003_create_user_avatar.sql)
-4. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-5. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+4. [`004_create_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/004_create_app_language.sql)
+5. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+6. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+7. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+
+### Multilanguage setup
+
+- podržani jezici se čuvaju u tabeli `app_language`
+- `active = 1` znači da se jezik prikazuje u header switcheru
+- trenutno seed dodaje `sr` i `en`
+- language switcher koristi zasebne flag fajlove `assets/flags/sr.svg` i `assets/flags/gb.svg`
+- naziv flag fajla treba da prati kod jezika koji se koristi u UI-u (`sr`, `en`, itd.)
+- za dodavanje novog jezika:
+  1. dodaj novi `create/seed` SQL po pravilima ako menjaš šemu ili početne podatke
+  2. dopuni `src/main/resources/i18n/messages_<code>.properties`
+  3. obezbedi da `code` iz baze odgovara nazivu bundle fajla
+  4. dodaj odgovarajući flag fajl u `src/main/webapp/assets/flags/` ako jezik treba da bude prikazan u switcheru
 
 ### Upload direktorijum
 
@@ -173,7 +194,7 @@ Interaktivne akcije na JSF/JSP ekranima treba po default-u da koriste AJAX/parci
 
 Struktura:
 - `foundation/` — tokeni, base reset i utiliti klase
-- `components/` — forme, login layout, app shell, paneli, tabele i badge elementi
+- `components/` — forme, language switcher, login layout, app shell, paneli, tabele i badge elementi
 - `pages/` — landing i error stranice
 
 Teme:

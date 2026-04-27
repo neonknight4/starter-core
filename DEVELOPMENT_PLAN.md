@@ -4,6 +4,15 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 ---
 
+## Zavrseno u prethodnoj iteraciji
+
+- uveden multilanguage setup za `sr` i `en`
+- javni i glavni app ekrani koriste resource bundle fajlove
+- aktivni jezici dolaze iz tabele `app_language`
+- language switcher je dodat u gornji desni ugao i koristi zasebne flag fajlove iz `assets/flags/`
+
+---
+
 ## Sledece iteracije — predlozi
 
 ### A. Admin reset lozinke *(direktan nastavak)*
@@ -101,6 +110,17 @@ Admin trenutno nema nacin da promeni sopstveni email, lozinku ili avatar iz admi
 - nova stranica `/admin/profile.xhtml` (JSF, admin tema)
 - iste sekcije kao `/user/profile.jsp` ali sa admin stilom
 - ili: redirekt na `/user/profile.jsp` koji vec radi za sve role
+
+---
+
+### I. Admin upravljanje jezicima
+
+Sada se aktivni jezici citaju iz baze, ali nema admin UI za to.
+
+- nova admin sekcija za listu jezika iz `app_language`
+- ukljucivanje/iskljucivanje jezika preko `active`
+- promena `display_order`
+- opciono upload / izbor flag fajla po jeziku
 
 ---
 

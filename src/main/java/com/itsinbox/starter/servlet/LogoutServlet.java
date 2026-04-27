@@ -1,5 +1,6 @@
 package com.itsinbox.starter.servlet;
 
+import com.itsinbox.starter.util.LocaleUtil;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -18,6 +19,6 @@ public class LogoutServlet extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
-        response.sendRedirect(request.getContextPath() + "/index.jsp");
+        response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/index.jsp", request));
     }
 }

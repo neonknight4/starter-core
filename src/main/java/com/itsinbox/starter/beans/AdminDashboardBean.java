@@ -3,6 +3,7 @@ package com.itsinbox.starter.beans;
 import com.itsinbox.starter.model.User;
 import com.itsinbox.starter.model.UserRole;
 import com.itsinbox.starter.service.UserService;
+import com.itsinbox.starter.util.LocaleUtil;
 import com.itsinbox.starter.util.SessionKeys;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -82,9 +83,9 @@ public class AdminDashboardBean implements Serializable {
 
     public String getAdoptionLabel() {
         if (getTotalUsers() == 0) {
-            return "Nema korisnika u sistemu";
+            return message("admin.dashboard.adoption.empty");
         }
-        return getActiveUsers() + " od " + getTotalUsers() + " naloga je aktivno";
+        return message("admin.dashboard.adoption.count", getActiveUsers(), getTotalUsers());
     }
 
     public int getActivePercent() {
@@ -96,19 +97,19 @@ public class AdminDashboardBean implements Serializable {
 
     public String getPrimaryInsight() {
         if (getTotalUsers() == 0) {
-            return "Sistem je spreman, ali još nema korisnika.";
+            return message("admin.dashboard.insight.empty");
         }
         if (getInactiveUsers() > 0) {
-            return "Postoje nalozi koji su neaktivni i traže proveru pristupa.";
+            return message("admin.dashboard.insight.inactive");
         }
         if (getAdminUsers() == 1) {
-            return "Samo jedan admin nalog trenutno upravlja sistemom.";
+            return message("admin.dashboard.insight.single_admin");
         }
-        return "Svi nalozi su aktivni i pristup izgleda stabilno.";
+        return message("admin.dashboard.insight.stable");
     }
 
     public String getRoleSummary() {
-        return getAdminUsers() + " admin / " + getRegularUsers() + " regular user";
+        return message("admin.dashboard.role.summary", getAdminUsers(), getRegularUsers());
     }
 
     public User getNewestUser() {
@@ -135,19 +136,19 @@ public class AdminDashboardBean implements Serializable {
 
     public String getCreationScopeLabel() {
         return isCurrentUserSuperadmin()
-                ? "Možeš da kreiraš superadmin, admin i regular user naloge."
-                : "Možeš da kreiraš admin i regular user naloge.";
+                ? message("admin.dashboard.creation.scope.superadmin")
+                : message("admin.dashboard.creation.scope.admin");
     }
 
     public String createUser() {
         User currentUser = getCurrentUser();
         if (currentUser == null || currentUser.getRole() == null) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Sesija nije validna", "Ponovo se prijavi na admin konzolu.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.invalid_session.title"), message("admin.dashboard.message.invalid_session.body"));
             return null;
         }
 
         if (isBlank(newUserFullName) || isBlank(newUserEmail) || isBlank(newUserPassword) || isBlank(newUserRole)) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Nedostaju podaci", "Popuni ime, email, lozinku i ulogu.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.missing_data.title"), message("admin.dashboard.message.missing_data.body"));
             return null;
         }
 
@@ -155,35 +156,35 @@ public class AdminDashboardBean implements Serializable {
         try {
             requestedRole = UserRole.valueOf(newUserRole);
         } catch (IllegalArgumentException ex) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Neispravna uloga", "Izabrana uloga nije podržana.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.invalid_role.title"), message("admin.dashboard.message.invalid_role.body"));
             return null;
         }
 
         if (!canCurrentUserAssign(requestedRole)) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Akcija nije dozvoljena", "Nemaš dozvolu da kreiraš korisnika sa tom ulogom.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_denied.title"), message("admin.dashboard.message.action_denied.body"));
             return null;
         }
 
         String normalizedEmail = normalizeEmail(newUserEmail);
         try {
             if (userService.emailExists(normalizedEmail)) {
-                addMessage(FacesMessage.SEVERITY_ERROR, "Email već postoji", "Izaberi drugu email adresu za novi nalog.");
+                addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.email_exists.title"), message("admin.dashboard.message.email_exists.body"));
                 return null;
             }
 
             boolean created = userService.createUser(normalizedEmail, newUserPassword, newUserFullName, requestedRole.name());
             if (!created) {
-                addMessage(FacesMessage.SEVERITY_ERROR, "Korisnik nije dodat", "Upis u bazu nije uspeo.");
+                addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.user_not_created.title"), message("admin.dashboard.message.user_not_created.body"));
                 return null;
             }
         } catch (SQLException ex) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "DB greška", "Kreiranje korisnika nije uspelo.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("common.error.db.title"), message("admin.dashboard.message.create_db_error.body"));
             return null;
         }
 
         users = null;
         clearCreateUserForm();
-        addMessage(FacesMessage.SEVERITY_INFO, "Korisnik dodat", "Novi " + getRoleLabel(requestedRole).toLowerCase(Locale.ROOT) + " nalog je uspešno kreiran.");
+        addMessage(FacesMessage.SEVERITY_INFO, message("admin.dashboard.message.user_created.title"), message("admin.dashboard.message.user_created.body", getRoleLabel(requestedRole).toLowerCase(Locale.ROOT)));
         return null;
     }
 
@@ -205,7 +206,7 @@ public class AdminDashboardBean implements Serializable {
 
     public String toggleUserStatus(User user) {
         if (user == null || user.getId() == null) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Akcija nije uspela", "Korisnik nije pronađen.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.user_missing.body"));
             return null;
         }
 
@@ -213,23 +214,23 @@ public class AdminDashboardBean implements Serializable {
         boolean nextStatus = !user.isActive();
         if (currentUser != null && currentUser.getId() != null
                 && currentUser.getId().equals(user.getId()) && !nextStatus) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Akcija nije dozvoljena", "Ne možeš deaktivirati sopstveni admin nalog.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_denied.title"), message("admin.dashboard.message.self_deactivate.body"));
             return null;
         }
 
         try {
             boolean updated = userService.updateUserActiveStatus(user.getId(), nextStatus);
             if (!updated) {
-                addMessage(FacesMessage.SEVERITY_ERROR, "Akcija nije uspela", "Status korisnika nije promenjen.");
+                addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.status_unchanged.body"));
                 return null;
             }
 
             users = null;
             addMessage(FacesMessage.SEVERITY_INFO,
-                    nextStatus ? "Korisnik aktiviran" : "Korisnik deaktiviran",
-                    user.getFullName() + " je sada " + (nextStatus ? "aktivan." : "neaktivan."));
+                    nextStatus ? message("admin.dashboard.message.activated.title") : message("admin.dashboard.message.deactivated.title"),
+                    nextStatus ? message("admin.dashboard.message.activated.body", user.getFullName()) : message("admin.dashboard.message.deactivated.body", user.getFullName()));
         } catch (SQLException ex) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "DB greška", "Promena statusa nije uspela.");
+            addMessage(FacesMessage.SEVERITY_ERROR, message("common.error.db.title"), message("admin.dashboard.message.status_db_error.body"));
         }
         return null;
     }
@@ -264,9 +265,9 @@ public class AdminDashboardBean implements Serializable {
         }
 
         return switch (role) {
-            case SUPERADMIN -> "Superadmin";
-            case ADMIN -> "Admin";
-            case REGULAR_USER -> "Regular user";
+            case SUPERADMIN -> message("role.superadmin");
+            case ADMIN -> message("role.admin");
+            case REGULAR_USER -> message("role.regular_user");
         };
     }
 
@@ -278,7 +279,7 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getStatusLabel(User user) {
-        return user != null && user.isActive() ? "Aktivan" : "Neaktivan";
+        return user != null && user.isActive() ? message("common.status.active") : message("common.status.inactive");
     }
 
     public String getStatusDotClass(User user) {
@@ -290,14 +291,14 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getActionLabel(User user) {
-        return user != null && user.isActive() ? "Deaktiviraj" : "Aktiviraj";
+        return user != null && user.isActive() ? message("common.action.deactivate") : message("common.action.activate");
     }
 
     public String getOnboardingStatusLabel(User user) {
         if (user == null) {
             return "";
         }
-        return user.isMustChangePassword() ? "Čeka" : "Završen";
+        return user.isMustChangePassword() ? message("common.onboarding.pending") : message("common.onboarding.completed");
     }
 
     public String getOnboardingStatusClass(User user) {
@@ -430,5 +431,12 @@ public class AdminDashboardBean implements Serializable {
 
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, summary, detail));
+    }
+
+    private String message(String key, Object... args) {
+        Locale locale = FacesContext.getCurrentInstance().getViewRoot() == null
+                ? LocaleUtil.resolveLocale((String) null)
+                : FacesContext.getCurrentInstance().getViewRoot().getLocale();
+        return LocaleUtil.format(locale, key, args);
     }
 }

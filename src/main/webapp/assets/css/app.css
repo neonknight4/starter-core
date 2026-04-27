@@ -2,6 +2,7 @@
 @import url("./foundation/base.css");
 @import url("./foundation/utilities.css");
 @import url("./components/forms.css");
+@import url("./components/language-switcher.css");
 @import url("./components/login.css");
 @import url("./components/shell.css");
 @import url("./components/panels.css");
