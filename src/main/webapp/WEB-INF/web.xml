@@ -11,6 +11,10 @@
         <param-value>Development</param-value>
     </context-param>
     <context-param>
+        <param-name>jakarta.faces.FACELETS_REFRESH_PERIOD</param-name>
+        <param-value>0</param-value>
+    </context-param>
+    <context-param>
         <param-name>app.db.jndi</param-name>
         <param-value></param-value>
     </context-param>

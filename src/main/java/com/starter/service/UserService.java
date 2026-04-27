@@ -2,6 +2,7 @@ package com.starter.service;
 
 import com.starter.dao.UserDao;
 import com.starter.model.User;
+import com.starter.model.UserFilter;
 import com.starter.util.PasswordUtil;
 import java.sql.SQLException;
 import java.util.List;
@@ -13,6 +14,14 @@ public class UserService {
 
     public List<User> findAllUsers() throws SQLException {
         return userDao.findAll();
+    }
+
+    public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
+        return userDao.findPage(filter, offset, limit);
+    }
+
+    public int countFiltered(UserFilter filter) throws SQLException {
+        return userDao.countFiltered(filter);
     }
 
     public boolean updateUserActiveStatus(Long userId, boolean active) throws SQLException {

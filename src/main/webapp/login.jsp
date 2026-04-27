@@ -12,6 +12,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css">
+        <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/assets/favicon.svg">
     </head>
     <body class="grain">
 
@@ -65,7 +66,7 @@
                 </div>
 
                 <footer class="login-footer">
-                    <span class="mono">v0.1.0</span>
+                    <span class="mono">v0.1.1</span>
                     <span>·</span>
                     <a href="${pageContext.request.contextPath}/index.jsp?lang=${lang}">${i18n['common.home']}</a>
                 </footer>

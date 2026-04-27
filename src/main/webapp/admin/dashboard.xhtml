@@ -12,6 +12,7 @@
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
             <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
             <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+            <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/assets/favicon.svg"/>
         </h:head>
         <h:body>
 
@@ -381,7 +382,7 @@
                                             </div>
                                         </div>
 
-                                        <h:panelGroup rendered="#{empty adminDashboardBean.filteredUsers}">
+                                        <h:panelGroup rendered="#{empty adminDashboardBean.pagedUsers}">
                                             <div class="empty-state">
                                                 <div class="empty-icon">
                                                     <svg width="20" height="20"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
@@ -390,7 +391,7 @@
                                                 <div class="empty-desc">#{msg['admin.dashboard.empty.description']}</div>
                                             </div>
                                         </h:panelGroup>
-                                        <h:panelGroup rendered="#{not empty adminDashboardBean.filteredUsers}">
+                                        <h:panelGroup rendered="#{not empty adminDashboardBean.pagedUsers}">
                                             <div class="table-wrap">
                                                 <table class="data-table">
                                                     <thead>
@@ -403,7 +404,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <ui:repeat value="#{adminDashboardBean.filteredUsers}" var="user">
+                                                        <ui:repeat value="#{adminDashboardBean.pagedUsers}" var="user">
                                                             <tr>
                                                                 <td>
                                                                     <div class="cell-user">
@@ -450,7 +451,7 @@
                                                                                   styleClass="reset-inline-panel">
                                                                         <h:inputSecret value="#{adminDashboardBean.resetPasswordInput}"
                                                                                        styleClass="input-sm"
-                                                                                       placeholder="#{msg['admin.dashboard.action.reset_placeholder']}"
+                                                                                       p:placeholder="#{msg['admin.dashboard.action.reset_placeholder']}"
                                                                                        redisplay="true"/>
                                                                         <div class="reset-inline-actions">
                                                                             <h:commandButton value="#{msg['admin.dashboard.action.reset_confirm']}"
@@ -474,7 +475,29 @@
                                                 </table>
                                             </div>
                                             <div class="table-footer">
-                                                <div class="table-count">#{msg['admin.dashboard.table.total_shown']}: #{adminDashboardBean.filteredCount}</div>
+                                                <div class="table-count">#{msg['admin.dashboard.table.total_shown']}: #{adminDashboardBean.totalFilteredCount}</div>
+                                                <div class="pagination">
+                                                    <h:commandButton value="#{msg['admin.dashboard.pagination.prev']}"
+                                                                     action="#{adminDashboardBean.prevPage()}"
+                                                                     styleClass="btn-ghost btn-ghost-sm"
+                                                                     disabled="#{adminDashboardBean.firstPage}">
+                                                        <f:ajax execute="@this" render=":userListSection"/>
+                                                    </h:commandButton>
+                                                    <ui:repeat value="#{adminDashboardBean.visiblePages}" var="pageNum">
+                                                        <h:commandButton value="#{pageNum == -1 ? '...' : pageNum}"
+                                                                         action="#{adminDashboardBean.goToPage(pageNum)}"
+                                                                         disabled="#{pageNum == -1 or pageNum == adminDashboardBean.currentPage}"
+                                                                         styleClass="#{pageNum == adminDashboardBean.currentPage ? 'btn-primary-sm pagination-page-btn' : 'btn-ghost btn-ghost-sm pagination-page-btn'}">
+                                                            <f:ajax execute="@this" render=":userListSection"/>
+                                                        </h:commandButton>
+                                                    </ui:repeat>
+                                                    <h:commandButton value="#{msg['admin.dashboard.pagination.next']}"
+                                                                     action="#{adminDashboardBean.nextPage()}"
+                                                                     styleClass="btn-ghost btn-ghost-sm"
+                                                                     disabled="#{adminDashboardBean.lastPage}">
+                                                        <f:ajax execute="@this" render=":userListSection"/>
+                                                    </h:commandButton>
+                                                </div>
                                             </div>
                                         </h:panelGroup>
                                     </h:form>

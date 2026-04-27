@@ -1,6 +1,7 @@
 package com.starter.beans;
 
 import com.starter.model.User;
+import com.starter.model.UserFilter;
 import com.starter.model.UserRole;
 import com.starter.service.UserService;
 import com.starter.util.LocaleUtil;
@@ -14,16 +15,22 @@ import java.io.Serializable;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 @Named
 @ViewScoped
 public class AdminDashboardBean implements Serializable {
     
+    private static final int PAGE_SIZE = 10;
+
     private final UserService userService = new UserService();
     private List<User> users;
+    private List<User> pagedUsers;
+    private int currentPage = 1;
+    private int totalFilteredCount = -1;
     private String searchTerm;
     private String selectedRole;
     private String selectedStatus;
@@ -47,12 +54,96 @@ public class AdminDashboardBean implements Serializable {
         return users;
     }
 
-    public List<User> getFilteredUsers() {
-        return getUsers().stream()
-                .filter(this::matchesSearch)
-                .filter(this::matchesRole)
-                .filter(this::matchesStatus)
-                .collect(Collectors.toList());
+    public List<User> getPagedUsers() {
+        if (pagedUsers == null) {
+            int offset = (currentPage - 1) * PAGE_SIZE;
+            try {
+                pagedUsers = userService.findPage(buildFilter(), offset, PAGE_SIZE);
+            } catch (SQLException ex) {
+                pagedUsers = Collections.emptyList();
+            }
+        }
+        return pagedUsers;
+    }
+
+    public int getTotalFilteredCount() {
+        if (totalFilteredCount < 0) {
+            try {
+                totalFilteredCount = userService.countFiltered(buildFilter());
+            } catch (SQLException ex) {
+                totalFilteredCount = 0;
+            }
+        }
+        return totalFilteredCount;
+    }
+
+    public int getTotalPages() {
+        int total = getTotalFilteredCount();
+        return total == 0 ? 1 : (int) Math.ceil((double) total / PAGE_SIZE);
+    }
+
+    public int getCurrentPage() {
+        return currentPage;
+    }
+
+    public boolean isFirstPage() {
+        return currentPage <= 1;
+    }
+
+    public boolean isLastPage() {
+        return currentPage >= getTotalPages();
+    }
+
+    public String prevPage() {
+        if (!isFirstPage()) {
+            currentPage--;
+            pagedUsers = null;
+        }
+        return null;
+    }
+
+    public String nextPage() {
+        if (!isLastPage()) {
+            currentPage++;
+            pagedUsers = null;
+        }
+        return null;
+    }
+
+    public String goToPage(int page) {
+        int target = Math.max(1, Math.min(page, getTotalPages()));
+        if (target != currentPage) {
+            currentPage = target;
+            pagedUsers = null;
+        }
+        return null;
+    }
+
+    public List<Integer> getVisiblePages() {
+        int total = getTotalPages();
+        if (total <= 7) {
+            List<Integer> pages = new ArrayList<>();
+            for (int i = 1; i <= total; i++) {
+                pages.add(i);
+            }
+            return pages;
+        }
+        Set<Integer> pageSet = new LinkedHashSet<>();
+        pageSet.add(1);
+        for (int i = Math.max(2, currentPage - 2); i <= Math.min(total - 1, currentPage + 2); i++) {
+            pageSet.add(i);
+        }
+        pageSet.add(total);
+        List<Integer> result = new ArrayList<>();
+        int prev = 0;
+        for (int p : pageSet) {
+            if (prev > 0 && p - prev > 1) {
+                result.add(-1);
+            }
+            result.add(p);
+            prev = p;
+        }
+        return result;
     }
 
     public int getTotalUsers() {
@@ -120,7 +211,7 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public int getFilteredCount() {
-        return getFilteredUsers().size();
+        return getTotalFilteredCount();
     }
 
     public List<SelectItem> getAssignableRoleOptions() {
@@ -185,6 +276,8 @@ public class AdminDashboardBean implements Serializable {
         }
 
         users = null;
+        pagedUsers = null;
+        totalFilteredCount = -1;
         clearCreateUserForm();
         addMessage(FacesMessage.SEVERITY_INFO, message("admin.dashboard.message.user_created.title"), message("admin.dashboard.message.user_created.body", getRoleLabel(requestedRole).toLowerCase(Locale.ROOT)));
         return null;
@@ -230,6 +323,8 @@ public class AdminDashboardBean implements Serializable {
         }
 
         users = null;
+        pagedUsers = null;
+        totalFilteredCount = -1;
         resetTargetUserId = null;
         resetPasswordInput = null;
         addMessage(FacesMessage.SEVERITY_INFO, message("admin.dashboard.message.reset_done.title"), message("admin.dashboard.message.reset_done.body", user.getFullName()));
@@ -242,6 +337,9 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String applyFilters() {
+        currentPage = 1;
+        pagedUsers = null;
+        totalFilteredCount = -1;
         return null;
     }
 
@@ -249,6 +347,9 @@ public class AdminDashboardBean implements Serializable {
         searchTerm = null;
         selectedRole = null;
         selectedStatus = null;
+        currentPage = 1;
+        pagedUsers = null;
+        totalFilteredCount = -1;
         return null;
     }
 
@@ -274,6 +375,8 @@ public class AdminDashboardBean implements Serializable {
             }
 
             users = null;
+            pagedUsers = null;
+            totalFilteredCount = -1;
             addMessage(FacesMessage.SEVERITY_INFO,
                     nextStatus ? message("admin.dashboard.message.activated.title") : message("admin.dashboard.message.deactivated.title"),
                     nextStatus ? message("admin.dashboard.message.activated.body", user.getFullName()) : message("admin.dashboard.message.deactivated.body", user.getFullName()));
@@ -413,29 +516,12 @@ public class AdminDashboardBean implements Serializable {
         this.newUserRole = newUserRole;
     }
 
-    private boolean matchesSearch(User user) {
-        if (searchTerm == null || searchTerm.trim().isEmpty()) {
-            return true;
-        }
-
-        String normalizedSearch = searchTerm.trim().toLowerCase(Locale.ROOT);
-        return user.getFullName().toLowerCase(Locale.ROOT).contains(normalizedSearch)
-                || user.getEmail().toLowerCase(Locale.ROOT).contains(normalizedSearch);
-    }
-
-    private boolean matchesRole(User user) {
-        if (selectedRole == null || selectedRole.isBlank()) {
-            return true;
-        }
-        return user.getRole().name().equals(selectedRole);
-    }
-
-    private boolean matchesStatus(User user) {
-        if (selectedStatus == null || selectedStatus.isBlank()) {
-            return true;
-        }
-        return ("ACTIVE".equals(selectedStatus) && user.isActive())
-                || ("INACTIVE".equals(selectedStatus) && !user.isActive());
+    private UserFilter buildFilter() {
+        UserFilter filter = new UserFilter();
+        filter.setSearchTerm(searchTerm);
+        filter.setRole(selectedRole);
+        filter.setStatus(selectedStatus);
+        return filter;
     }
 
     private List<UserRole> getAssignableRoles() {

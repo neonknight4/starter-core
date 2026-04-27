@@ -1,6 +1,7 @@
 package com.starter.dao;
 
 import com.starter.model.User;
+import com.starter.model.UserFilter;
 import com.starter.model.UserRole;
 import com.starter.util.DatabaseProvider;
 import java.sql.Connection;
@@ -9,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class UserDao {
 
@@ -41,6 +43,11 @@ public class UserDao {
             = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
             + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
             + "WHERE id = ?";
+    private static final String FIND_PAGE_BASE_SQL
+            = "SELECT id, email, password_hash, full_name, role, active, "
+            + "must_change_password, activated_at, password_changed_at FROM app_user";
+    private static final String COUNT_BASE_SQL
+            = "SELECT COUNT(*) FROM app_user";
 
     public User findByLoginIdentifier(String identifier) throws SQLException {
         try (Connection connection = DatabaseProvider.getConnection(); PreparedStatement statement = connection.prepareStatement(FIND_BY_LOGIN_IDENTIFIER_SQL)) {
@@ -130,6 +137,70 @@ public class UserDao {
             statement.setLong(2, userId);
             return statement.executeUpdate() > 0;
         }
+    }
+
+    public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
+        String sql = FIND_PAGE_BASE_SQL + buildWhereClause(filter)
+                + " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
+        List<User> users = new ArrayList<>();
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            int idx = setFilterParams(statement, filter, 1);
+            statement.setInt(idx++, limit);
+            statement.setInt(idx, offset);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    users.add(mapUser(resultSet));
+                }
+            }
+        }
+        return users;
+    }
+
+    public int countFiltered(UserFilter filter) throws SQLException {
+        String sql = COUNT_BASE_SQL + buildWhereClause(filter);
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            setFilterParams(statement, filter, 1);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? resultSet.getInt(1) : 0;
+            }
+        }
+    }
+
+    private String buildWhereClause(UserFilter filter) {
+        if (filter == null || filter.isEmpty()) {
+            return "";
+        }
+        List<String> conditions = new ArrayList<>();
+        if (filter.getSearchTerm() != null && !filter.getSearchTerm().isBlank()) {
+            conditions.add("(LOWER(full_name) LIKE ? OR LOWER(email) LIKE ?)");
+        }
+        if (filter.getRole() != null && !filter.getRole().isBlank()) {
+            conditions.add("role = ?");
+        }
+        if ("ACTIVE".equals(filter.getStatus())) {
+            conditions.add("active = 1");
+        } else if ("INACTIVE".equals(filter.getStatus())) {
+            conditions.add("active = 0");
+        }
+        return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+    }
+
+    private int setFilterParams(PreparedStatement statement, UserFilter filter, int startIndex) throws SQLException {
+        int idx = startIndex;
+        if (filter == null) {
+            return idx;
+        }
+        if (filter.getSearchTerm() != null && !filter.getSearchTerm().isBlank()) {
+            String pattern = "%" + filter.getSearchTerm().trim().toLowerCase(Locale.ROOT) + "%";
+            statement.setString(idx++, pattern);
+            statement.setString(idx++, pattern);
+        }
+        if (filter.getRole() != null && !filter.getRole().isBlank()) {
+            statement.setString(idx++, filter.getRole());
+        }
+        return idx;
     }
 
     public boolean completeOnboarding(Long userId, String passwordHash) throws SQLException {
