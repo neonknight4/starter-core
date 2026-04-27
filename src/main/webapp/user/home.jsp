@@ -1,6 +1,6 @@
-<%@page import="com.itsinbox.starter.model.User"%>
-<%@page import="com.itsinbox.starter.util.LocaleUtil"%>
-<%@page import="com.itsinbox.starter.util.SessionKeys"%>
+<%@page import="com.starter.model.User"%>
+<%@page import="com.starter.util.LocaleUtil"%>
+<%@page import="com.starter.util.SessionKeys"%>
 <%@page import="java.util.Locale"%>
 <%@page import="java.util.Map"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>

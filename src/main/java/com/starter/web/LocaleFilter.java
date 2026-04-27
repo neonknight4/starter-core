@@ -1,8 +1,8 @@
-package com.itsinbox.starter.web;
+package com.starter.web;
 
-import com.itsinbox.starter.service.AppLanguageService;
-import com.itsinbox.starter.util.LocaleUtil;
-import com.itsinbox.starter.util.ResourceBundleMap;
+import com.starter.service.AppLanguageService;
+import com.starter.util.LocaleUtil;
+import com.starter.util.ResourceBundleMap;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Locale;

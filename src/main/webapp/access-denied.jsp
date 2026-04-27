@@ -1,5 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="com.itsinbox.starter.util.LocaleUtil"%>
+<%@page import="com.starter.util.LocaleUtil"%>
 <%@page import="java.util.Locale"%>
 <%@page import="java.util.Map"%>
 <%

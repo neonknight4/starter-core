@@ -1,4 +1,4 @@
-package com.itsinbox.starter.util;
+package com.starter.util;
 
 import java.util.AbstractMap;
 import java.util.Collections;

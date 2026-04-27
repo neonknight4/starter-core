@@ -28,12 +28,12 @@
     </context-param>
 
     <listener>
-        <listener-class>com.itsinbox.starter.config.AppConfig</listener-class>
+        <listener-class>com.starter.config.AppConfig</listener-class>
     </listener>
 
     <filter>
         <filter-name>LocaleFilter</filter-name>
-        <filter-class>com.itsinbox.starter.web.LocaleFilter</filter-class>
+        <filter-class>com.starter.web.LocaleFilter</filter-class>
     </filter>
     <filter-mapping>
         <filter-name>LocaleFilter</filter-name>
@@ -42,7 +42,7 @@
 
     <filter>
         <filter-name>AuthFilter</filter-name>
-        <filter-class>com.itsinbox.starter.web.AuthFilter</filter-class>
+        <filter-class>com.starter.web.AuthFilter</filter-class>
     </filter>
     <filter-mapping>
         <filter-name>AuthFilter</filter-name>
