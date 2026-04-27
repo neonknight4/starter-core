@@ -2,8 +2,9 @@
 
 Starter Maven `war` projekat za Java 17, JSP, JSF i MySQL na TomEE 10.
 
-Ovaj projekat je zamišljen kao osnovni template za naredne aplikacije. Pravila razvoja i održavanja su definisana u [`AGENTS.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/AGENTS.md). Instrukcije za Claude Code su u [`CLAUDE.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/CLAUDE.md).
-Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/DEVELOPMENT_PLAN.md).
+Zamišljen kao GitHub template za buduće web aplikacije — kada počneš novi projekat, koristiš **Use this template** na GitHubu i dobijaš čist repo sa svim auth, profil i admin infrastrukturom gotovom.
+
+Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukcije za Claude Code su u [`CLAUDE.md`](CLAUDE.md). Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
 
 ## Tehnologije
 
@@ -16,22 +17,31 @@ Plan narednih iteracija i dogovoreni backlog čuvaju se u [`DEVELOPMENT_PLAN.md`
 
 ## Ugrađeno
 
-- poseban JSF login za `SUPERADMIN` i `ADMIN`
-- poseban JSP login za user portal
-- dvojezični public i app ekranovi (`sr` i `en`) preko resource bundle fajlova
-- JSP stranice čitaju poruke kroz EL (`${i18n['key']}`) — bez scriptlet i18n poziva
-- language switcher u zaglavlju koji čita aktivne jezike iz baze (`app_language`)
-- redirect na `/admin/dashboard.xhtml` za admin flow
-- redirect na `/user/home.jsp` za regular user flow
-- JDBC DAO sloj spreman za lokalnu MySQL bazu
-- modularni dark UI design sistem u `src/main/webapp/assets/css/`
-- app shell sa sidebar navigacijom za admin i user stranice
-- admin dashboard sa listom korisnika iz baze i osnovnim statistikama
-- admin dashboard sa pretragom, filterima i aktivacijom/deaktivacijom korisnika
-- admin dashboard sa role-aware sekcijom za kreiranje novih korisnika
-- obavezna promena lozinke pri prvom logovanju (onboarding flow)
-- korisnički profil sa promenom emaila, lozinke i upload profilne slike
+**Auth & infrastruktura**
+- poseban JSF login za `SUPERADMIN` i `ADMIN`, JSP login za user portal
+- `AuthFilter` sa HTTP security headerima (X-Content-Type-Options, X-Frame-Options, Cache-Control)
+- obavezna promena lozinke pri prvom logovanju (onboarding flow, `must_change_password`)
+- dvojezični ekranovi (`sr` i `en`) — `LocaleFilter` injektuje `${i18n['key']}` i `${lang}` u svaki request
+- language switcher koji čita aktivne jezike iz baze (`app_language`)
+- favicon (SVG, logo motiv)
+
+**Admin zona**
+- dashboard sa pregledom metrika (ukupno, aktivni, admini, onboarding)
+- lista korisnika sa paginacijom (DB-level, `UserFilter`, 10/strana, numerisana navigacija)
+- pretraga i filteri po imenu/emailu, roli i statusu
+- role-aware kreiranje naloga (admin ne može kreirati superadmin)
+- aktivacija/deaktivacija korisnika
+- admin reset lozinke (postavlja privremenu, vraća `must_change_password = 1`)
+
+**User zona**
+- home stranica
+- profil: promena emaila, lozinke, punog imena, upload profilne slike (avatar)
+
+**UI**
+- modularni dark design sistem u `src/main/webapp/assets/css/`
+- app shell sa sidebar navigacijom, odvojena admin i user tema
 - Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
+- SVG sprite u `assets/icons.svg`
 
 ## Struktura projekta
 
@@ -211,15 +221,6 @@ Layout klase:
 - `.panel`, `.stat-grid`, `.data-table` — kartice, metrike, tabele
 
 Ne dodavati inline stilove. Svaka nova stranica koristi postojeće module ili proširuje odgovarajući CSS fajl.
-
-## Sledeći koraci
-
-Kada budemo dodavali nove module, radićemo ih ovim redom:
-
-1. kod
-2. SQL fajlovi po tabeli
-3. ažuriranje `README.md`
-4. po potrebi ažuriranje `AGENTS.md` i `CLAUDE.md`
 
 ## Git bezbednost
 

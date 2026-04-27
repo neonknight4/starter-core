@@ -4,129 +4,126 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 ---
 
-## Zavrseno u prethodnoj iteraciji
+## Zavrseno
 
-- uveden multilanguage setup za `sr` i `en`
-- javni i glavni app ekrani koriste resource bundle fajlove
-- aktivni jezici dolaze iz tabele `app_language`
-- language switcher je dodat u gornji desni ugao i koristi zasebne flag fajlove iz `assets/flags/`
+### Auth & infrastruktura
+- Login/logout (user + admin), sesija (`SessionKeys`), `AuthFilter`, `LocaleFilter`
+- Onboarding flow (`must_change_password`), role-based pristup (SUPERADMIN / ADMIN / REGULAR_USER)
+- i18n (sr/en), `ResourceBundleMap`, `LocaleFilter` injekcija `${i18n['key']}` u JSP
+- Multilanguage setup: aktivni jezici iz tabele `app_language`, language switcher sa flag ikonama
+- HTTP security headeri u `AuthFilter` (X-Content-Type-Options, X-Frame-Options, Cache-Control)
+- Favicon (SVG, indigo logo motiv), modularan CSS design sistem
 
----
+### User zona
+- Home stranica
+- Profil: avatar upload, promena emaila, promena lozinke, promena punog imena
+- Onboarding flow za nove korisnike
 
-## Sledece iteracije — predlozi
-
-### A. Admin reset lozinke *(direktan nastavak)*
-
-Logican sledeci korak posle onboarding flowa.
-
-- dugme "Resetuj lozinku" u tabeli korisnika na dashboardu
-- admin unosi privremenu lozinku za korisnika
-- sistem postavlja `must_change_password = 1`
-- korisnik ce pri sledecoj prijavi proci kroz `complete-profile.jsp` flow
-- opciono: automatski generisana privremena lozinka umesto rucnog unosa
-
----
-
-### B. Editovanje korisnika iz admina
-
-Trenutno admin moze samo da kreira i aktivira/deaktivira. Fale:
-
-- promena imena (`full_name`)
-- promena role (uz role-aware ogranicenja — admin ne moze da postavi superadmin)
-- promena emaila uz proveru jedinstvenosti
-- opciono brisanje naloga (soft delete ili hard delete uz `ON DELETE CASCADE`)
-
-Implementacija: inline modal ili nova admin stranica `/admin/edit-user.xhtml`.
+### Admin zona
+- Login, dashboard sa pregledom metrika
+- Kreiranje korisnika (role-aware: admin ne moze kreirati superadmin)
+- Aktivacija / deaktivacija korisnika
+- Reset lozinke (admin postavlja privremenu, `must_change_password = 1`)
+- Paginacija korisnicke liste (DB-level, `UserFilter`, 10/strana, numerisana navigacija)
+- Filteri: pretraga po imenu/emailu, rola, status
 
 ---
 
-### C. Profil — puno ime
+## Roadmap
 
-Na `/user/profile.jsp` trenutno se moze menjati samo email, lozinka i avatar.
-Nedostaje promena punog imena (`full_name`).
+### Sprint 2 — Zatvori admin zonu
 
-- novi panel ili prosirenje Email panela
-- `UserDao.updateFullName()` + `UserService`
-- azurirati sesijskog usera i sidebar inicijale nakon promene
+#### 1. Edit korisnika iz admina
+Inline izmena podataka postojeceg korisnika.
+- Promena punog imena (`full_name`)
+- Promena role (uz role-aware ogranicenja — admin ne moze dodeliti superadmin)
+- Promena emaila (uz proveru jedinstvenosti)
+- Implementacija: inline panel u tabeli (slicno reset-password panelu)
 
----
+#### 2. Admin profil stranica
+Admin nema nacin da menja sopstvene podatke iz admin zone.
+- Nova stranica `/admin/profile.xhtml` (JSF, admin tema)
+- Sekcije: puno ime, email, lozinka, avatar
+- Iste service metode kao user profil (vec postoje u `UserService`)
 
-### D. Sigurnosna ocvrsnjivanja
-
-Poznati problemi iz `CLAUDE.md` koje treba resiti pre produkcije:
-
-1. **KRITICNO** — `PasswordUtil.sha256()` je unsalted SHA-256. Zameniti sa `PBKDF2WithHmacSHA256`. Sve postojece lozinke su pokvarene nakon migracije — treba plan za reset.
-2. **VISOKO** — `AuthFilter` ne salje HTTP security headere. Dodati `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store` za zasticene rute.
-3. **SREDNJE** — Nema rate limitinga na `/login` i `/complete-profile`. Minimalan in-memory throttle po IP adresi.
-4. **NIZKO** — `web.xml` ima `PROJECT_STAGE = Development`. Promeniti na `Production` za deployment.
-
----
-
-### E. Audit log
-
-Trag administrativnih akcija — ko je sta radio i kada.
-
-Nova tabela `audit_log`:
-- `id`, `actor_id` (ko je uradio), `target_user_id` (nad kim), `action` (CREATE, DEACTIVATE, RESET_PASSWORD, itd.), `created_at`
-
-Logovanje u:
-- `AdminDashboardBean.createUser()`
-- `AdminDashboardBean.toggleUserStatus()`
-- buduce reset-password akcije
-
-Prikaz u dashboardu: nova sekcija "Poslednje aktivnosti" sa poslednjih N zapisa.
+#### 3. PBKDF2 zamena lozinke — KRITICNO
+`PasswordUtil.sha256()` je unsalted SHA-256 — mora biti zamenjeno pre nego sto ovo postane
+osnova za bilo koji realni projekat. Nema prod podataka, pravi trenutak.
+- Zameniti sa `PBKDF2WithHmacSHA256` (salt + iteracije)
+- `PasswordUtil.hash(raw)` — generise hash sa random saltom
+- `PasswordUtil.matches(raw, stored)` — verifikacija
+- Sve postojece lozinke su pokvarene nakon migracije — resetovati seed skripte
 
 ---
 
-### F. Paginacija korisnicke liste
+### Sprint 3 — Produkcijska zrelost
 
-Trenutno `findAll()` vraca sve korisnike odjednom. Za veci broj naloga treba stranicenje.
+#### 4. Audit log
+Trag administrativnih akcija.
+- Nova tabela `audit_log`: id, actor_id, target_user_id, action, detail, created_at
+- Logovanje u: createUser, toggleUserStatus, resetUserPassword, edit korisnika
+- Prikaz u dashboardu: nova sekcija "Poslednje aktivnosti" (poslednjih N zapisa)
 
-- `UserDao.findPage(int offset, int limit, UserFilter filter)` + `UserDao.countFiltered(UserFilter filter)`
-- `AdminDashboardBean` drzi `currentPage`, `pageSize`
-- AJAX navigacija kroz stranice (prethodno/sledece, broj stranice)
-- `UserFilter` POJO koji enkapsulira `searchTerm`, `selectedRole`, `selectedStatus`
+#### 5. Rate limiting na login endpointima
+In-memory throttle po IP adresi.
+- `LoginServlet` i `CompleteProfileServlet`
+- Max N pokusaja u vremenskom prozoru, zatim HTTP 429 ili redirect sa greskama
 
----
-
-### G. Zaboravljena lozinka *(zahteva SMTP)*
-
-Klasican "Forgot password" flow:
-
-- korisnik unosi email na `/forgot-password.jsp`
-- sistem generise token (UUID), cuva ga u novoj tabeli `password_reset_token` sa `expires_at`
-- salje email sa linkom `/reset-password?token=...`
-- korisnik postavlja novu lozinku, token se brise
-- zahteva SMTP konfiguraciju (JavaMail ili Sendgrid HTTP API)
-
-Ovo uvodi prvu eksternu zavisnost u projekat — odluciti da li je u opsegu template-a.
+#### 6. Upravljanje jezicima iz admin zone
+Jezici su u bazi ali nema admin UI.
+- Lista jezika iz `app_language` u admin panelu
+- Ukljucivanje/iskljucivanje (polje `active`)
+- Promena redosleda (`display_order`)
 
 ---
 
-### H. Admin profil stranica
+### Sprint 4 — API sloj (most ka mobilnoj aplikaciji)
 
-Admin trenutno nema nacin da promeni sopstveni email, lozinku ili avatar iz admin zone.
+Arhitekturalni korak koji mora biti uradjen pre mobilnog razvoja.
+Service sloj je vec odvojen od web sloja — REST endpointi koriste isti `UserService`,
+`AuthService` itd. bez duplikacije logike.
 
-- nova stranica `/admin/profile.xhtml` (JSF, admin tema)
-- iste sekcije kao `/user/profile.jsp` ali sa admin stilom
-- ili: redirekt na `/user/profile.jsp` koji vec radi za sve role
+#### 7. REST JSON API (`/api/*`)
+- Servlet-based JSON endpointi (bez JAX-RS zavisnosti)
+- Namespace: `/api/auth/*`, `/api/me`, `/api/admin/*`
+- Pocetni endpointi:
+  - `POST /api/auth/login` — vraca token
+  - `DELETE /api/auth/logout` — invalidira token
+  - `GET /api/me` — profil ulogovanog korisnika
+  - `PUT /api/me/password`, `PUT /api/me/fullname`, `PUT /api/me/email`
+
+#### 8. Token autentifikacija
+Mobilni klijenti ne mogu koristiti session cookie na isti nacin.
+- Nova tabela `api_token`: id, user_id, token (UUID/JWT), expires_at, created_at
+- `Authorization: Bearer <token>` header
+- `ApiAuthFilter` za `/api/*` rute (paralelno sa postojecim `AuthFilter`)
+
+#### 9. CORS filter
+Obavezan za mobilne klijente i SPA-ove koji pozivaju `/api/*`.
+- Konfigurabilni allowed origins
+- Preflight (`OPTIONS`) handler
 
 ---
 
-### I. Admin upravljanje jezicima
+### Sprint 5 — Mobilna integracija
 
-Sada se aktivni jezici citaju iz baze, ali nema admin UI za to.
+Zavisi od izabranog stack-a (React Native / Flutter / nativni Android).
 
-- nova admin sekcija za listu jezika iz `app_language`
-- ukljucivanje/iskljucivanje jezika preko `active`
-- promena `display_order`
-- opciono upload / izbor flag fajla po jeziku
+#### 10. Push notifikacije
+- FCM integracija na backend strani (HTTP v1 API)
+- Nova tabela `device_token`: user_id, fcm_token, platform, created_at
+- `POST /api/me/device-token` — registracija uredjaja
+- Servis za slanje notifikacija (koristi se iz audit/admin logike)
+
+#### 11. File upload API
+- `POST /api/me/avatar` — multipart upload za avatar iz mobilne aplikacije
+- Isti `UserAvatarService` koji vec postoji
 
 ---
 
 ## Tehnicke napomene
 
 - Svaka nova tabela = novi numerisani SQL fajl u `db/mysql/`
-- Redosled SQL fajlova dokumentovati u `README.md`
 - Nema automatskih testova, nema Spring-a, nema ORM-a
 - AJAX/parcijalni update podrazumevano za sve JSF interakcije
+- REST API treba da vraca konzistentnu JSON strukturu: `{"ok": true, "data": {...}}` / `{"ok": false, "error": "..."}`
