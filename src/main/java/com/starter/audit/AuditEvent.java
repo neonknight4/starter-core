@@ -1,0 +1,14 @@
+package com.starter.audit;
+
+public enum AuditEvent {
+    LOGIN_SUCCESS,
+    LOGIN_FAILURE,
+    LOGOUT,
+    USER_CREATED,
+    USER_UPDATED,
+    PASSWORD_RESET,
+    STATUS_CHANGED,
+    PASSWORD_CHANGED,
+    PROFILE_UPDATED,
+    ONBOARDING_COMPLETED
+}

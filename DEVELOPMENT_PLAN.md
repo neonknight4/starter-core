@@ -33,10 +33,9 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Avatar u sidebar user chipu na svim admin i user stranicama
 - Audit log: tabela `app_audit_log` (id, event_type, actor_id, target_user_id, ip_address, details, created_at); 10 event tipova; integrisan u LoginServlet, LogoutServlet, AdminLoginBean, AdminDashboardBean, EditUserBean; paginisani prikaz `/admin/audit-log.xhtml`; AuditLogService swallows exceptions — neuspešan log nikad ne rupa glavni flow
 - Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login` i `/admin/login.xhtml`; novi jezici se dodaju u kod, ne kroz admin UI
-
----
-
-### Sprint 4 — API sloj (most ka mobilnoj aplikaciji)
+- Refaktor na feature-based (vertical slice) pakete: `user/`, `user/avatar/`, `audit/`, `auth/`, `language/`, `api/`, `api/token/`, `admin/`, `util/dao/`; stari flat paketi (`beans/`, `dao/`, `model/`, `service/`, `servlet/`) uklonjeni
+- `BaseDao` u `util/dao/` — eliminisan boilerplate try-with-resources u svim DAO klasama (`queryOne`, `queryList`, `execute`, `queryCount`)
+- API osnova: `BaseApiServlet` (`api/`), `ApiToken/Dao/Service` (`api/token/`), `ApiAuthFilter` (`web/`), `CorsFilter` (`web/`), tabela `api_token` (`007_create_api_token.sql`)
 
 ---
 
@@ -54,17 +53,6 @@ Service sloj je vec odvojen od web sloja — REST endpointi koriste isti `UserSe
   - `DELETE /api/auth/logout` — invalidira token
   - `GET /api/me` — profil ulogovanog korisnika
   - `PUT /api/me/password`, `PUT /api/me/fullname`, `PUT /api/me/email`
-
-#### 8. Token autentifikacija
-Mobilni klijenti ne mogu koristiti session cookie na isti nacin.
-- Nova tabela `api_token`: id, user_id, token (UUID/JWT), expires_at, created_at
-- `Authorization: Bearer <token>` header
-- `ApiAuthFilter` za `/api/*` rute (paralelno sa postojecim `AuthFilter`)
-
-#### 9. CORS filter
-Obavezan za mobilne klijente i SPA-ove koji pozivaju `/api/*`.
-- Konfigurabilni allowed origins
-- Preflight (`OPTIONS`) handler
 
 ---
 

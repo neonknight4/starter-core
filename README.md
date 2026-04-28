@@ -38,6 +38,12 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - home stranica
 - profil: promena emaila, lozinke, punog imena, upload profilne slike (avatar)
 
+**REST API osnova**
+- `BaseApiServlet` — apstraktna baza za JSON API servlete (`ok()`, `error()`, `parseBody()`, `getAuthUser()`)
+- Bearer token autentifikacija: tabela `api_token`, `ApiTokenService`, `ApiAuthFilter`
+- `CorsFilter` za `/api/*` (preflight + headers)
+- `RateLimitFilter` — IP-based rate limit na login endpointima (10 pokušaja / 15 min)
+
 **UI**
 - modularni dark design sistem u `src/main/webapp/assets/css/`
 - app shell sa sidebar navigacijom, odvojena admin i user tema
@@ -46,7 +52,26 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 
 ## Struktura projekta
 
-- Java kod: [`src/main/java`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/java)
+Java kod koristi feature-based (vertical slice) organizaciju paketa:
+
+```
+src/main/java/com/starter/
+  admin/          AdminLoginBean, AdminDashboardBean, AdminProfileBean, EditUserBean
+  api/            BaseApiServlet
+  api/token/      ApiToken, ApiTokenDao, ApiTokenService
+  audit/          AuditLog, AuditEvent, AuditLogDao, AuditLogService, AuditLogBean
+  auth/           AuthService, LoginServlet, LogoutServlet, CompleteProfileServlet
+  config/         AppConfig
+  language/       AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
+  user/           User, UserRole, UserFilter, UserDao, UserService, UserProfileServlet
+  user/avatar/    UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
+  util/           DatabaseProvider, PasswordUtil, SessionKeys, LocaleUtil, ResourceBundleMap, UploadConfig
+  util/dao/       BaseDao
+  web/            AuthFilter, LocaleFilter, RateLimitFilter, ApiAuthFilter, CorsFilter
+```
+
+Ostale lokacije:
+
 - JSP i JSF stranice: [`src/main/webapp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp)
 - CSS: [`src/main/webapp/assets/css`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/assets/css)
 - Web konfiguracija: [`src/main/webapp/WEB-INF/web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml)

@@ -58,6 +58,24 @@
     </filter-mapping>
 
     <filter>
+        <filter-name>CorsFilter</filter-name>
+        <filter-class>com.starter.web.CorsFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CorsFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>ApiAuthFilter</filter-name>
+        <filter-class>com.starter.web.ApiAuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>ApiAuthFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
         <filter-name>AuthFilter</filter-name>
         <filter-class>com.starter.web.AuthFilter</filter-class>
     </filter>

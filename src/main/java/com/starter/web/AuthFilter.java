@@ -1,6 +1,6 @@
 package com.starter.web;
 
-import com.starter.model.User;
+import com.starter.user.User;
 import com.starter.util.SessionKeys;
 import java.io.IOException;
 import jakarta.servlet.Filter;
@@ -69,7 +69,8 @@ public class AuthFilter implements Filter {
                 || "/access-denied.jsp".equals(path)
                 || "/admin/login.xhtml".equals(path)
                 || path.startsWith("/assets/")
-                || path.startsWith("/jakarta.faces.resource/");
+                || path.startsWith("/jakarta.faces.resource/")
+                || path.startsWith("/api/");
     }
 
     private boolean isOnboardingAllowed(String path) {

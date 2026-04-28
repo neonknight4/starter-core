@@ -1,6 +1,6 @@
 package com.starter.web;
 
-import com.starter.service.AppLanguageService;
+import com.starter.language.AppLanguageService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.ResourceBundleMap;
 import java.io.IOException;
