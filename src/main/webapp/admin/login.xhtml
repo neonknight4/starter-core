@@ -48,6 +48,10 @@
 
                             <h:messages globalOnly="true" styleClass="alert-error" layout="table"/>
 
+                            <h:panelGroup rendered="#{param['blocked'] eq '1'}">
+                                <div class="alert-error">#{msg['common.rate_limit']}</div>
+                            </h:panelGroup>
+
                             <div class="field-group">
                                 <div class="field-header">
                                     <h:outputLabel for="email" styleClass="field-label" value="#{msg['admin.login.email.label']}"/>

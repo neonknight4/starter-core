@@ -32,21 +32,11 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - `badge-superadmin` — vizuelno razlikovanje SUPERADMIN od ADMIN u listi
 - Avatar u sidebar user chipu na svim admin i user stranicama
 - Audit log: tabela `app_audit_log` (id, event_type, actor_id, target_user_id, ip_address, details, created_at); 10 event tipova; integrisan u LoginServlet, LogoutServlet, AdminLoginBean, AdminDashboardBean, EditUserBean; paginisani prikaz `/admin/audit-log.xhtml`; AuditLogService swallows exceptions — neuspešan log nikad ne rupa glavni flow
+- Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login` i `/admin/login.xhtml`; novi jezici se dodaju u kod, ne kroz admin UI
 
 ---
 
-### Sprint 3 — Produkcijska zrelost
-
-#### 5. Rate limiting na login endpointima
-In-memory throttle po IP adresi.
-- `LoginServlet` i `CompleteProfileServlet`
-- Max N pokusaja u vremenskom prozoru, zatim HTTP 429 ili redirect sa greskama
-
-#### 6. Upravljanje jezicima iz admin zone
-Jezici su u bazi ali nema admin UI.
-- Lista jezika iz `app_language` u admin panelu
-- Ukljucivanje/iskljucivanje (polje `active`)
-- Promena redosleda (`display_order`)
+### Sprint 4 — API sloj (most ka mobilnoj aplikaciji)
 
 ---
 
