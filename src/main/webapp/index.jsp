@@ -13,41 +13,50 @@
     </head>
     <body class="grain">
 
-        <div class="landing-page">
-            <div class="landing-bg-orb-1"></div>
-            <div class="landing-bg-orb-2"></div>
+        <div class="landing-app">
 
-            <div class="landing-card">
-                <div class="language-switcher language-switcher-corner">
-                    <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
-                    <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
-                </div>
-
-                <div class="landing-logo">
-                    <svg width="32" height="32"><use href="${pageContext.request.contextPath}/assets/icons.svg#logo"></use></svg>
+            <header class="landing-header">
+                <div class="landing-header-logo">
+                    <svg width="26" height="26"><use href="${pageContext.request.contextPath}/assets/icons.svg#logo"></use></svg>
                     <span class="landing-logo-name">starter core</span>
                 </div>
-
-                <div class="landing-eyebrow mono">${i18n['landing.eyebrow']}</div>
-
-                <h1 class="landing-title">${i18n['landing.title']}<br/>${i18n['landing.title.highlight']}</h1>
-
-                <p class="landing-desc">${i18n['landing.description']}</p>
-
-                <div class="landing-actions">
-                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/admin/login.xhtml?lang=${lang}">
-                        <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#shield"></use></svg>
-                        ${i18n['landing.action.admin']}
-                    </a>
+                <div class="landing-header-actions">
+                    <div class="language-switcher">
+                        <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
+                        <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
+                    </div>
                     <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
-                        <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#user"></use></svg>
                         ${i18n['landing.action.user']}
                     </a>
+                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/admin/login.xhtml?lang=${lang}">
+                        ${i18n['landing.action.admin']}
+                    </a>
                 </div>
+            </header>
 
-                <div class="landing-footer mono">${i18n['landing.footer']}</div>
+            <main class="landing-hero">
+                <div class="landing-hero-orb" aria-hidden="true"></div>
+                <div class="landing-hero-content">
+                    <div class="landing-eyebrow mono">${i18n['landing.eyebrow']}</div>
+                    <h1 class="landing-title">${i18n['landing.title']}<br>${i18n['landing.title.highlight']}</h1>
+                    <p class="landing-desc">${i18n['landing.description']}</p>
+                    <div class="landing-actions">
+                        <a class="landing-btn-primary landing-btn-primary--lg" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
+                            ${i18n['landing.action.user']}
+                            <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#arrow-right"></use></svg>
+                        </a>
+                        <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/admin/login.xhtml?lang=${lang}">
+                            ${i18n['landing.action.admin']}
+                        </a>
+                    </div>
+                </div>
+            </main>
 
-            </div>
+            <footer class="landing-footer-bar">
+                <span>${i18n['landing.footer']}</span>
+                <span class="mono">© 2026 starter core</span>
+            </footer>
+
         </div>
 
     </body>

@@ -287,7 +287,7 @@ Interaktivne akcije na JSF/JSP ekranima treba po default-u da koriste AJAX/parci
 Struktura:
 - `foundation/` — tokeni, base reset i utiliti klase
 - `components/` — forme, language switcher, login layout, app shell, paneli, tabele i badge elementi
-- `pages/` — landing i error stranice
+- `pages/` — landing, error i onboarding stranice
 
 Teme:
 - **Admin** — default tamna tema, indigo akcent
@@ -297,6 +297,18 @@ Layout klase:
 - `.login-page` — dvo-koloni login (forma + dekorativni panel)
 - `.app-shell` — sidebar (232px) + main area
 - `.panel`, `.stat-grid`, `.data-table` — kartice, metrike, tabele
+- `.profile-layout` — dvo-koloni profil (avatar kolona + forme kolona)
+- `.onboarding-page` / `.onboarding-card` — centered onboarding ekran sa strength meterom
+- `.error-page` / `.error-bg-num` — error ekran sa faint giant kodom u pozadini
+- `.page-breadcrumb` / `.page-id-badge` — breadcrumb navigacija i ID badge u page headeru
+- `.form-section`, `.form-divider`, `.form-section-actions` — strukturisane forme unutar panela
+- `.field-grid-2` — dvo-koloni field grid za paired inpute (nova/potvrdi lozinku)
+
+Ikone:
+- sve ikone su u SVG spritu `assets/icons.svg` kao `<symbol>` elementi
+- koristiti `<svg width="N" height="N"><use href=".../assets/icons.svg#id"></use></svg>`
+- nikad inline SVG u JSP/XHTML stranicama
+- dostupne ikone: `logo`, `arrow-right`, `arrow-left`, `home`, `user`, `users`, `settings`, `logout`, `check`, `grid`, `table`, `shield`, `lock`, `chevron-right`, `upload`
 
 Ne dodavati inline stilove. Svaka nova stranica koristi postojeće module ili proširuje odgovarajući CSS fajl.
 

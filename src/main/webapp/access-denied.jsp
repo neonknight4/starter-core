@@ -1,11 +1,10 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.Locale"%>
-<%@page import="java.util.Map"%>
 <%
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    @SuppressWarnings("unchecked")
-    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
+    // reference code for display
+    String refCode = Long.toHexString(System.currentTimeMillis()).substring(4, 12);
 %>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -22,19 +21,24 @@
     <body>
 
         <div class="error-page">
+            <div class="error-bg-num" aria-hidden="true">403</div>
             <div class="error-card">
-                <div class="language-switcher language-switcher-center">
-                    <% for (Map.Entry<String, String> entry : supportedLanguages.entrySet()) {%>
-                    <a class="language-switcher-link <%= entry.getKey().equals(lang) ? "is-active" : ""%>" href="<%= ctx%>/access-denied.jsp?lang=<%= entry.getKey()%>"><img src="<%= ctx%>/assets/flags/<%= "sr".equals(entry.getKey()) ? "sr.svg" : "gb.svg"%>" alt="<%= entry.getValue()%>"><%= entry.getKey().toUpperCase(Locale.ROOT)%></a>
-                        <% }%>
+
+                <div class="error-icon-box">
+                    <svg width="24" height="24"><use href="<%= ctx%>/assets/icons.svg#lock"></use></svg>
                 </div>
-                <div class="error-code mono">403</div>
-                <h1 class="error-title">${i18n['access.denied.title']}</h1>
-                <p class="error-desc">${i18n['access.denied.description']}</p>
-                <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/index.jsp?lang=${lang}">
-                    <svg width="14" height="14"><use href="<%= ctx%>/assets/icons.svg#arrow-left"></use></svg>
-                    ${i18n['access.denied.back']}
-                </a>
+
+                <div class="mono error-label error-label--danger">${i18n['access.denied.title']}</div>
+
+                <h1 class="error-title">${i18n['access.denied.description']}</h1>
+
+                <div class="error-actions">
+                    <a class="landing-btn-ghost" href="<%= ctx%>/index.jsp?lang=<%= lang != null ? lang : "sr"%>">
+                        ← ${i18n['access.denied.back']}
+                    </a>
+                </div>
+
+                <div class="error-ref">ref · <%= refCode%></div>
             </div>
         </div>
 

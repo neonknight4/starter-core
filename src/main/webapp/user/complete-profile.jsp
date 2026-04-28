@@ -1,16 +1,12 @@
-<%@page import="com.starter.model.User"%>
+<%@page import="com.starter.user.User"%>
 <%@page import="com.starter.util.LocaleUtil"%>
 <%@page import="com.starter.util.SessionKeys"%>
-<%@page import="java.util.Locale"%>
-<%@page import="java.util.Map"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%
     User currentUser = (User) session.getAttribute(SessionKeys.CURRENT_USER);
     String errorMessage = (String) request.getAttribute("errorMessage");
     String ctx = request.getContextPath();
     String lang = (String) request.getAttribute("lang");
-    @SuppressWarnings("unchecked")
-    Map<String, String> supportedLanguages = (Map<String, String>) request.getAttribute("supportedLanguages");
     String displayName = currentUser != null ? currentUser.getFullName() : LocaleUtil.message(request, "common.user.fallback");
 %>
 <!DOCTYPE html>
@@ -25,96 +21,154 @@
     <link rel="stylesheet" href="<%= ctx %>/assets/css/app.css">
     <link rel="icon" type="image/svg+xml" href="<%= ctx %>/assets/favicon.svg">
 </head>
-<body class="grain">
+<body>
 
-<div class="login-page">
-    <div class="login-form-side">
-        <div class="login-shell">
-            <div class="language-switcher language-switcher-corner">
-                <% for (Map.Entry<String, String> entry : supportedLanguages.entrySet()) { %>
-                <a class="language-switcher-link <%= entry.getKey().equals(lang) ? "is-active" : "" %>" href="<%= ctx %>/user/complete-profile.jsp?lang=<%= entry.getKey() %>"><img src="<%= ctx %>/assets/flags/<%= "sr".equals(entry.getKey()) ? "sr.svg" : "gb.svg" %>" alt="<%= entry.getValue() %>"><%= entry.getKey().toUpperCase(Locale.ROOT) %></a>
-                <% } %>
-            </div>
-            <div class="login-logo">
-                <svg width="28" height="28"><use href="<%= ctx %>/assets/icons.svg#logo"></use></svg>
-                <div class="login-logo-text">
-                    <span class="login-logo-name">starter core</span>
-                    <span class="login-logo-sub mono">${i18n['onboarding.logo.sub']}</span>
-                </div>
-            </div>
+<div class="onboarding-page">
+    <div class="onboarding-card">
 
-            <h1 class="login-heading">${i18n['onboarding.heading']}</h1>
-            <p class="login-sub"><%= LocaleUtil.format(request, "onboarding.subheading", displayName) %></p>
-
-            <form method="post" action="<%= ctx %>/complete-profile?lang=${lang}" class="login-form">
-
-                <% if (errorMessage != null) { %>
-                <div class="alert-error"><%= errorMessage %></div>
-                <% } %>
-
-                <div class="field-group">
-                    <div class="field-header">
-                        <label class="field-label" for="newPassword">${i18n['onboarding.new_password.label']}</label>
-                    </div>
-                    <input class="field-input" id="newPassword" name="newPassword" type="password"
-                           placeholder="${i18n['onboarding.new_password.placeholder']}" autocomplete="new-password" required>
-                </div>
-
-                <div class="field-group">
-                    <div class="field-header">
-                        <label class="field-label" for="confirmPassword">${i18n['onboarding.confirm_password.label']}</label>
-                    </div>
-                    <input class="field-input" id="confirmPassword" name="confirmPassword" type="password"
-                           placeholder="${i18n['onboarding.confirm_password.placeholder']}" autocomplete="new-password" required>
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    ${i18n['onboarding.submit']}
-                    <svg width="14" height="14"><use href="<%= ctx %>/assets/icons.svg#arrow-right"></use></svg>
-                </button>
-
-            </form>
-
+        <div class="onboarding-icon">
+            <svg width="20" height="20"><use href="<%= ctx %>/assets/icons.svg#lock"></use></svg>
         </div>
 
-        <footer class="login-footer">
-            <span class="mono">v0.1.0</span>
-            <span>·</span>
+        <h1 class="onboarding-title">${i18n['onboarding.heading']}</h1>
+        <p class="onboarding-desc"><%= LocaleUtil.format(request, "onboarding.subheading", displayName) %></p>
+
+        <form method="post" action="<%= ctx %>/complete-profile?lang=${lang}" class="onboarding-form">
+
+            <% if (errorMessage != null) { %>
+            <div class="alert-error"><%= errorMessage %></div>
+            <% } %>
+
+            <div class="field-group">
+                <label class="field-label" for="newPassword">${i18n['onboarding.new_password.label']}</label>
+                <input class="field-input" id="newPassword" name="newPassword" type="password"
+                       placeholder="${i18n['onboarding.new_password.placeholder']}" autocomplete="new-password" required>
+                <div class="pw-strength" id="pwStrength">
+                    <div class="pw-bars" id="pwBars">
+                        <div class="pw-bar" id="bar0"></div>
+                        <div class="pw-bar" id="bar1"></div>
+                        <div class="pw-bar" id="bar2"></div>
+                        <div class="pw-bar" id="bar3"></div>
+                    </div>
+                    <span class="pw-strength-label" id="pwLabel"></span>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="confirmPassword">${i18n['onboarding.confirm_password.label']}</label>
+                <input class="field-input" id="confirmPassword" name="confirmPassword" type="password"
+                       placeholder="${i18n['onboarding.confirm_password.placeholder']}" autocomplete="new-password" required>
+                <div class="pw-match-hint" id="pwMatchHint"></div>
+            </div>
+
+            <div class="pw-requirements">
+                <div class="pw-req-eyebrow">${i18n['onboarding.requirements.label']}</div>
+                <div class="pw-req-item" id="req-len">
+                    <span class="pw-req-icon">
+                        <span class="pw-req-dot"></span>
+                        <svg class="pw-req-check" width="13" height="13"><use href="<%= ctx %>/assets/icons.svg#check"></use></svg>
+                    </span>
+                    ${i18n['onboarding.req.length']}
+                </div>
+                <div class="pw-req-item" id="req-upper">
+                    <span class="pw-req-icon">
+                        <span class="pw-req-dot"></span>
+                        <svg class="pw-req-check" width="13" height="13"><use href="<%= ctx %>/assets/icons.svg#check"></use></svg>
+                    </span>
+                    ${i18n['onboarding.req.uppercase']}
+                </div>
+                <div class="pw-req-item" id="req-digit">
+                    <span class="pw-req-icon">
+                        <span class="pw-req-dot"></span>
+                        <svg class="pw-req-check" width="13" height="13"><use href="<%= ctx %>/assets/icons.svg#check"></use></svg>
+                    </span>
+                    ${i18n['onboarding.req.digit']}
+                </div>
+                <div class="pw-req-item" id="req-special">
+                    <span class="pw-req-icon">
+                        <span class="pw-req-dot"></span>
+                        <svg class="pw-req-check" width="13" height="13"><use href="<%= ctx %>/assets/icons.svg#check"></use></svg>
+                    </span>
+                    ${i18n['onboarding.req.special']}
+                </div>
+            </div>
+
+            <button type="submit" class="onboarding-submit">
+                ${i18n['onboarding.submit']}
+            </button>
+
+        </form>
+
+        <div class="onboarding-footer">
             <a href="<%= ctx %>/logout?lang=${lang}">${i18n['common.logout']}</a>
-        </footer>
-    </div>
-
-    <div class="login-side-panel">
-        <div class="deco-wrap">
-            <div class="deco-grid"></div>
-
-            <div class="deco-card">
-                <div class="deco-card-header">
-                    <div class="deco-dot"></div>
-                    <span class="deco-status mono">${i18n['onboarding.deco.status']}</span>
-                </div>
-                <p class="deco-desc">${i18n['onboarding.deco.description']}</p>
-                <div class="deco-stats">
-                    <div>
-                        <div class="deco-stat-label mono">${i18n['onboarding.deco.minimum.label']}</div>
-                        <div class="deco-stat-value">8</div>
-                        <div class="deco-stat-sub">${i18n['onboarding.deco.minimum.value']}</div>
-                    </div>
-                    <div>
-                        <div class="deco-stat-label mono">${i18n['onboarding.deco.step.label']}</div>
-                        <div class="deco-stat-value">1/1</div>
-                        <div class="deco-stat-sub">${i18n['onboarding.deco.step.value']}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="deco-orb"></div>
-            <div class="deco-orb-2"></div>
-            <div class="deco-bottom mono">app.starter.core</div>
         </div>
-    </div>
 
+    </div>
 </div>
+
+<script>
+(function () {
+    var pw = document.getElementById('newPassword');
+    var confirm = document.getElementById('confirmPassword');
+    var strength = document.getElementById('pwStrength');
+    var bars = [
+        document.getElementById('bar0'),
+        document.getElementById('bar1'),
+        document.getElementById('bar2'),
+        document.getElementById('bar3')
+    ];
+    var label = document.getElementById('pwLabel');
+    var matchHint = document.getElementById('pwMatchHint');
+
+    var reqs = {
+        'req-len':     function(v) { return v.length >= 8; },
+        'req-upper':   function(v) { return /[A-Z]/.test(v); },
+        'req-digit':   function(v) { return /[0-9]/.test(v); },
+        'req-special': function(v) { return /[^A-Za-z0-9]/.test(v); }
+    };
+
+    var colors = ['var(--text-quaternary)', 'var(--danger)', 'var(--danger)', 'var(--warning)', 'var(--success)'];
+    var labels = ['', 'SLABA', 'SLABA', 'SREDNJA', 'JAKA'];
+
+    function updatePw() {
+        var v = pw.value;
+        var score = 0;
+
+        Object.keys(reqs).forEach(function(id) {
+            var ok = reqs[id](v);
+            if (ok) score++;
+            var el = document.getElementById(id);
+            if (ok) el.classList.add('is-ok');
+            else el.classList.remove('is-ok');
+        });
+
+        if (v) {
+            strength.classList.add('is-visible');
+            var color = colors[score];
+            bars.forEach(function(bar, i) {
+                bar.style.background = i < score ? color : 'var(--bg-3)';
+            });
+            label.textContent = labels[score];
+            label.style.color = color;
+        } else {
+            strength.classList.remove('is-visible');
+        }
+    }
+
+    function updateMatch() {
+        if (!confirm.value) { matchHint.textContent = ''; return; }
+        if (pw.value !== confirm.value) {
+            matchHint.textContent = 'Lozinke se ne poklapaju.';
+        } else {
+            matchHint.textContent = '';
+        }
+    }
+
+    pw.addEventListener('input', updatePw);
+    confirm.addEventListener('input', updateMatch);
+    pw.addEventListener('input', updateMatch);
+})();
+</script>
 
 </body>
 </html>

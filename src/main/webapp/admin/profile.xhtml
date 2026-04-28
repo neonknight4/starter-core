@@ -38,27 +38,27 @@
 
                         <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
-                            #{msg['admin.dashboard.nav.overview']}
+                                #{msg['admin.dashboard.nav.overview']}
                         </a>
 
                         <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
-                            #{msg['admin.dashboard.nav.users']}
+                                #{msg['admin.dashboard.nav.users']}
                         </a>
 
                         <a href="#{request.contextPath}/admin/profile.xhtml" class="nav-item nav-item--active">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#user"/></svg>
-                            #{msg['admin.profile.nav.profile']}
+                                #{msg['admin.profile.nav.profile']}
                         </a>
 
                         <a href="#{request.contextPath}/admin/audit-log.xhtml" class="nav-item">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#table"/></svg>
-                            #{msg['admin.audit_log.nav.audit']}
+                                #{msg['admin.audit_log.nav.audit']}
                         </a>
 
                         <a href="#" class="nav-item">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
-                            #{msg['common.settings']}
+                                #{msg['common.settings']}
                         </a>
                     </nav>
 
@@ -91,7 +91,7 @@
                         <p class="page-subtitle">#{msg['admin.profile.subtitle']}</p>
                     </header>
 
-                    <div class="shell-content">
+                    <div class="page-content">
 
                         <h:messages id="messages"
                                     globalOnly="true"
@@ -100,160 +100,149 @@
                                     infoClass="alert-success"
                                     errorClass="alert-error"/>
 
-                        <div class="gap-grid">
+                        <div class="profile-layout">
 
-                            <!-- Avatar panel -->
-                            <div class="panel">
-                                <div class="panel-body">
-                                    <div class="welcome-eyebrow mono">#{msg['profile.avatar.eyebrow']}</div>
-                                    <div class="avatar-panel">
-                                        <div>
-                                            <ui:fragment rendered="#{adminProfileBean.hasAvatar}">
-                                                <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"
-                                                     class="avatar-img avatar-lg"
-                                                     alt="#{msg['profile.avatar.alt']}"/>
-                                            </ui:fragment>
-                                            <ui:fragment rendered="#{!adminProfileBean.hasAvatar}">
-                                                <div class="avatar avatar-lg mono">#{adminProfileBean.getInitials(adminLoginBean.currentUser)}</div>
-                                            </ui:fragment>
-                                        </div>
-                                        <div class="avatar-panel-info">
-                                            <div>
-                                                <div class="info-item-label mono">#{msg['common.full_name']}</div>
-                                                <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                            <!-- Avatar column -->
+                            <div>
+                                <div class="profile-avatar-card">
+                                    <div class="profile-avatar-eyebrow">#{msg['profile.avatar.eyebrow']}</div>
+
+                                    <div class="profile-avatar-preview">
+                                        <ui:fragment rendered="#{adminProfileBean.hasAvatar}">
+                                            <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"
+                                                 style="width:100%;height:100%;object-fit:cover;"
+                                                 alt="#{msg['profile.avatar.alt']}"/>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{!adminProfileBean.hasAvatar}">
+                                            <span class="profile-avatar-initials mono">#{adminProfileBean.getInitials(adminLoginBean.currentUser)}</span>
+                                        </ui:fragment>
+                                    </div>
+
+                                    <form method="post"
+                                          action="#{request.contextPath}/upload-avatar?lang=#{languageBean.currentLanguage}"
+                                          enctype="multipart/form-data">
+                                        <label class="profile-avatar-btn" for="avatarFile">
+                                            <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#upload"/></svg>
+                                                #{msg['profile.avatar.choose']}
+                                        </label>
+                                        <input type="file" id="avatarFile" name="avatar"
+                                               accept="image/jpeg,image/png,image/gif,image/webp"
+                                               style="display:none"
+                                               onchange="this.form.submit()"/>
+                                    </form>
+
+                                    <div class="profile-avatar-hint">#{msg['profile.avatar.allowed_formats.value']}</div>
+                                </div>
+                            </div>
+
+                            <!-- Forms column -->
+                            <div class="profile-layout-forms">
+
+                                <!-- Lični podaci: fullname + email -->
+                                <div class="panel">
+                                    <h:form id="fullnameForm">
+                                        <div class="form-section">
+                                            <div class="form-section-header">
+                                                <div class="form-section-title">#{msg['profile.fullname.eyebrow']}</div>
+                                                <div class="form-section-desc">#{msg['profile.fullname.current']}: #{adminLoginBean.currentUser.fullName}</div>
                                             </div>
-                                            <div>
-                                                <div class="info-item-label mono">#{msg['profile.avatar.allowed_formats.label']}</div>
-                                                <div class="info-item-value">#{msg['profile.avatar.allowed_formats.value']}</div>
-                                            </div>
-                                            <form method="post"
-                                                  action="#{request.contextPath}/upload-avatar?lang=#{languageBean.currentLanguage}"
-                                                  enctype="multipart/form-data"
-                                                  class="form-stack">
+                                            <div class="form-section-body">
                                                 <div class="field-group">
-                                                    <label class="field-label" for="avatarFile">#{msg['profile.avatar.choose']}</label>
-                                                    <input class="field-input" type="file" id="avatarFile" name="avatar"
-                                                           accept="image/jpeg,image/png,image/gif,image/webp"/>
+                                                    <label class="field-label" for="fullName">#{msg['profile.fullname.new']}</label>
+                                                    <h:inputText id="fullName"
+                                                                 value="#{adminProfileBean.fullName}"
+                                                                 styleClass="field-input"
+                                                                 p:placeholder="#{msg['profile.fullname.placeholder']}"
+                                                                 autocomplete="name"/>
                                                 </div>
                                                 <div>
-                                                    <button type="submit" class="btn-primary-sm">#{msg['profile.avatar.submit']}</button>
+                                                    <h:commandButton value="#{msg['profile.fullname.submit']}"
+                                                                     action="#{adminProfileBean.saveFullName}"
+                                                                     styleClass="btn-primary-sm">
+                                                        <f:ajax execute="@form" render=":messages"/>
+                                                    </h:commandButton>
                                                 </div>
-                                            </form>
+                                            </div>
                                         </div>
-                                    </div>
+                                    </h:form>
+
+                                    <div class="form-divider"></div>
+
+                                    <h:form id="emailForm">
+                                        <div class="form-section">
+                                            <div class="form-section-header">
+                                                <div class="form-section-title">#{msg['profile.email.eyebrow']}</div>
+                                                <div class="form-section-desc">#{msg['profile.email.current']}: #{adminLoginBean.currentUser.email}</div>
+                                            </div>
+                                            <div class="form-section-body">
+                                                <div class="field-group">
+                                                    <label class="field-label" for="email">#{msg['profile.email.new']}</label>
+                                                    <h:inputText id="email"
+                                                                 value="#{adminProfileBean.email}"
+                                                                 styleClass="field-input"
+                                                                 p:placeholder="#{msg['profile.email.placeholder']}"
+                                                                 autocomplete="email"/>
+                                                </div>
+                                                <div>
+                                                    <h:commandButton value="#{msg['profile.email.submit']}"
+                                                                     action="#{adminProfileBean.saveEmail}"
+                                                                     styleClass="btn-primary-sm">
+                                                        <f:ajax execute="@form" render=":messages"/>
+                                                    </h:commandButton>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </h:form>
                                 </div>
-                            </div>
 
-                            <!-- Full name + Email side by side -->
-                            <div class="dashboard-summary-grid">
-
-                                <!-- Full name -->
+                                <!-- Promena lozinke -->
                                 <div class="panel">
-                                    <div class="panel-body">
-                                        <div class="welcome-eyebrow mono">#{msg['profile.fullname.eyebrow']}</div>
-                                        <div class="info-grid">
-                                            <div>
-                                                <div class="info-item-label mono">#{msg['profile.fullname.current']}</div>
-                                                <div class="info-item-value">#{adminLoginBean.currentUser.fullName}</div>
+                                    <h:form id="passwordForm">
+                                        <div class="form-section">
+                                            <div class="form-section-header">
+                                                <div class="form-section-title">#{msg['profile.password.eyebrow']}</div>
                                             </div>
-                                        </div>
-                                        <h:form id="fullnameForm" styleClass="form-stack">
-                                            <div class="field-group">
-                                                <label class="field-label" for="fullName">#{msg['profile.fullname.new']}</label>
-                                                <h:inputText id="fullName"
-                                                             value="#{adminProfileBean.fullName}"
-                                                             styleClass="field-input"
-                                                             p:placeholder="#{msg['profile.fullname.placeholder']}"
-                                                             autocomplete="name"/>
+                                            <div class="form-section-body">
+                                                <div class="field-group">
+                                                    <label class="field-label" for="currentPassword">#{msg['profile.password.current']}</label>
+                                                    <h:inputSecret id="currentPassword"
+                                                                   value="#{adminProfileBean.currentPassword}"
+                                                                   styleClass="field-input"
+                                                                   autocomplete="current-password"/>
+                                                </div>
+                                                <div class="field-grid-2">
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="newPassword">#{msg['profile.password.new']}</label>
+                                                        <h:inputSecret id="newPassword"
+                                                                       value="#{adminProfileBean.newPassword}"
+                                                                       styleClass="field-input"
+                                                                       p:placeholder="#{msg['profile.password.placeholder']}"
+                                                                       autocomplete="new-password"/>
+                                                    </div>
+                                                    <div class="field-group">
+                                                        <label class="field-label" for="confirmPassword">#{msg['profile.password.confirm']}</label>
+                                                        <h:inputSecret id="confirmPassword"
+                                                                       value="#{adminProfileBean.confirmPassword}"
+                                                                       styleClass="field-input"
+                                                                       autocomplete="new-password"/>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h:commandButton value="#{msg['profile.password.submit']}"
+                                                                     action="#{adminProfileBean.savePassword}"
+                                                                     styleClass="btn-primary-sm">
+                                                        <f:ajax execute="@form" render=":messages @form"/>
+                                                    </h:commandButton>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <h:commandButton value="#{msg['profile.fullname.submit']}"
-                                                                 action="#{adminProfileBean.saveFullName}"
-                                                                 styleClass="btn-primary-sm">
-                                                    <f:ajax execute="@form" render=":messages"/>
-                                                </h:commandButton>
-                                            </div>
-                                        </h:form>
-                                    </div>
-                                </div>
-
-                                <!-- Email -->
-                                <div class="panel">
-                                    <div class="panel-body">
-                                        <div class="welcome-eyebrow mono">#{msg['profile.email.eyebrow']}</div>
-                                        <div class="info-grid">
-                                            <div>
-                                                <div class="info-item-label mono">#{msg['profile.email.current']}</div>
-                                                <div class="info-item-value">#{adminLoginBean.currentUser.email}</div>
-                                            </div>
-                                        </div>
-                                        <h:form id="emailForm" styleClass="form-stack">
-                                            <div class="field-group">
-                                                <label class="field-label" for="email">#{msg['profile.email.new']}</label>
-                                                <h:inputText id="email"
-                                                             value="#{adminProfileBean.email}"
-                                                             styleClass="field-input"
-                                                             p:placeholder="#{msg['profile.email.placeholder']}"
-                                                             autocomplete="email"/>
-                                            </div>
-                                            <div>
-                                                <h:commandButton value="#{msg['profile.email.submit']}"
-                                                                 action="#{adminProfileBean.saveEmail}"
-                                                                 styleClass="btn-primary-sm">
-                                                    <f:ajax execute="@form" render=":messages"/>
-                                                </h:commandButton>
-                                            </div>
-                                        </h:form>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- Password -->
-                            <div class="panel">
-                                <div class="panel-body">
-                                    <div class="welcome-eyebrow mono">#{msg['profile.password.eyebrow']}</div>
-                                    <h:form id="passwordForm" styleClass="form-stack">
-                                        <div class="field-group">
-                                            <label class="field-label" for="currentPassword">#{msg['profile.password.current']}</label>
-                                            <h:inputSecret id="currentPassword"
-                                                           value="#{adminProfileBean.currentPassword}"
-                                                           styleClass="field-input"
-                                                           autocomplete="current-password"/>
-                                        </div>
-                                        <div class="field-group">
-                                            <label class="field-label" for="newPassword">#{msg['profile.password.new']}</label>
-                                            <h:inputSecret id="newPassword"
-                                                           value="#{adminProfileBean.newPassword}"
-                                                           styleClass="field-input"
-                                                           p:placeholder="#{msg['profile.password.placeholder']}"
-                                                           autocomplete="new-password"/>
-                                        </div>
-                                        <div class="field-group">
-                                            <label class="field-label" for="confirmPassword">#{msg['profile.password.confirm']}</label>
-                                            <h:inputSecret id="confirmPassword"
-                                                           value="#{adminProfileBean.confirmPassword}"
-                                                           styleClass="field-input"
-                                                           autocomplete="new-password"/>
-                                        </div>
-                                        <div>
-                                            <h:commandButton value="#{msg['profile.password.submit']}"
-                                                             action="#{adminProfileBean.savePassword}"
-                                                             styleClass="btn-primary-sm">
-                                                <f:ajax execute="@form" render=":messages @form"/>
-                                            </h:commandButton>
                                         </div>
                                     </h:form>
                                 </div>
                             </div>
-
                         </div>
                     </div>
-
                 </main>
-
             </div>
-
         </h:body>
     </html>
 </f:view>

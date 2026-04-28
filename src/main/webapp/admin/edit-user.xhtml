@@ -87,8 +87,26 @@
 
                     <header class="page-header page-header--split">
                         <div>
-                            <h1 class="page-title">#{msg['admin.edit_user.title']}</h1>
-                            <p class="page-subtitle">#{msg['admin.edit_user.subtitle']}</p>
+                            <nav class="page-breadcrumb">
+                                <span>Admin</span>
+                                <span class="page-breadcrumb-sep">
+                                    <svg width="10" height="10"><use href="#{request.contextPath}/assets/icons.svg#chevron-right"/></svg>
+                                </span>
+                                <a href="#{request.contextPath}/admin/dashboard.xhtml">#{msg['admin.dashboard.nav.users']}</a>
+                                <span class="page-breadcrumb-sep">
+                                    <svg width="10" height="10"><use href="#{request.contextPath}/assets/icons.svg#chevron-right"/></svg>
+                                </span>
+                                <span class="page-breadcrumb-current">#{msg['admin.edit_user.title']}</span>
+                            </nav>
+                            <div class="page-header-title-row">
+                                <div>
+                                    <h1 class="page-title">#{msg['admin.edit_user.title']}</h1>
+                                    <p class="page-subtitle">#{msg['admin.edit_user.subtitle']}</p>
+                                </div>
+                                <ui:fragment rendered="#{editUserBean.targetUser != null}">
+                                    <span class="page-id-badge">ID · #{editUserBean.targetUser.id}</span>
+                                </ui:fragment>
+                            </div>
                         </div>
                         <div class="page-header-actions">
                             <h:button value="#{msg['admin.edit_user.nav.back']}"
@@ -97,7 +115,7 @@
                         </div>
                     </header>
 
-                    <div class="shell-content">
+                    <div class="page-content">
 
                         <h:messages id="messages"
                                     globalOnly="true"
@@ -108,12 +126,13 @@
 
                         <ui:fragment rendered="#{editUserBean.targetUser != null}">
                             <div class="panel">
-                                <div class="panel-header panel-header--spread">
-                                    <span class="panel-title">#{msg['admin.edit_user.section.title']}</span>
-                                </div>
                                 <h:form id="editForm">
-                                    <div class="panel-body">
-                                        <div class="creation-form-grid">
+
+                                    <div class="form-section">
+                                        <div class="form-section-header">
+                                            <div class="form-section-title">#{msg['admin.edit_user.section.title']}</div>
+                                        </div>
+                                        <div class="form-section-body">
                                             <div class="field-group">
                                                 <label class="field-label" for="fullName">#{msg['common.full_name']}</label>
                                                 <h:inputText id="fullName"
@@ -137,17 +156,19 @@
                                                 </h:selectOneMenu>
                                             </div>
                                         </div>
-                                        <div class="filter-actions">
-                                            <h:commandButton value="#{msg['admin.edit_user.action.save']}"
-                                                             action="#{editUserBean.save}"
-                                                             styleClass="btn-primary-sm">
-                                                <f:ajax execute="@form" render=":messages"/>
-                                            </h:commandButton>
-                                            <h:button value="#{msg['common.action.cancel']}"
-                                                      outcome="/admin/dashboard"
-                                                      styleClass="btn-ghost"/>
-                                        </div>
                                     </div>
+
+                                    <div class="form-section-actions">
+                                        <h:button value="#{msg['common.action.cancel']}"
+                                                  outcome="/admin/dashboard"
+                                                  styleClass="btn-ghost"/>
+                                        <h:commandButton value="#{msg['admin.edit_user.action.save']}"
+                                                         action="#{editUserBean.save}"
+                                                         styleClass="btn-primary-sm">
+                                            <f:ajax execute="@form" render=":messages"/>
+                                        </h:commandButton>
+                                    </div>
+
                                 </h:form>
                             </div>
                         </ui:fragment>
