@@ -139,6 +139,16 @@ img.avatar-img {
   display: block;
 }
 
+img.avatar-img-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  border: 1px solid var(--border-default);
+  display: block;
+  flex-shrink: 0;
+}
+
 .avatar-panel {
   display: flex;
   align-items: flex-start;

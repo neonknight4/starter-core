@@ -1,5 +1,6 @@
 package com.starter.beans;
 
+import com.starter.dao.UserAvatarDao;
 import com.starter.model.User;
 import com.starter.service.AuthService;
 import com.starter.util.LocaleUtil;
@@ -18,6 +19,7 @@ import jakarta.servlet.http.HttpSession;
 public class AdminLoginBean implements Serializable {
 
     private final AuthService authService = new AuthService();
+    private final UserAvatarDao avatarDao = new UserAvatarDao();
 
     private String email;
     private String password;
@@ -51,6 +53,18 @@ public class AdminLoginBean implements Serializable {
     public User getCurrentUser() {
         return (User) FacesContext.getCurrentInstance().getExternalContext()
                 .getSessionMap().get(SessionKeys.CURRENT_USER);
+    }
+
+    public boolean isCurrentUserHasAvatar() {
+        User user = getCurrentUser();
+        if (user == null) {
+            return false;
+        }
+        try {
+            return avatarDao.findByUserId(user.getId()) != null;
+        } catch (SQLException ex) {
+            return false;
+        }
     }
 
     public String getDisplayRole() {

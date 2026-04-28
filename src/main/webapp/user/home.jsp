@@ -1,3 +1,4 @@
+<%@page import="com.starter.dao.UserAvatarDao"%>
 <%@page import="com.starter.model.User"%>
 <%@page import="com.starter.util.LocaleUtil"%>
 <%@page import="com.starter.util.SessionKeys"%>
@@ -16,6 +17,9 @@
         if (parts.length >= 2) initials = String.valueOf(parts[0].charAt(0)) + parts[1].charAt(0);
         else if (parts.length == 1 && parts[0].length() > 0) initials = String.valueOf(parts[0].charAt(0));
     }
+    initials = initials.toUpperCase();
+    boolean hasAvatar = false;
+    try { hasAvatar = currentUser != null && new UserAvatarDao().findByUserId(currentUser.getId()) != null; } catch (Exception ignored) {}
     String fullName = currentUser != null ? currentUser.getFullName() : LocaleUtil.message(request, "common.user.fallback");
     String roleLabel = currentUser != null && currentUser.getRole() != null
             ? LocaleUtil.message(request, "role." + currentUser.getRole().name().toLowerCase(Locale.ROOT))
@@ -68,7 +72,11 @@
 
         <div class="sidebar-footer">
             <div class="user-chip">
+                <% if (hasAvatar) { %>
+                <img src="<%= ctx %>/avatar/<%= currentUser.getId() %>" class="avatar-img-sm" alt="<%= initials %>">
+                <% } else { %>
                 <div class="avatar mono"><%= initials %></div>
+                <% } %>
                 <div class="user-chip-info">
                     <div class="user-chip-name"><%= currentUser != null ? currentUser.getFullName() : "" %></div>
                     <div class="user-chip-email"><%= currentUser != null ? currentUser.getEmail() : "" %></div>

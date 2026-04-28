@@ -45,6 +45,11 @@
                             #{msg['admin.dashboard.nav.users']}
                         </a>
 
+                        <a href="#{request.contextPath}/admin/profile.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#user"/></svg>
+                            #{msg['admin.profile.nav.profile']}
+                        </a>
+
                         <a href="#" class="nav-item">
                             <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
                             #{msg['common.settings']}
@@ -53,7 +58,14 @@
 
                     <div class="sidebar-footer">
                         <div class="user-chip">
-                            <div class="avatar mono">#{editUserBean.getInitials(adminLoginBean.currentUser)}</div>
+                            <ui:fragment rendered="#{adminLoginBean.currentUserHasAvatar}">
+                                <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"
+                                     class="avatar-img-sm"
+                                     alt="#{adminLoginBean.currentUser.fullName}"/>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{!adminLoginBean.currentUserHasAvatar}">
+                                <div class="avatar mono">#{editUserBean.getInitials(adminLoginBean.currentUser)}</div>
+                            </ui:fragment>
                             <div class="user-chip-info">
                                 <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
                                 <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>

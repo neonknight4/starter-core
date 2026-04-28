@@ -37,6 +37,9 @@ public class AvatarUploadServlet extends HttpServlet {
         }
 
         String ctx = request.getContextPath();
+        String profileBase = user.getRole() != null && user.getRole().isAdminAreaRole()
+                ? ctx + "/admin/profile.xhtml"
+                : ctx + "/user/profile.jsp";
         Part filePart = request.getPart("avatar");
 
         String error;
@@ -48,11 +51,11 @@ public class AvatarUploadServlet extends HttpServlet {
 
         if (error != null) {
             String msgKey = toMsgKey(error);
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=avatar&msg=" + msgKey, request));
+            response.sendRedirect(LocaleUtil.appendLanguage(profileBase + "?section=avatar&msg=" + msgKey, request));
             return;
         }
 
-        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=avatar&msg=avatar_saved", request));
+        response.sendRedirect(LocaleUtil.appendLanguage(profileBase + "?section=avatar&msg=avatar_saved", request));
     }
 
     private String toMsgKey(String serviceError) {

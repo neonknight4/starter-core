@@ -26,33 +26,11 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Reset lozinke (admin postavlja privremenu, `must_change_password = 1`)
 - Paginacija korisnicke liste (DB-level, `UserFilter`, 10/strana, numerisana navigacija)
 - Filteri: pretraga po imenu/emailu, rola, status
-
----
-
-## Roadmap
-
-### Sprint 2 — Zatvori admin zonu
-
-#### 1. Edit korisnika iz admina
-Inline izmena podataka postojeceg korisnika.
-- Promena punog imena (`full_name`)
-- Promena role (uz role-aware ogranicenja — admin ne moze dodeliti superadmin)
-- Promena emaila (uz proveru jedinstvenosti)
-- Implementacija: inline panel u tabeli (slicno reset-password panelu)
-
-#### 2. Admin profil stranica
-Admin nema nacin da menja sopstvene podatke iz admin zone.
-- Nova stranica `/admin/profile.xhtml` (JSF, admin tema)
-- Sekcije: puno ime, email, lozinka, avatar
-- Iste service metode kao user profil (vec postoje u `UserService`)
-
-#### 3. PBKDF2 zamena lozinke — KRITICNO
-`PasswordUtil.sha256()` je unsalted SHA-256 — mora biti zamenjeno pre nego sto ovo postane
-osnova za bilo koji realni projekat. Nema prod podataka, pravi trenutak.
-- Zameniti sa `PBKDF2WithHmacSHA256` (salt + iteracije)
-- `PasswordUtil.hash(raw)` — generise hash sa random saltom
-- `PasswordUtil.matches(raw, stored)` — verifikacija
-- Sve postojece lozinke su pokvarene nakon migracije — resetovati seed skripte
+- Edit korisnika — posebna stranica `/admin/edit-user.xhtml`, role-aware, email uniqueness
+- Admin profil stranica `/admin/profile.xhtml` — ime, email, lozinka, avatar (JSF + ajax)
+- PBKDF2WithHmacSHA256 zamena SHA-256 (salt + 65536 iteracija, seed fajlovi azurirani)
+- `badge-superadmin` — vizuelno razlikovanje SUPERADMIN od ADMIN u listi
+- Avatar u sidebar user chipu na svim admin i user stranicama
 
 ---
 
