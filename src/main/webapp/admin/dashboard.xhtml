@@ -446,6 +446,11 @@
                                                                             <f:ajax execute="@this"
                                                                                     render=":userListSection"/>
                                                                         </h:commandButton>
+                                                                        <h:button value="#{msg['admin.dashboard.action.edit']}"
+                                                                                  outcome="/admin/edit-user"
+                                                                                  styleClass="btn-ghost btn-ghost-success">
+                                                                            <f:param name="id" value="#{user.id}"/>
+                                                                        </h:button>
                                                                     </div>
                                                                     <h:panelGroup rendered="#{adminDashboardBean.isResetTargetSelected(user)}"
                                                                                   styleClass="reset-inline-panel">

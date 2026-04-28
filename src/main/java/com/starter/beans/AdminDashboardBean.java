@@ -426,6 +426,7 @@ public class AdminDashboardBean implements Serializable {
         if (user == null || user.getRole() == null) {
             return "badge badge-user";
         }
+        if (user.getRole() == com.starter.model.UserRole.SUPERADMIN) return "badge badge-superadmin";
         return user.getRole().isAdminAreaRole() ? "badge badge-admin" : "badge badge-user";
     }
 

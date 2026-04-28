@@ -341,6 +341,12 @@
   border: 1px solid var(--accent-border);
 }
 
+.badge-superadmin {
+  background: var(--accent-soft);
+  color: var(--warning);
+  border: 1px solid var(--accent-border);
+}
+
 .badge-user {
   background: var(--bg-3);
   color: var(--text-secondary);

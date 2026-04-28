@@ -43,6 +43,12 @@ public class UserDao {
             = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
             + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
             + "WHERE id = ?";
+    private static final String FIND_BY_ID_SQL
+            = "SELECT id, email, password_hash, full_name, role, active, "
+            + "must_change_password, activated_at, password_changed_at "
+            + "FROM app_user WHERE id = ? LIMIT 1";
+    private static final String ADMIN_UPDATE_USER_SQL
+            = "UPDATE app_user SET full_name = ?, email = ?, role = ? WHERE id = ?";
     private static final String FIND_PAGE_BASE_SQL
             = "SELECT id, email, password_hash, full_name, role, active, "
             + "must_change_password, activated_at, password_changed_at FROM app_user";
@@ -135,6 +141,30 @@ public class UserDao {
              PreparedStatement statement = connection.prepareStatement(UPDATE_FULL_NAME_SQL)) {
             statement.setString(1, fullName);
             statement.setLong(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public User findById(Long id) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_SQL)) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return null;
+                }
+                return mapUser(resultSet);
+            }
+        }
+    }
+
+    public boolean adminUpdateUser(Long id, String fullName, String email, String role) throws SQLException {
+        try (Connection connection = DatabaseProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(ADMIN_UPDATE_USER_SQL)) {
+            statement.setString(1, fullName);
+            statement.setString(2, email);
+            statement.setString(3, role);
+            statement.setLong(4, id);
             return statement.executeUpdate() > 0;
         }
     }

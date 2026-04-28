@@ -1,0 +1,146 @@
+<f:view xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:p="jakarta.faces.passthrough"
+        locale="#{languageBean.locale}">
+    <f:metadata>
+        <f:viewParam name="id" value="#{editUserBean.userId}"/>
+        <f:event type="preRenderView" listener="#{editUserBean.init}"/>
+    </f:metadata>
+    <html lang="#{languageBean.currentLanguage}">
+        <h:head>
+            <title>#{msg['admin.edit_user.meta.title']}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+            <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+            <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/assets/favicon.svg"/>
+        </h:head>
+        <h:body>
+
+            <div class="app-shell">
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+                        <div class="sidebar-header-text">
+                            <span class="sidebar-name">starter core</span>
+                            <span class="sidebar-role-label mono">#{msg['common.role.admin_short']}</span>
+                        </div>
+                    </div>
+
+                    <nav class="sidebar-nav">
+                        <div class="nav-section mono">#{msg['common.menu']}</div>
+
+                        <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
+                            #{msg['admin.dashboard.nav.overview']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item nav-item--active">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                            #{msg['admin.dashboard.nav.users']}
+                        </a>
+
+                        <a href="#" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
+                            #{msg['common.settings']}
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <div class="user-chip">
+                            <div class="avatar mono">#{editUserBean.getInitials(adminLoginBean.currentUser)}</div>
+                            <div class="user-chip-info">
+                                <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
+                                <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
+                            </div>
+                            <h:outputLink value="#{request.contextPath}/logout?lang=#{languageBean.currentLanguage}" styleClass="logout-btn" title="#{msg['common.logout']}">
+                                <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
+                            </h:outputLink>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main -->
+                <main class="shell-main">
+
+                    <header class="page-header page-header--split">
+                        <div>
+                            <h1 class="page-title">#{msg['admin.edit_user.title']}</h1>
+                            <p class="page-subtitle">#{msg['admin.edit_user.subtitle']}</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <h:button value="#{msg['admin.edit_user.nav.back']}"
+                                      outcome="/admin/dashboard"
+                                      styleClass="btn-ghost btn-ghost-sm"/>
+                        </div>
+                    </header>
+
+                    <div class="shell-content">
+
+                        <h:messages id="messages"
+                                    globalOnly="true"
+                                    layout="list"
+                                    styleClass="page-messages"
+                                    infoClass="alert-success"
+                                    errorClass="alert-error"/>
+
+                        <ui:fragment rendered="#{editUserBean.targetUser != null}">
+                            <div class="panel">
+                                <div class="panel-header panel-header--spread">
+                                    <span class="panel-title">#{msg['admin.edit_user.section.title']}</span>
+                                </div>
+                                <h:form id="editForm">
+                                    <div class="panel-body">
+                                        <div class="creation-form-grid">
+                                            <div class="field-group">
+                                                <label class="field-label" for="fullName">#{msg['common.full_name']}</label>
+                                                <h:inputText id="fullName"
+                                                             value="#{editUserBean.fullName}"
+                                                             styleClass="field-input"
+                                                             autocomplete="name"/>
+                                            </div>
+                                            <div class="field-group">
+                                                <label class="field-label" for="email">#{msg['common.email']}</label>
+                                                <h:inputText id="email"
+                                                             value="#{editUserBean.email}"
+                                                             styleClass="field-input"
+                                                             autocomplete="username"/>
+                                            </div>
+                                            <div class="field-group">
+                                                <label class="field-label" for="role">#{msg['common.role']}</label>
+                                                <h:selectOneMenu id="role"
+                                                                 value="#{editUserBean.role}"
+                                                                 styleClass="field-input">
+                                                    <f:selectItems value="#{editUserBean.assignableRoleOptions}"/>
+                                                </h:selectOneMenu>
+                                            </div>
+                                        </div>
+                                        <div class="filter-actions">
+                                            <h:commandButton value="#{msg['admin.edit_user.action.save']}"
+                                                             action="#{editUserBean.save}"
+                                                             styleClass="btn-primary-sm">
+                                                <f:ajax execute="@form" render=":messages"/>
+                                            </h:commandButton>
+                                            <h:button value="#{msg['common.action.cancel']}"
+                                                      outcome="/admin/dashboard"
+                                                      styleClass="btn-ghost"/>
+                                        </div>
+                                    </div>
+                                </h:form>
+                            </div>
+                        </ui:fragment>
+
+                    </div>
+
+                </main>
+
+            </div>
+
+        </h:body>
+    </html>
+</f:view>

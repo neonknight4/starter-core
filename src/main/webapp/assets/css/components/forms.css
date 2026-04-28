@@ -150,6 +150,17 @@
   filter: none;
 }
 
+.btn-ghost-success {
+  border-color: oklch(0.75 0.14 155 / 0.3);
+  color: oklch(0.80 0.14 155);
+}
+
+.btn-ghost-success:hover {
+  color: var(--success);
+  border-color: oklch(0.75 0.14 155 / 0.55);
+  filter: none;
+}
+
 .btn-ghost-sm {
   height: 28px;
   padding: 0 10px;

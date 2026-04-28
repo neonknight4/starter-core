@@ -99,7 +99,7 @@ public class UserProfileServlet extends HttpServlet {
             throw new ServletException("Password update failed.", ex);
         }
 
-        user.setPasswordHash(PasswordUtil.sha256(newPassword));
+        user.setPasswordHash(PasswordUtil.hash(newPassword));
         response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=pass_changed", request));
     }
 

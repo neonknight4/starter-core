@@ -3,6 +3,7 @@ package com.starter.service;
 import com.starter.dao.UserDao;
 import com.starter.model.User;
 import com.starter.model.UserFilter;
+import com.starter.model.UserRole;
 import com.starter.util.PasswordUtil;
 import java.sql.SQLException;
 import java.util.List;
@@ -35,7 +36,7 @@ public class UserService {
     public boolean createUser(String email, String rawPassword, String fullName, String roleName) throws SQLException {
         User user = new User();
         user.setEmail(normalizeEmail(email));
-        user.setPasswordHash(PasswordUtil.sha256(rawPassword));
+        user.setPasswordHash(PasswordUtil.hash(rawPassword));
         user.setFullName(fullName == null ? null : fullName.trim());
         user.setRole(Enum.valueOf(com.starter.model.UserRole.class, roleName));
         user.setActive(true);
@@ -44,7 +45,7 @@ public class UserService {
     }
 
     public boolean resetPassword(Long userId, String rawPassword) throws SQLException {
-        return userDao.resetPassword(userId, PasswordUtil.sha256(rawPassword));
+        return userDao.resetPassword(userId, PasswordUtil.hash(rawPassword));
     }
 
     public boolean updateFullName(Long userId, String fullName) throws SQLException {
@@ -52,7 +53,7 @@ public class UserService {
     }
 
     public boolean completeOnboarding(Long userId, String rawPassword) throws SQLException {
-        String hash = PasswordUtil.sha256(rawPassword);
+        String hash = PasswordUtil.hash(rawPassword);
         return userDao.completeOnboarding(userId, hash);
     }
 
@@ -76,7 +77,33 @@ public class UserService {
         if (!PasswordUtil.matches(currentRaw, storedHash)) {
             return false;
         }
-        return userDao.updatePassword(userId, PasswordUtil.sha256(newRaw));
+        return userDao.updatePassword(userId, PasswordUtil.hash(newRaw));
+    }
+
+    public User findById(Long id) throws SQLException {
+        return userDao.findById(id);
+    }
+
+    /**
+     * Returns null on success, or error code: "email_taken", "forbidden_role", "not_found".
+     */
+    public String adminUpdateUser(UserRole actorRole, Long userId, String fullName, String email, String roleName) throws SQLException {
+        UserRole requestedRole;
+        try {
+            requestedRole = UserRole.valueOf(roleName);
+        } catch (IllegalArgumentException ex) {
+            return "forbidden_role";
+        }
+        if (actorRole != UserRole.SUPERADMIN && requestedRole == UserRole.SUPERADMIN) {
+            return "forbidden_role";
+        }
+        String normalizedEmail = normalizeEmail(email);
+        User existing = userDao.findByEmail(normalizedEmail);
+        if (existing != null && !existing.getId().equals(userId)) {
+            return "email_taken";
+        }
+        boolean updated = userDao.adminUpdateUser(userId, fullName == null ? null : fullName.trim(), normalizedEmail, requestedRole.name());
+        return updated ? null : "not_found";
     }
 
     private String normalizeEmail(String email) {
