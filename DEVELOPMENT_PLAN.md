@@ -36,23 +36,8 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Refaktor na feature-based (vertical slice) pakete: `user/`, `user/avatar/`, `audit/`, `auth/`, `language/`, `api/`, `api/token/`, `admin/`, `util/dao/`; stari flat paketi (`beans/`, `dao/`, `model/`, `service/`, `servlet/`) uklonjeni
 - `BaseDao` u `util/dao/` — eliminisan boilerplate try-with-resources u svim DAO klasama (`queryOne`, `queryList`, `execute`, `queryCount`)
 - API osnova: `BaseApiServlet` (`api/`), `ApiToken/Dao/Service` (`api/token/`), `ApiAuthFilter` (`web/`), `CorsFilter` (`web/`), tabela `api_token` (`007_create_api_token.sql`)
-
----
-
-### Sprint 4 — API sloj (most ka mobilnoj aplikaciji)
-
-Arhitekturalni korak koji mora biti uradjen pre mobilnog razvoja.
-Service sloj je vec odvojen od web sloja — REST endpointi koriste isti `UserService`,
-`AuthService` itd. bez duplikacije logike.
-
-#### 7. REST JSON API (`/api/*`)
-- Servlet-based JSON endpointi (bez JAX-RS zavisnosti)
-- Namespace: `/api/auth/*`, `/api/me`, `/api/admin/*`
-- Pocetni endpointi:
-  - `POST /api/auth/login` — vraca token
-  - `DELETE /api/auth/logout` — invalidira token
-  - `GET /api/me` — profil ulogovanog korisnika
-  - `PUT /api/me/password`, `PUT /api/me/fullname`, `PUT /api/me/email`
+- REST JSON API (`/api/*`): 16 endpointa — `POST /api/auth/login`, `DELETE /api/auth/logout`, `GET /api/me`, `PUT /api/me/fullname|email|password`, `POST|DELETE /api/me/avatar`, `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`, `POST /api/admin/users/{id}/activate|deactivate|reset-password`, `GET /api/admin/audit-log`; svi state-changing pozivi loguju audit event
+- OpenAPI 3.0.3 statički spec (`assets/openapi.yaml`) + Swagger UI CDN (`api-docs.jsp`); javno dostupno bez logina
 
 ---
 

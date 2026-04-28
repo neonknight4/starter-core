@@ -68,6 +68,7 @@ public class AuthFilter implements Filter {
                 || "/logout".equals(path)
                 || "/access-denied.jsp".equals(path)
                 || "/admin/login.xhtml".equals(path)
+                || "/api-docs.jsp".equals(path)
                 || path.startsWith("/assets/")
                 || path.startsWith("/jakarta.faces.resource/")
                 || path.startsWith("/api/");

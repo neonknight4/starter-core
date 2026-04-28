@@ -1,0 +1,822 @@
+openapi: 3.0.3
+info:
+  title: starter-core API
+  version: "1.0"
+  description: |
+    REST API za starter-core. Svi endpointi osim `POST /api/auth/login` zahtevaju
+    `Authorization: Bearer <token>` header.
+
+    Admin endpointi (`/api/admin/*`) dodatno zahtevaju ulogu `ADMIN` ili `SUPERADMIN`.
+
+servers:
+  - url: /
+    description: Current deployment
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: auth
+    description: Autentifikacija
+  - name: me
+    description: Profil ulogovanog korisnika
+  - name: admin-users
+    description: "Admin — upravljanje korisnicima"
+  - name: admin-dashboard
+    description: "Admin — statistike"
+  - name: admin-audit
+    description: "Admin — audit log"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "Token dobijen sa POST /api/auth/login"
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Invalid credentials."
+
+    Success:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [SUPERADMIN, ADMIN, REGULAR_USER]
+        active:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        hasAvatar:
+          type: boolean
+        activatedAt:
+          type: integer
+          format: int64
+          nullable: true
+          description: Epoch milliseconds
+        passwordChangedAt:
+          type: integer
+          format: int64
+          nullable: true
+          description: Epoch milliseconds
+
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          description: Email adresa ili lokalni login identifikator
+          example: admin@example.com
+        password:
+          type: string
+          format: password
+          example: admin123
+
+    LoginResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              example: "a1b2c3d4e5f6..."
+            user:
+              $ref: '#/components/schemas/UserResponse'
+
+    FullNameRequest:
+      type: object
+      required: [fullName]
+      properties:
+        fullName:
+          type: string
+          example: "Petar Petrović"
+
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    PasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+
+    CreateUserRequest:
+      type: object
+      required: [email, password, role]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+        fullName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [SUPERADMIN, ADMIN, REGULAR_USER]
+
+    UpdateUserRequest:
+      type: object
+      required: [email, role]
+      properties:
+        fullName:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [SUPERADMIN, ADMIN, REGULAR_USER]
+
+    ResetPasswordRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 8
+
+    UserListResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserResponse'
+            total:
+              type: integer
+            page:
+              type: integer
+            pageSize:
+              type: integer
+
+    DashboardResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            totalUsers:
+              type: integer
+            activeUsers:
+              type: integer
+            inactiveUsers:
+              type: integer
+            adminUsers:
+              type: integer
+            regularUsers:
+              type: integer
+            superadminUsers:
+              type: integer
+            pendingOnboarding:
+              type: integer
+
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        eventType:
+          type: string
+          enum:
+            - LOGIN_SUCCESS
+            - LOGIN_FAILURE
+            - LOGOUT
+            - USER_CREATED
+            - USER_UPDATED
+            - PASSWORD_RESET
+            - STATUS_CHANGED
+            - PASSWORD_CHANGED
+            - PROFILE_UPDATED
+            - ONBOARDING_COMPLETED
+        actorId:
+          type: integer
+          format: int64
+          nullable: true
+        actorEmail:
+          type: string
+          nullable: true
+        targetUserId:
+          type: integer
+          format: int64
+          nullable: true
+        targetEmail:
+          type: string
+          nullable: true
+        ipAddress:
+          type: string
+          nullable: true
+        details:
+          type: string
+          nullable: true
+        createdAt:
+          type: integer
+          format: int64
+          description: Epoch milliseconds
+
+    AuditLogListResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/AuditLogEntry'
+            total:
+              type: integer
+            page:
+              type: integer
+            pageSize:
+              type: integer
+
+  responses:
+    Unauthorized:
+      description: Token missing or invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient privileges
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Login
+      description: "Autentifikacija korisnika. Vraća Bearer token koji se koristi u svim narednim zahtevima."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        "200":
+          description: Uspešan login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/logout:
+    delete:
+      tags: [auth]
+      summary: Logout
+      description: Invalidira Bearer token.
+      responses:
+        "200":
+          description: Token invalidiran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/me:
+    get:
+      tags: [me]
+      summary: Moj profil
+      description: Vraća profil ulogovanog korisnika sa oznakom da li ima avatar.
+      responses:
+        "200":
+          description: Profil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/UserResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/me/fullname:
+    put:
+      tags: [me]
+      summary: Promena punog imena
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FullNameRequest'
+      responses:
+        "200":
+          description: Ime promenjeno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/me/email:
+    put:
+      tags: [me]
+      summary: Promena email adrese
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        "200":
+          description: Email promenjen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/me/password:
+    put:
+      tags: [me]
+      summary: Promena lozinke
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordRequest'
+      responses:
+        "200":
+          description: Lozinka promenjena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          description: Token missing or current password incorrect
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "422":
+          description: Password too short (min 8 characters)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/me/avatar:
+    post:
+      tags: [me]
+      summary: Upload avatara
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: "Slika (JPEG, PNG, GIF, WEBP), max 2 MB"
+      responses:
+        "200":
+          description: Avatar sačuvan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          description: File too large or unsupported format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [me]
+      summary: Brisanje avatara
+      responses:
+        "200":
+          description: Avatar obrisan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/dashboard:
+    get:
+      tags: [admin-dashboard]
+      summary: Statistike
+      description: Agregatne statistike o korisnicima.
+      responses:
+        "200":
+          description: Statistike
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/users:
+    get:
+      tags: [admin-users]
+      summary: Lista korisnika
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+            maximum: 100
+        - name: search
+          in: query
+          description: Pretraga po imenu ili emailu (case-insensitive)
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [SUPERADMIN, ADMIN, REGULAR_USER]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, INACTIVE]
+      responses:
+        "200":
+          description: Paginisana lista
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserListResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [admin-users]
+      summary: Kreiranje korisnika
+      description: |
+        Admin može kreirati ADMIN i REGULAR_USER naloge.
+        Samo SUPERADMIN može kreirati SUPERADMIN nalog.
+        Novi korisnik dobija `mustChangePassword = true`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        "201":
+          description: Korisnik kreiran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags: [admin-users]
+      summary: Detalji korisnika
+      responses:
+        "200":
+          description: Korisnik
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/UserResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [admin-users]
+      summary: Izmena korisnika
+      description: "Menja fullName, email i rolu. SUPERADMIN može dodeliti SUPERADMIN ulogu, ADMIN ne može."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        "200":
+          description: Korisnik izmenjen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/users/{id}/activate:
+    post:
+      tags: [admin-users]
+      summary: Aktivacija korisnika
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Korisnik aktiviran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/users/{id}/deactivate:
+    post:
+      tags: [admin-users]
+      summary: Deaktivacija korisnika
+      description: Nije moguće deaktivirati vlastiti nalog.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Korisnik deaktiviran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          description: Cannot deactivate own account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/users/{id}/reset-password:
+    post:
+      tags: [admin-users]
+      summary: Reset lozinke
+      description: "Postavlja novu lozinku i označava mustChangePassword = true."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        "200":
+          description: Lozinka resetovana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/admin/audit-log:
+    get:
+      tags: [admin-audit]
+      summary: Audit log
+      description: Paginisani log svih auth i admin akcija, sortiran od najnovijeg.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 25
+            maximum: 100
+      responses:
+        "200":
+          description: Paginisani audit log
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "500":
+          $ref: '#/components/responses/InternalError'

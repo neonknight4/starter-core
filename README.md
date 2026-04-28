@@ -38,11 +38,17 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - home stranica
 - profil: promena emaila, lozinke, punog imena, upload profilne slike (avatar)
 
-**REST API osnova**
-- `BaseApiServlet` — apstraktna baza za JSON API servlete (`ok()`, `error()`, `parseBody()`, `getAuthUser()`)
-- Bearer token autentifikacija: tabela `api_token`, `ApiTokenService`, `ApiAuthFilter`
-- `CorsFilter` za `/api/*` (preflight + headers)
-- `RateLimitFilter` — IP-based rate limit na login endpointima (10 pokušaja / 15 min)
+**REST API**
+- 16 JSON endpointa, namespace `/api/*`, Bearer token autentifikacija
+- `POST /api/auth/login` — vraća token; `DELETE /api/auth/logout` — invalidira token
+- `GET /api/me`, `PUT /api/me/fullname|email|password`, `POST|DELETE /api/me/avatar`
+- `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`
+- `POST /api/admin/users/{id}/activate|deactivate|reset-password`
+- `GET /api/admin/audit-log` — paginisani log (query param `page`, `size`)
+- `BaseApiServlet` — apstraktna baza (`ok()`, `error()`, `parseBody()`, `getAuthUser()`, `requireAdmin()`, `clientIp()`)
+- `ApiAuthFilter` + `ApiTokenService` + tabela `api_token`; `CorsFilter` za preflight
+- `RateLimitFilter` — IP-based, 10 pokušaja / 15 min na login endpointima
+- OpenAPI 3.0.3 spec: `assets/openapi.yaml`; Swagger UI: `/api-docs.jsp` (javno, bez logina)
 
 **UI**
 - modularni dark design sistem u `src/main/webapp/assets/css/`
@@ -57,14 +63,19 @@ Java kod koristi feature-based (vertical slice) organizaciju paketa:
 ```
 src/main/java/com/starter/
   admin/          AdminLoginBean, AdminDashboardBean, AdminProfileBean, EditUserBean
+                  ApiAdminDashboardServlet, ApiAdminUsersServlet
   api/            BaseApiServlet
   api/token/      ApiToken, ApiTokenDao, ApiTokenService
   audit/          AuditLog, AuditEvent, AuditLogDao, AuditLogService, AuditLogBean
+                  ApiAuditLogServlet
   auth/           AuthService, LoginServlet, LogoutServlet, CompleteProfileServlet
+                  ApiLoginServlet, ApiLogoutServlet
   config/         AppConfig
   language/       AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
   user/           User, UserRole, UserFilter, UserDao, UserService, UserProfileServlet
+                  UserResponse, ApiMeServlet
   user/avatar/    UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
+                  ApiMeAvatarServlet
   util/           DatabaseProvider, PasswordUtil, SessionKeys, LocaleUtil, ResourceBundleMap, UploadConfig
   util/dao/       BaseDao
   web/            AuthFilter, LocaleFilter, RateLimitFilter, ApiAuthFilter, CorsFilter
@@ -107,6 +118,44 @@ Svi novi korisnici kreirani iz admin dashboarda dobijaju `must_change_password =
 6. Korisnik ulazi u normalan flow (admin → dashboard, regular user → home)
 
 `AuthFilter` blokira pristup svim rutama osim `/user/complete-profile.jsp` i `/complete-profile` dok `must_change_password = 1`.
+
+## REST API
+
+Svi endpointi vraćaju JSON. Uspešan odgovor: `{"ok": true, "data": {...}}`. Greška: `{"ok": false, "error": "..."}`.
+
+### Autentifikacija
+
+Bearer token u headeru: `Authorization: Bearer <token>`
+
+Token se dobija putem `POST /api/auth/login`. Token je validan do logout-a ili ručne revokacije.
+
+### Endpointi
+
+| Metod | Putanja | Auth | Opis |
+|-------|---------|------|------|
+| `POST` | `/api/auth/login` | ne | Login, vraća token |
+| `DELETE` | `/api/auth/logout` | da | Invalidira token |
+| `GET` | `/api/me` | da | Profil ulogovanog korisnika |
+| `PUT` | `/api/me/fullname` | da | Promena punog imena |
+| `PUT` | `/api/me/email` | da | Promena emaila |
+| `PUT` | `/api/me/password` | da | Promena lozinke (`currentPassword`, `newPassword`) |
+| `POST` | `/api/me/avatar` | da | Upload avatara (multipart, field `avatar`, max 2 MB) |
+| `DELETE` | `/api/me/avatar` | da | Brisanje avatara |
+| `GET` | `/api/admin/dashboard` | admin | Metrike (ukupno, aktivni, admini, onboarding) |
+| `GET` | `/api/admin/users` | admin | Lista korisnika (paginacija: `page`, `size`) |
+| `POST` | `/api/admin/users` | admin | Kreiranje korisnika |
+| `GET` | `/api/admin/users/{id}` | admin | Jedan korisnik |
+| `PUT` | `/api/admin/users/{id}` | admin | Izmena korisnika |
+| `DELETE` | `/api/admin/users/{id}` | admin | Brisanje korisnika |
+| `POST` | `/api/admin/users/{id}/activate` | admin | Aktivacija |
+| `POST` | `/api/admin/users/{id}/deactivate` | admin | Deaktivacija |
+| `POST` | `/api/admin/users/{id}/reset-password` | admin | Reset lozinke |
+| `GET` | `/api/admin/audit-log` | admin | Audit log (paginacija: `page`, `size`) |
+
+### OpenAPI / Swagger UI
+
+- Spec: `GET /assets/openapi.yaml` — OpenAPI 3.0.3, javno bez logina
+- Swagger UI: `/api-docs.jsp` — interaktivna dokumentacija, javno bez logina
 
 ## Build
 
@@ -189,9 +238,10 @@ Redosled za trenutno stanje:
 4. [`004_create_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/004_create_app_language.sql)
 5. [`005_alter_app_user_password_hash.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/005_alter_app_user_password_hash.sql)
 6. [`006_create_app_audit_log.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/006_create_app_audit_log.sql)
-7. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-8. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-9. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+7. [`007_create_api_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/007_create_api_token.sql)
+8. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+9. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+10. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
 
 ### Multilanguage setup
 
