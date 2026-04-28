@@ -32,6 +32,8 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
+            HttpSession old = request.getSession(false);
+            if (old != null) old.invalidate();
             HttpSession session = request.getSession(true);
             session.setAttribute(SessionKeys.CURRENT_USER, user);
 

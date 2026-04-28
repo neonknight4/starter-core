@@ -34,6 +34,9 @@ public class AdminLoginBean implements Serializable {
                 return null;
             }
 
+            HttpSession old = (HttpSession) FacesContext.getCurrentInstance()
+                    .getExternalContext().getSession(false);
+            if (old != null) old.invalidate();
             HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
                     .getExternalContext().getSession(true);
             session.setAttribute(SessionKeys.CURRENT_USER, user);
