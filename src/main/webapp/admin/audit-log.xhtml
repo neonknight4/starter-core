@@ -1,0 +1,176 @@
+<f:view xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        locale="#{languageBean.locale}">
+    <html lang="#{languageBean.currentLanguage}">
+        <h:head>
+            <title>#{msg['admin.audit_log.meta.title']}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+            <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+            <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/assets/favicon.svg"/>
+        </h:head>
+        <h:body>
+
+            <div class="app-shell">
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+                        <div class="sidebar-header-text">
+                            <span class="sidebar-name">starter core</span>
+                            <span class="sidebar-role-label mono">#{msg['common.role.admin_short']}</span>
+                        </div>
+                    </div>
+
+                    <nav class="sidebar-nav">
+                        <div class="nav-section mono">#{msg['common.menu']}</div>
+
+                        <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
+                            #{msg['admin.dashboard.nav.overview']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                            #{msg['admin.dashboard.nav.users']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/profile.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#user"/></svg>
+                            #{msg['admin.profile.nav.profile']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/audit-log.xhtml" class="nav-item nav-item--active">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#table"/></svg>
+                            #{msg['admin.audit_log.nav.audit']}
+                        </a>
+
+                        <a href="#" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
+                            #{msg['common.settings']}
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <div class="user-chip">
+                            <ui:fragment rendered="#{adminLoginBean.currentUserHasAvatar}">
+                                <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"
+                                     class="avatar-img-sm"
+                                     alt="#{adminLoginBean.currentUser.fullName}"/>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{!adminLoginBean.currentUserHasAvatar}">
+                                <div class="avatar mono">#{adminDashboardBean.getInitials(adminLoginBean.currentUser)}</div>
+                            </ui:fragment>
+                            <div class="user-chip-info">
+                                <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
+                                <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
+                            </div>
+                            <h:outputLink value="#{request.contextPath}/logout?lang=#{languageBean.currentLanguage}" styleClass="logout-btn" title="#{msg['common.logout']}">
+                                <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
+                            </h:outputLink>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main -->
+                <main class="shell-main">
+
+                    <header class="page-header page-header--split">
+                        <div>
+                            <h1 class="page-title">#{msg['admin.audit_log.title']}</h1>
+                            <p class="page-subtitle">#{msg['admin.audit_log.subtitle']}</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <div class="language-switcher">
+                                <ui:repeat value="#{languageBean.supportedLanguages.entrySet()}" var="language">
+                                    <h:outputLink styleClass="language-switcher-link #{languageBean.currentLanguage eq language.key ? 'is-active' : ''}"
+                                                  value="#{request.contextPath}/admin/audit-log.xhtml">
+                                        <f:param name="lang" value="#{language.key}"/>
+                                        <ui:fragment rendered="#{language.key eq 'sr'}">
+                                            <img src="#{request.contextPath}/assets/flags/sr.svg" alt="Srpski"/>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{language.key eq 'en'}">
+                                            <img src="#{request.contextPath}/assets/flags/gb.svg" alt="English"/>
+                                        </ui:fragment>
+                                        #{language.key.toUpperCase()}
+                                    </h:outputLink>
+                                </ui:repeat>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="page-content">
+                        <div class="panel">
+                            <div class="panel-body panel-body-lg">
+
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#{msg['admin.audit_log.table.col.time']}</th>
+                                            <th>#{msg['admin.audit_log.table.col.event']}</th>
+                                            <th>#{msg['admin.audit_log.table.col.actor']}</th>
+                                            <th>#{msg['admin.audit_log.table.col.target']}</th>
+                                            <th>#{msg['admin.audit_log.table.col.ip']}</th>
+                                            <th>#{msg['admin.audit_log.table.col.details']}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:fragment rendered="#{empty auditLogBean.pagedEntries}">
+                                            <tr>
+                                                <td colspan="6" style="text-align:center; color: var(--text-secondary);">
+                                                    #{msg['admin.audit_log.table.empty']}
+                                                </td>
+                                            </tr>
+                                        </ui:fragment>
+                                        <ui:repeat value="#{auditLogBean.pagedEntries}" var="entry">
+                                            <tr>
+                                                <td class="mono" style="white-space:nowrap; font-size:12px;">
+                                                    #{entry.createdAt}
+                                                </td>
+                                                <td>
+                                                    <span class="#{auditLogBean.getEventBadgeClass(entry)}">
+                                                        #{msg[auditLogBean.getEventLabel(entry)]}
+                                                    </span>
+                                                </td>
+                                                <td>#{empty entry.actorEmail ? '—' : entry.actorEmail}</td>
+                                                <td>#{empty entry.targetEmail ? '—' : entry.targetEmail}</td>
+                                                <td class="mono" style="font-size:12px;">#{empty entry.ipAddress ? '—' : entry.ipAddress}</td>
+                                                <td style="color: var(--text-secondary); font-size:13px;">#{empty entry.details ? '—' : entry.details}</td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+
+                                <ui:fragment rendered="#{auditLogBean.totalPages gt 1}">
+                                    <div class="pagination">
+                                        <h:commandButton value="#{msg['admin.dashboard.pagination.prev']}"
+                                                         action="#{auditLogBean.prevPage}"
+                                                         disabled="#{auditLogBean.firstPage}"
+                                                         styleClass="btn-ghost btn-ghost-sm">
+                                            <f:ajax render="@form" execute="@form"/>
+                                        </h:commandButton>
+                                        <span class="pagination-info mono">#{auditLogBean.currentPage} / #{auditLogBean.totalPages}</span>
+                                        <h:commandButton value="#{msg['admin.dashboard.pagination.next']}"
+                                                         action="#{auditLogBean.nextPage}"
+                                                         disabled="#{auditLogBean.lastPage}"
+                                                         styleClass="btn-ghost btn-ghost-sm">
+                                            <f:ajax render="@form" execute="@form"/>
+                                        </h:commandButton>
+                                    </div>
+                                </ui:fragment>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+
+        </h:body>
+    </html>
+</f:view>

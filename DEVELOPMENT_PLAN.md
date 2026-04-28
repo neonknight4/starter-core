@@ -31,16 +31,11 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - PBKDF2WithHmacSHA256 zamena SHA-256 (salt + 65536 iteracija, seed fajlovi azurirani)
 - `badge-superadmin` — vizuelno razlikovanje SUPERADMIN od ADMIN u listi
 - Avatar u sidebar user chipu na svim admin i user stranicama
+- Audit log: tabela `app_audit_log` (id, event_type, actor_id, target_user_id, ip_address, details, created_at); 10 event tipova; integrisan u LoginServlet, LogoutServlet, AdminLoginBean, AdminDashboardBean, EditUserBean; paginisani prikaz `/admin/audit-log.xhtml`; AuditLogService swallows exceptions — neuspešan log nikad ne rupa glavni flow
 
 ---
 
 ### Sprint 3 — Produkcijska zrelost
-
-#### 4. Audit log
-Trag administrativnih akcija.
-- Nova tabela `audit_log`: id, actor_id, target_user_id, action, detail, created_at
-- Logovanje u: createUser, toggleUserStatus, resetUserPassword, edit korisnika
-- Prikaz u dashboardu: nova sekcija "Poslednje aktivnosti" (poslednjih N zapisa)
 
 #### 5. Rate limiting na login endpointima
 In-memory throttle po IP adresi.

@@ -32,6 +32,7 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - role-aware kreiranje naloga (admin ne može kreirati superadmin)
 - aktivacija/deaktivacija korisnika
 - admin reset lozinke (postavlja privremenu, vraća `must_change_password = 1`)
+- audit log: trag svih admin i auth akcija (login, logout, kreiranje/izmena/deaktivacija korisnika, reset lozinke) u tabeli `app_audit_log`; paginisani prikaz na `/admin/audit-log.xhtml`
 
 **User zona**
 - home stranica
@@ -161,9 +162,11 @@ Redosled za trenutno stanje:
 2. [`002_alter_app_user_onboarding.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/002_alter_app_user_onboarding.sql)
 3. [`003_create_user_avatar.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/003_create_user_avatar.sql)
 4. [`004_create_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/004_create_app_language.sql)
-5. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-6. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-7. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+5. [`005_alter_app_user_password_hash.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/005_alter_app_user_password_hash.sql)
+6. [`006_create_app_audit_log.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/006_create_app_audit_log.sql)
+7. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+8. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+9. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
 
 ### Multilanguage setup
 

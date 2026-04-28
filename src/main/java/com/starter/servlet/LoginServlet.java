@@ -1,6 +1,8 @@
 package com.starter.servlet;
 
+import com.starter.model.AuditEvent;
 import com.starter.model.User;
+import com.starter.service.AuditLogService;
 import com.starter.service.AuthService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.SessionKeys;
@@ -17,6 +19,7 @@ import jakarta.servlet.http.HttpSession;
 public class LoginServlet extends HttpServlet {
     
     private final AuthService authService = new AuthService();
+    private final AuditLogService auditLogService = new AuditLogService();
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -27,11 +30,13 @@ public class LoginServlet extends HttpServlet {
         try {
             User user = authService.loginAnyUser(identifier, password);
             if (user == null) {
+                auditLogService.log(AuditEvent.LOGIN_FAILURE, null, null, request.getRemoteAddr(), "identifier: " + identifier);
                 request.setAttribute("errorMessage", LocaleUtil.message(request, "user.login.error.invalid"));
                 request.getRequestDispatcher("/login.jsp").forward(request, response);
                 return;
             }
 
+            auditLogService.log(AuditEvent.LOGIN_SUCCESS, user.getId(), null, request.getRemoteAddr(), null);
             HttpSession old = request.getSession(false);
             if (old != null) old.invalidate();
             HttpSession session = request.getSession(true);

@@ -1,8 +1,10 @@
 package com.starter.beans;
 
+import com.starter.model.AuditEvent;
 import com.starter.model.User;
 import com.starter.model.UserFilter;
 import com.starter.model.UserRole;
+import com.starter.service.AuditLogService;
 import com.starter.service.UserService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.SessionKeys;
@@ -11,6 +13,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -27,6 +30,7 @@ public class AdminDashboardBean implements Serializable {
     private static final int PAGE_SIZE = 10;
 
     private final UserService userService = new UserService();
+    private final AuditLogService auditLogService = new AuditLogService();
     private List<User> users;
     private List<User> pagedUsers;
     private int currentPage = 1;
@@ -270,6 +274,7 @@ public class AdminDashboardBean implements Serializable {
                 addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.user_not_created.title"), message("admin.dashboard.message.user_not_created.body"));
                 return null;
             }
+            auditLogService.log(AuditEvent.USER_CREATED, currentUser.getId(), null, getRemoteAddr(), "email: " + normalizedEmail + ", role: " + requestedRole.name());
         } catch (SQLException ex) {
             addMessage(FacesMessage.SEVERITY_ERROR, message("common.error.db.title"), message("admin.dashboard.message.create_db_error.body"));
             return null;
@@ -317,6 +322,7 @@ public class AdminDashboardBean implements Serializable {
                 addMessage(FacesMessage.SEVERITY_ERROR, message("admin.dashboard.message.action_failed.title"), message("admin.dashboard.message.reset_db_error.body"));
                 return null;
             }
+            auditLogService.log(AuditEvent.PASSWORD_RESET, currentUser != null ? currentUser.getId() : null, user.getId(), getRemoteAddr(), null);
         } catch (SQLException ex) {
             addMessage(FacesMessage.SEVERITY_ERROR, message("common.error.db.title"), message("admin.dashboard.message.reset_db_error.body"));
             return null;
@@ -374,6 +380,7 @@ public class AdminDashboardBean implements Serializable {
                 return null;
             }
 
+            auditLogService.log(AuditEvent.STATUS_CHANGED, currentUser != null ? currentUser.getId() : null, user.getId(), getRemoteAddr(), "active: " + nextStatus);
             users = null;
             pagedUsers = null;
             totalFilteredCount = -1;
@@ -562,6 +569,10 @@ public class AdminDashboardBean implements Serializable {
     private User getCurrentUser() {
         return (User) FacesContext.getCurrentInstance().getExternalContext()
                 .getSessionMap().get(SessionKeys.CURRENT_USER);
+    }
+
+    private String getRemoteAddr() {
+        return ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest()).getRemoteAddr();
     }
 
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {

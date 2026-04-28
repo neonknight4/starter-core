@@ -353,6 +353,30 @@
   border: 1px solid var(--border-subtle);
 }
 
+.badge-success {
+  background: oklch(from var(--success) l c h / 0.12);
+  color: var(--success);
+  border: 1px solid oklch(from var(--success) l c h / 0.25);
+}
+
+.badge-danger {
+  background: oklch(from var(--danger) l c h / 0.12);
+  color: var(--danger);
+  border: 1px solid oklch(from var(--danger) l c h / 0.25);
+}
+
+.badge-warn {
+  background: oklch(from var(--warning) l c h / 0.12);
+  color: var(--warning);
+  border: 1px solid oklch(from var(--warning) l c h / 0.25);
+}
+
+.badge-neutral {
+  background: var(--bg-3);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;

@@ -1,7 +1,9 @@
 package com.starter.beans;
 
+import com.starter.model.AuditEvent;
 import com.starter.model.User;
 import com.starter.model.UserRole;
+import com.starter.service.AuditLogService;
 import com.starter.service.UserService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.SessionKeys;
@@ -11,6 +13,7 @@ import jakarta.faces.event.ComponentSystemEvent;
 import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -23,6 +26,7 @@ import java.util.Locale;
 public class EditUserBean implements Serializable {
 
     private final UserService userService = new UserService();
+    private final AuditLogService auditLogService = new AuditLogService();
 
     private Long userId;
     private User targetUser;
@@ -72,6 +76,8 @@ public class EditUserBean implements Serializable {
                         message("admin.edit_user.message." + error));
                 return null;
             }
+            String ip = ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest()).getRemoteAddr();
+            auditLogService.log(AuditEvent.USER_UPDATED, currentUser.getId(), userId, ip, "role: " + role);
         } catch (SQLException ex) {
             addMessage(FacesMessage.SEVERITY_ERROR,
                     message("common.error.db.title"),

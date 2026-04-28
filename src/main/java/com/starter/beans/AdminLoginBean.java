@@ -1,7 +1,9 @@
 package com.starter.beans;
 
 import com.starter.dao.UserAvatarDao;
+import com.starter.model.AuditEvent;
 import com.starter.model.User;
+import com.starter.service.AuditLogService;
 import com.starter.service.AuthService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.SessionKeys;
@@ -12,6 +14,7 @@ import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Named
@@ -20,20 +23,24 @@ public class AdminLoginBean implements Serializable {
 
     private final AuthService authService = new AuthService();
     private final UserAvatarDao avatarDao = new UserAvatarDao();
+    private final AuditLogService auditLogService = new AuditLogService();
 
     private String email;
     private String password;
 
     public String login() {
         try {
+            String ip = ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest()).getRemoteAddr();
             User user = authService.loginAdminUser(email, password);
             if (user == null) {
+                auditLogService.log(AuditEvent.LOGIN_FAILURE, null, null, ip, "identifier: " + email);
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR,
                                 message("admin.login.error.title"), message("admin.login.error.invalid")));
                 return null;
             }
 
+            auditLogService.log(AuditEvent.LOGIN_SUCCESS, user.getId(), null, ip, null);
             HttpSession old = (HttpSession) FacesContext.getCurrentInstance()
                     .getExternalContext().getSession(false);
             if (old != null) old.invalidate();
