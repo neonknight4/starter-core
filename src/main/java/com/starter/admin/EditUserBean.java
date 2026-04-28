@@ -89,7 +89,9 @@ public class EditUserBean implements Serializable {
 
     public List<SelectItem> getAssignableRoleOptions() {
         User currentUser = getCurrentUser();
-        if (currentUser == null || currentUser.getRole() == null) return Collections.emptyList();
+        if (currentUser == null || currentUser.getRole() == null) {
+            return Collections.emptyList();
+        }
         List<UserRole> allowed = currentUser.getRole() == UserRole.SUPERADMIN
                 ? List.of(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.REGULAR_USER)
                 : List.of(UserRole.ADMIN, UserRole.REGULAR_USER);
@@ -101,7 +103,9 @@ public class EditUserBean implements Serializable {
     }
 
     public String getInitials(User user) {
-        if (user == null || user.getFullName() == null) return "?";
+        if (user == null || user.getFullName() == null) {
+            return "?";
+        }
         String[] parts = user.getFullName().trim().split("\\s+");
         if (parts.length >= 2 && !parts[0].isEmpty() && !parts[1].isEmpty()) {
             return String.valueOf(Character.toUpperCase(parts[0].charAt(0))) + Character.toUpperCase(parts[1].charAt(0));
@@ -114,9 +118,12 @@ public class EditUserBean implements Serializable {
 
     private String getRoleLabel(UserRole r) {
         return switch (r) {
-            case SUPERADMIN -> message("role.superadmin");
-            case ADMIN -> message("role.admin");
-            case REGULAR_USER -> message("role.regular_user");
+            case SUPERADMIN ->
+                message("role.superadmin");
+            case ADMIN ->
+                message("role.admin");
+            case REGULAR_USER ->
+                message("role.regular_user");
         };
     }
 
@@ -136,13 +143,39 @@ public class EditUserBean implements Serializable {
         return LocaleUtil.message(locale == null ? LocaleUtil.resolveLocale((String) null) : locale, key);
     }
 
-    public Long getUserId() { return userId; }
-    public void setUserId(Long userId) { this.userId = userId; }
-    public User getTargetUser() { return targetUser; }
-    public String getFullName() { return fullName; }
-    public void setFullName(String fullName) { this.fullName = fullName; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public User getTargetUser() {
+        return targetUser;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 }

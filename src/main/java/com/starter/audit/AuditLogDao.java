@@ -7,8 +7,8 @@ import java.util.List;
 
 public class AuditLogDao extends BaseDao {
 
-    private static final String INSERT_SQL =
-            "INSERT INTO app_audit_log (event_type, actor_id, target_user_id, ip_address, details) VALUES (?, ?, ?, ?, ?)";
+    private static final String INSERT_SQL
+            = "INSERT INTO app_audit_log (event_type, actor_id, target_user_id, ip_address, details) VALUES (?, ?, ?, ?, ?)";
     private static final String FIND_PAGE_SQL = """
             SELECT l.id, l.event_type, l.actor_id, l.target_user_id, l.ip_address, l.details, l.created_at,
                    a.email AS actor_email, t.email AS target_email
@@ -18,8 +18,8 @@ public class AuditLogDao extends BaseDao {
             ORDER BY l.created_at DESC
             LIMIT ? OFFSET ?
             """;
-    private static final String COUNT_SQL =
-            "SELECT COUNT(*) FROM app_audit_log";
+    private static final String COUNT_SQL
+            = "SELECT COUNT(*) FROM app_audit_log";
 
     public void insert(AuditLog log) throws SQLException {
         execute(INSERT_SQL,
@@ -43,9 +43,13 @@ public class AuditLogDao extends BaseDao {
         log.setId(rs.getLong("id"));
         log.setEventType(AuditEvent.valueOf(rs.getString("event_type")));
         long actorId = rs.getLong("actor_id");
-        if (!rs.wasNull()) log.setActorId(actorId);
+        if (!rs.wasNull()) {
+            log.setActorId(actorId);
+        }
         long targetUserId = rs.getLong("target_user_id");
-        if (!rs.wasNull()) log.setTargetUserId(targetUserId);
+        if (!rs.wasNull()) {
+            log.setTargetUserId(targetUserId);
+        }
         log.setIpAddress(rs.getString("ip_address"));
         log.setDetails(rs.getString("details"));
         log.setCreatedAt(rs.getTimestamp("created_at"));

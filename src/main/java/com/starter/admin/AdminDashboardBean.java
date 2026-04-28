@@ -85,9 +85,17 @@ public class AdminDashboardBean implements Serializable {
         return total == 0 ? 1 : (int) Math.ceil((double) total / PAGE_SIZE);
     }
 
-    public int getCurrentPage() { return currentPage; }
-    public boolean isFirstPage() { return currentPage <= 1; }
-    public boolean isLastPage() { return currentPage >= getTotalPages(); }
+    public int getCurrentPage() {
+        return currentPage;
+    }
+
+    public boolean isFirstPage() {
+        return currentPage <= 1;
+    }
+
+    public boolean isLastPage() {
+        return currentPage >= getTotalPages();
+    }
 
     public String prevPage() {
         if (!isFirstPage()) {
@@ -141,28 +149,58 @@ public class AdminDashboardBean implements Serializable {
         return result;
     }
 
-    public int getTotalUsers() { return getUsers().size(); }
-    public int getActiveUsers() { return (int) getUsers().stream().filter(User::isActive).count(); }
-    public int getAdminUsers() { return (int) getUsers().stream().filter(u -> u.getRole().isAdminAreaRole()).count(); }
-    public int getRegularUsers() { return (int) getUsers().stream().filter(u -> !u.getRole().isAdminAreaRole()).count(); }
-    public int getInactiveUsers() { return getTotalUsers() - getActiveUsers(); }
-    public int getPendingOnboardingCount() { return (int) getUsers().stream().filter(User::isMustChangePassword).count(); }
-    public int getSuperadminUsers() { return (int) getUsers().stream().filter(u -> u.getRole() == UserRole.SUPERADMIN).count(); }
+    public int getTotalUsers() {
+        return getUsers().size();
+    }
+
+    public int getActiveUsers() {
+        return (int) getUsers().stream().filter(User::isActive).count();
+    }
+
+    public int getAdminUsers() {
+        return (int) getUsers().stream().filter(u -> u.getRole().isAdminAreaRole()).count();
+    }
+
+    public int getRegularUsers() {
+        return (int) getUsers().stream().filter(u -> !u.getRole().isAdminAreaRole()).count();
+    }
+
+    public int getInactiveUsers() {
+        return getTotalUsers() - getActiveUsers();
+    }
+
+    public int getPendingOnboardingCount() {
+        return (int) getUsers().stream().filter(User::isMustChangePassword).count();
+    }
+
+    public int getSuperadminUsers() {
+        return (int) getUsers().stream().filter(u -> u.getRole() == UserRole.SUPERADMIN).count();
+    }
 
     public String getAdoptionLabel() {
-        if (getTotalUsers() == 0) return message("admin.dashboard.adoption.empty");
+        if (getTotalUsers() == 0) {
+            return message("admin.dashboard.adoption.empty");
+        }
         return message("admin.dashboard.adoption.count", getActiveUsers(), getTotalUsers());
     }
 
     public int getActivePercent() {
-        if (getTotalUsers() == 0) return 0;
+        if (getTotalUsers() == 0) {
+            return 0;
+        }
         return Math.round((getActiveUsers() * 100f) / getTotalUsers());
     }
 
     public String getPrimaryInsight() {
-        if (getTotalUsers() == 0) return message("admin.dashboard.insight.empty");
-        if (getInactiveUsers() > 0) return message("admin.dashboard.insight.inactive");
-        if (getAdminUsers() == 1) return message("admin.dashboard.insight.single_admin");
+        if (getTotalUsers() == 0) {
+            return message("admin.dashboard.insight.empty");
+        }
+        if (getInactiveUsers() > 0) {
+            return message("admin.dashboard.insight.inactive");
+        }
+        if (getAdminUsers() == 1) {
+            return message("admin.dashboard.insight.single_admin");
+        }
         return message("admin.dashboard.insight.stable");
     }
 
@@ -175,7 +213,9 @@ public class AdminDashboardBean implements Serializable {
         return currentUsers.isEmpty() ? null : currentUsers.get(0);
     }
 
-    public int getFilteredCount() { return getTotalFilteredCount(); }
+    public int getFilteredCount() {
+        return getTotalFilteredCount();
+    }
 
     public List<SelectItem> getAssignableRoleOptions() {
         List<SelectItem> options = new ArrayList<>();
@@ -340,7 +380,9 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getInitials(User user) {
-        if (user == null || user.getFullName() == null) return "?";
+        if (user == null || user.getFullName() == null) {
+            return "?";
+        }
         String[] parts = user.getFullName().trim().split("\\s+");
         if (parts.length >= 2 && !parts[0].isEmpty() && !parts[1].isEmpty()) {
             return String.valueOf(Character.toUpperCase(parts[0].charAt(0))) + Character.toUpperCase(parts[1].charAt(0));
@@ -356,17 +398,26 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getRoleLabel(UserRole role) {
-        if (role == null) return "";
+        if (role == null) {
+            return "";
+        }
         return switch (role) {
-            case SUPERADMIN -> message("role.superadmin");
-            case ADMIN -> message("role.admin");
-            case REGULAR_USER -> message("role.regular_user");
+            case SUPERADMIN ->
+                message("role.superadmin");
+            case ADMIN ->
+                message("role.admin");
+            case REGULAR_USER ->
+                message("role.regular_user");
         };
     }
 
     public String getRoleBadgeClass(User user) {
-        if (user == null || user.getRole() == null) return "badge badge-user";
-        if (user.getRole() == UserRole.SUPERADMIN) return "badge badge-superadmin";
+        if (user == null || user.getRole() == null) {
+            return "badge badge-user";
+        }
+        if (user.getRole() == UserRole.SUPERADMIN) {
+            return "badge badge-superadmin";
+        }
         return user.getRole().isAdminAreaRole() ? "badge badge-admin" : "badge badge-user";
     }
 
@@ -387,7 +438,9 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getOnboardingStatusLabel(User user) {
-        if (user == null) return "";
+        if (user == null) {
+            return "";
+        }
         return user.isMustChangePassword() ? message("common.onboarding.pending") : message("common.onboarding.completed");
     }
 
@@ -395,20 +448,61 @@ public class AdminDashboardBean implements Serializable {
         return "status-badge";
     }
 
-    public String getSearchTerm() { return searchTerm; }
-    public void setSearchTerm(String searchTerm) { this.searchTerm = searchTerm; }
-    public String getSelectedRole() { return selectedRole; }
-    public void setSelectedRole(String selectedRole) { this.selectedRole = selectedRole; }
-    public String getSelectedStatus() { return selectedStatus; }
-    public void setSelectedStatus(String selectedStatus) { this.selectedStatus = selectedStatus; }
-    public String getNewUserFullName() { return newUserFullName; }
-    public void setNewUserFullName(String newUserFullName) { this.newUserFullName = newUserFullName; }
-    public String getNewUserEmail() { return newUserEmail; }
-    public void setNewUserEmail(String newUserEmail) { this.newUserEmail = newUserEmail; }
-    public String getNewUserPassword() { return newUserPassword; }
-    public void setNewUserPassword(String newUserPassword) { this.newUserPassword = newUserPassword; }
-    public String getResetPasswordInput() { return resetPasswordInput; }
-    public void setResetPasswordInput(String resetPasswordInput) { this.resetPasswordInput = resetPasswordInput; }
+    public String getSearchTerm() {
+        return searchTerm;
+    }
+
+    public void setSearchTerm(String searchTerm) {
+        this.searchTerm = searchTerm;
+    }
+
+    public String getSelectedRole() {
+        return selectedRole;
+    }
+
+    public void setSelectedRole(String selectedRole) {
+        this.selectedRole = selectedRole;
+    }
+
+    public String getSelectedStatus() {
+        return selectedStatus;
+    }
+
+    public void setSelectedStatus(String selectedStatus) {
+        this.selectedStatus = selectedStatus;
+    }
+
+    public String getNewUserFullName() {
+        return newUserFullName;
+    }
+
+    public void setNewUserFullName(String newUserFullName) {
+        this.newUserFullName = newUserFullName;
+    }
+
+    public String getNewUserEmail() {
+        return newUserEmail;
+    }
+
+    public void setNewUserEmail(String newUserEmail) {
+        this.newUserEmail = newUserEmail;
+    }
+
+    public String getNewUserPassword() {
+        return newUserPassword;
+    }
+
+    public void setNewUserPassword(String newUserPassword) {
+        this.newUserPassword = newUserPassword;
+    }
+
+    public String getResetPasswordInput() {
+        return resetPasswordInput;
+    }
+
+    public void setResetPasswordInput(String resetPasswordInput) {
+        this.resetPasswordInput = resetPasswordInput;
+    }
 
     public String getNewUserRole() {
         if (newUserRole == null) {
@@ -417,7 +511,10 @@ public class AdminDashboardBean implements Serializable {
         }
         return newUserRole;
     }
-    public void setNewUserRole(String newUserRole) { this.newUserRole = newUserRole; }
+
+    public void setNewUserRole(String newUserRole) {
+        this.newUserRole = newUserRole;
+    }
 
     private UserFilter buildFilter() {
         UserFilter filter = new UserFilter();
@@ -429,7 +526,9 @@ public class AdminDashboardBean implements Serializable {
 
     private List<UserRole> getAssignableRoles() {
         User currentUser = getCurrentUser();
-        if (currentUser == null || currentUser.getRole() == null) return Collections.emptyList();
+        if (currentUser == null || currentUser.getRole() == null) {
+            return Collections.emptyList();
+        }
         if (currentUser.getRole() == UserRole.SUPERADMIN) {
             return List.of(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.REGULAR_USER);
         }

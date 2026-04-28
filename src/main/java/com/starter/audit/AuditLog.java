@@ -17,30 +17,75 @@ public class AuditLog implements Serializable {
     private String actorEmail;
     private String targetEmail;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public AuditEvent getEventType() { return eventType; }
-    public void setEventType(AuditEvent eventType) { this.eventType = eventType; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public Long getActorId() { return actorId; }
-    public void setActorId(Long actorId) { this.actorId = actorId; }
+    public AuditEvent getEventType() {
+        return eventType;
+    }
 
-    public Long getTargetUserId() { return targetUserId; }
-    public void setTargetUserId(Long targetUserId) { this.targetUserId = targetUserId; }
+    public void setEventType(AuditEvent eventType) {
+        this.eventType = eventType;
+    }
 
-    public String getIpAddress() { return ipAddress; }
-    public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+    public Long getActorId() {
+        return actorId;
+    }
 
-    public String getDetails() { return details; }
-    public void setDetails(String details) { this.details = details; }
+    public void setActorId(Long actorId) {
+        this.actorId = actorId;
+    }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public Long getTargetUserId() {
+        return targetUserId;
+    }
 
-    public String getActorEmail() { return actorEmail; }
-    public void setActorEmail(String actorEmail) { this.actorEmail = actorEmail; }
+    public void setTargetUserId(Long targetUserId) {
+        this.targetUserId = targetUserId;
+    }
 
-    public String getTargetEmail() { return targetEmail; }
-    public void setTargetEmail(String targetEmail) { this.targetEmail = targetEmail; }
+    public String getIpAddress() {
+        return ipAddress;
+    }
+
+    public void setIpAddress(String ipAddress) {
+        this.ipAddress = ipAddress;
+    }
+
+    public String getDetails() {
+        return details;
+    }
+
+    public void setDetails(String details) {
+        this.details = details;
+    }
+
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Timestamp createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getActorEmail() {
+        return actorEmail;
+    }
+
+    public void setActorEmail(String actorEmail) {
+        this.actorEmail = actorEmail;
+    }
+
+    public String getTargetEmail() {
+        return targetEmail;
+    }
+
+    public void setTargetEmail(String targetEmail) {
+        this.targetEmail = targetEmail;
+    }
 }

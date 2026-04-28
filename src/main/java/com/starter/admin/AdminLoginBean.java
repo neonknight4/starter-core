@@ -43,7 +43,9 @@ public class AdminLoginBean implements Serializable {
             auditLogService.log(AuditEvent.LOGIN_SUCCESS, user.getId(), null, ip, null);
             HttpSession old = (HttpSession) FacesContext.getCurrentInstance()
                     .getExternalContext().getSession(false);
-            if (old != null) old.invalidate();
+            if (old != null) {
+                old.invalidate();
+            }
             HttpSession session = (HttpSession) FacesContext.getCurrentInstance()
                     .getExternalContext().getSession(true);
             session.setAttribute(SessionKeys.CURRENT_USER, user);
@@ -82,10 +84,21 @@ public class AdminLoginBean implements Serializable {
         return user == null || user.getRole() == null ? "" : message("role." + user.getRole().name().toLowerCase(Locale.ROOT));
     }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
     private void clearCredentials() {
         this.email = null;

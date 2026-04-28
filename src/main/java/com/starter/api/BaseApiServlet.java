@@ -36,6 +36,20 @@ public abstract class BaseApiServlet extends HttpServlet {
         return (User) req.getAttribute("apiUser");
     }
 
+    protected boolean requireAdmin(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        User user = getAuthUser(req);
+        if (user == null || !user.getRole().isAdminAreaRole()) {
+            error(res, 403, "Forbidden.");
+            return false;
+        }
+        return true;
+    }
+
+    protected String clientIp(HttpServletRequest req) {
+        String forwarded = req.getHeader("X-Forwarded-For");
+        return forwarded != null ? forwarded.split(",")[0].trim() : req.getRemoteAddr();
+    }
+
     protected <T> T parseBody(HttpServletRequest req, Class<T> type) throws IOException {
         return JSONB.fromJson(req.getReader(), type);
     }

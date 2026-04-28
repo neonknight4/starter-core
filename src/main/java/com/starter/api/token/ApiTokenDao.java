@@ -7,17 +7,17 @@ import java.sql.Timestamp;
 
 public class ApiTokenDao extends BaseDao {
 
-    private static final String INSERT_SQL =
-            "INSERT INTO api_token (user_id, token, expires_at) VALUES (?, ?, ?)";
-    private static final String FIND_VALID_SQL =
-            "SELECT id, user_id, token, expires_at, created_at FROM api_token "
+    private static final String INSERT_SQL
+            = "INSERT INTO api_token (user_id, token, expires_at) VALUES (?, ?, ?)";
+    private static final String FIND_VALID_SQL
+            = "SELECT id, user_id, token, expires_at, created_at FROM api_token "
             + "WHERE token = ? AND expires_at > CURRENT_TIMESTAMP LIMIT 1";
-    private static final String DELETE_BY_TOKEN_SQL =
-            "DELETE FROM api_token WHERE token = ?";
-    private static final String DELETE_BY_USER_SQL =
-            "DELETE FROM api_token WHERE user_id = ?";
-    private static final String DELETE_EXPIRED_SQL =
-            "DELETE FROM api_token WHERE expires_at <= CURRENT_TIMESTAMP";
+    private static final String DELETE_BY_TOKEN_SQL
+            = "DELETE FROM api_token WHERE token = ?";
+    private static final String DELETE_BY_USER_SQL
+            = "DELETE FROM api_token WHERE user_id = ?";
+    private static final String DELETE_EXPIRED_SQL
+            = "DELETE FROM api_token WHERE expires_at <= CURRENT_TIMESTAMP";
 
     public void insert(long userId, String token, Timestamp expiresAt) throws SQLException {
         execute(INSERT_SQL, userId, token, expiresAt);

@@ -24,7 +24,9 @@ public class ApiTokenService {
 
     public User validateToken(String token) throws SQLException {
         ApiToken apiToken = apiTokenDao.findValid(token);
-        if (apiToken == null) return null;
+        if (apiToken == null) {
+            return null;
+        }
         return userDao.findById(apiToken.getUserId());
     }
 
