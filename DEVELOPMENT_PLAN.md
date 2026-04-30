@@ -38,6 +38,8 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - API osnova: `BaseApiServlet` (`api/`), `ApiToken/Dao/Service` (`api/token/`), `ApiAuthFilter` (`web/`), `CorsFilter` (`web/`), tabela `api_token` (`007_create_api_token.sql`)
 - REST JSON API (`/api/*`): 16 endpointa — `POST /api/auth/login`, `DELETE /api/auth/logout`, `GET /api/me`, `PUT /api/me/fullname|email|password`, `POST|DELETE /api/me/avatar`, `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`, `POST /api/admin/users/{id}/activate|deactivate|reset-password`, `GET /api/admin/audit-log`; svi state-changing pozivi loguju audit event
 - OpenAPI 3.0.3 statički spec (`assets/openapi.yaml`) + Swagger UI CDN (`api-docs.jsp`); javno dostupno bez logina
+- Refresh token mehanizam: access token TTL = 1h, refresh token TTL = 90 dana; `POST /api/auth/refresh` rotira access token bez re-logina; `008_alter_api_token_refresh.sql` dodaje `refresh_token` + `refresh_expires_at` na tabelu `api_token`
+- `GET /api/avatar/{userId}` — javan API endpoint za sliku avatara (bez autentifikacije); `ApiAvatarServlet` u `user/avatar/`
 
 ---
 
@@ -50,10 +52,6 @@ Zavisi od izabranog stack-a (React Native / Flutter / nativni Android).
 - Nova tabela `device_token`: user_id, fcm_token, platform, created_at
 - `POST /api/me/device-token` — registracija uredjaja
 - Servis za slanje notifikacija (koristi se iz audit/admin logike)
-
-#### 11. File upload API
-- `POST /api/me/avatar` — multipart upload za avatar iz mobilne aplikacije
-- Isti `UserAvatarService` koji vec postoji
 
 ---
 

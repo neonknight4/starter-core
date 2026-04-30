@@ -39,9 +39,11 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - profil: promena emaila, lozinke, punog imena, upload profilne slike (avatar)
 
 **REST API**
-- 16 JSON endpointa, namespace `/api/*`, Bearer token autentifikacija
-- `POST /api/auth/login` — vraća token; `DELETE /api/auth/logout` — invalidira token
+- 19 JSON endpointa, namespace `/api/*`, Bearer token autentifikacija
+- `POST /api/auth/login` — vraća access token (1h) + refresh token (90 dana); `DELETE /api/auth/logout` — invalidira token
+- `POST /api/auth/refresh` — rotira access token koristeći refresh token (bez re-logina)
 - `GET /api/me`, `PUT /api/me/fullname|email|password`, `POST|DELETE /api/me/avatar`
+- `GET /api/avatar/{userId}` — javan endpoint za sliku avatara (bez autentifikacije)
 - `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`
 - `POST /api/admin/users/{id}/activate|deactivate|reset-password`
 - `GET /api/admin/audit-log` — paginisani log (query param `page`, `size`)
@@ -69,13 +71,13 @@ src/main/java/com/starter/
   audit/          AuditLog, AuditEvent, AuditLogDao, AuditLogService, AuditLogBean
                   ApiAuditLogServlet
   auth/           AuthService, LoginServlet, LogoutServlet, CompleteProfileServlet
-                  ApiLoginServlet, ApiLogoutServlet
+                  ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet
   config/         AppConfig
   language/       AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
   user/           User, UserRole, UserFilter, UserDao, UserService, UserProfileServlet
                   UserResponse, ApiMeServlet
   user/avatar/    UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
-                  ApiMeAvatarServlet
+                  ApiMeAvatarServlet, ApiAvatarServlet
   util/           DatabaseProvider, PasswordUtil, SessionKeys, LocaleUtil, ResourceBundleMap, UploadConfig
   util/dao/       BaseDao
   web/            AuthFilter, LocaleFilter, RateLimitFilter, ApiAuthFilter, CorsFilter
@@ -127,14 +129,16 @@ Svi endpointi vraćaju JSON. Uspešan odgovor: `{"ok": true, "data": {...}}`. Gr
 
 Bearer token u headeru: `Authorization: Bearer <token>`
 
-Token se dobija putem `POST /api/auth/login`. Token je validan do logout-a ili ručne revokacije.
+Token se dobija putem `POST /api/auth/login`. Access token važi **1 sat**. Kad istekne, koristi `POST /api/auth/refresh` sa refresh tokenom (važi 90 dana) da dobiješ novi access token bez ponovnog logina.
 
 ### Endpointi
 
 | Metod | Putanja | Auth | Opis |
 |-------|---------|------|------|
-| `POST` | `/api/auth/login` | ne | Login, vraća token |
-| `DELETE` | `/api/auth/logout` | da | Invalidira token |
+| `POST` | `/api/auth/login` | ne | Login, vraća access token (1h) + refresh token (90 dana) |
+| `POST` | `/api/auth/refresh` | ne | Rotira access token koristeći refresh token |
+| `DELETE` | `/api/auth/logout` | da | Invalidira access token |
+| `GET` | `/api/avatar/{id}` | ne | Slika avatara korisnika (javan endpoint) |
 | `GET` | `/api/me` | da | Profil ulogovanog korisnika |
 | `PUT` | `/api/me/fullname` | da | Promena punog imena |
 | `PUT` | `/api/me/email` | da | Promena emaila |
@@ -239,9 +243,10 @@ Redosled za trenutno stanje:
 5. [`005_alter_app_user_password_hash.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/005_alter_app_user_password_hash.sql)
 6. [`006_create_app_audit_log.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/006_create_app_audit_log.sql)
 7. [`007_create_api_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/007_create_api_token.sql)
-8. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-9. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-10. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+8. [`008_alter_api_token_refresh.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/008_alter_api_token_refresh.sql)
+9. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+10. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+11. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
 
 ### Multilanguage setup
 

@@ -49,11 +49,13 @@ public class ApiLoginServlet extends BaseApiServlet {
             }
 
             auditLogService.log(AuditEvent.LOGIN_SUCCESS, user.getId(), null, clientIp(req), "api");
-            String token = apiTokenService.createToken(user.getId());
+            ApiTokenService.TokenPair tokens = apiTokenService.createToken(user.getId());
 
             boolean hasAvatar = avatarDao.findByUserId(user.getId()) != null;
             Map<String, Object> data = new LinkedHashMap<>();
-            data.put("token", token);
+            data.put("token", tokens.accessToken);
+            data.put("refreshToken", tokens.refreshToken);
+            data.put("expiresAt", tokens.accessExpiresAt.getTime());
             data.put("user", UserResponse.from(user, hasAvatar));
             ok(res, data);
         } catch (SQLException ex) {

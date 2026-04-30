@@ -7,7 +7,9 @@ public class ApiToken {
     private long id;
     private long userId;
     private String token;
+    private String refreshToken;
     private Timestamp expiresAt;
+    private Timestamp refreshExpiresAt;
     private Timestamp createdAt;
 
     public long getId() {
@@ -34,12 +36,28 @@ public class ApiToken {
         this.token = token;
     }
 
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+
     public Timestamp getExpiresAt() {
         return expiresAt;
     }
 
     public void setExpiresAt(Timestamp expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+    public Timestamp getRefreshExpiresAt() {
+        return refreshExpiresAt;
+    }
+
+    public void setRefreshExpiresAt(Timestamp refreshExpiresAt) {
+        this.refreshExpiresAt = refreshExpiresAt;
     }
 
     public Timestamp getCreatedAt() {

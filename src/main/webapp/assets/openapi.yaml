@@ -26,6 +26,8 @@ tags:
     description: "Admin — statistike"
   - name: admin-audit
     description: "Admin — audit log"
+  - name: avatar
+    description: Avatari korisnika (javni, bez autentifikacije)
 
 components:
   securitySchemes:
@@ -108,9 +110,44 @@ components:
           properties:
             token:
               type: string
+              description: Access token (1 hour TTL)
               example: "a1b2c3d4e5f6..."
+            refreshToken:
+              type: string
+              description: Refresh token (90 days TTL)
+              example: "f6e5d4c3b2a1..."
+            expiresAt:
+              type: integer
+              format: int64
+              description: Access token expiry — epoch milliseconds
             user:
               $ref: '#/components/schemas/UserResponse'
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          example: "f6e5d4c3b2a1..."
+
+    RefreshResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Novi access token
+              example: "a1b2c3d4e5f6..."
+            expiresAt:
+              type: integer
+              format: int64
+              description: Access token expiry — epoch milliseconds
 
     FullNameRequest:
       type: object
@@ -341,6 +378,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "500":
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/refresh:
+    post:
+      tags: [auth]
+      summary: Refresh access token
+      description: "Izdaje novi access token koristeći refresh token. Access token traje 1 sat; refresh token 90 dana."
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        "200":
+          description: Novi access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
@@ -820,3 +883,39 @@ paths:
           $ref: '#/components/responses/Forbidden'
         "500":
           $ref: '#/components/responses/InternalError'
+
+  /api/avatar/{userId}:
+    get:
+      tags: [avatar]
+      summary: Avatar korisnika
+      description: "Vraća sliku avatara za datog korisnika. Javan endpoint — ne zahteva autentifikaciju."
+      security: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Slika avatara
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/gif:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: '#/components/responses/NotFound'
