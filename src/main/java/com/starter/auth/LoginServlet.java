@@ -41,9 +41,14 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = request.getSession(true);
             session.setAttribute(SessionKeys.CURRENT_USER, user);
 
-            String redirectTarget = user.isMustChangePassword()
-                    ? "/user/complete-profile.jsp"
-                    : "/user/home.jsp";
+            String redirectTarget;
+            if (user.isMustChangePassword()) {
+                redirectTarget = "/user/complete-profile.jsp";
+            } else if (user.getRole().isAdminAreaRole()) {
+                redirectTarget = "/admin/dashboard.xhtml";
+            } else {
+                redirectTarget = "/user/home.jsp";
+            }
             response.sendRedirect(request.getContextPath() + redirectTarget);
         } catch (SQLException ex) {
             throw new ServletException("Login failed.", ex);

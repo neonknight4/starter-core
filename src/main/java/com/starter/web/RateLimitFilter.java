@@ -68,12 +68,8 @@ public class RateLimitFilter implements Filter {
 
     private void blockRequest(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-        if (request.getServletPath().contains("admin")) {
-            response.sendRedirect(request.getContextPath() + "/admin/login.xhtml?blocked=1");
-        } else {
-            request.setAttribute("errorMessage", getRateLimitMessage(request));
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
-        }
+        request.setAttribute("errorMessage", getRateLimitMessage(request));
+        request.getRequestDispatcher("/login.jsp").forward(request, response);
     }
 
     private String getRateLimitMessage(HttpServletRequest request) {

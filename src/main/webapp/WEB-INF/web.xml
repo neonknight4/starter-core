@@ -52,10 +52,6 @@
         <filter-name>RateLimitFilter</filter-name>
         <url-pattern>/login</url-pattern>
     </filter-mapping>
-    <filter-mapping>
-        <filter-name>RateLimitFilter</filter-name>
-        <url-pattern>/admin/login.xhtml</url-pattern>
-    </filter-mapping>
 
     <filter>
         <filter-name>CorsFilter</filter-name>

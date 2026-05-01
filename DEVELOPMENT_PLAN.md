@@ -32,7 +32,7 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - `badge-superadmin` — vizuelno razlikovanje SUPERADMIN od ADMIN u listi
 - Avatar u sidebar user chipu na svim admin i user stranicama
 - Audit log: tabela `app_audit_log` (id, event_type, actor_id, target_user_id, ip_address, details, created_at); 10 event tipova; integrisan u LoginServlet, LogoutServlet, AdminLoginBean, AdminDashboardBean, EditUserBean; paginisani prikaz `/admin/audit-log.xhtml`; AuditLogService swallows exceptions — neuspešan log nikad ne rupa glavni flow
-- Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login` i `/admin/login.xhtml`; novi jezici se dodaju u kod, ne kroz admin UI
+- Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login` (jedini login endpoint)
 - Refaktor na feature-based (vertical slice) pakete: `user/`, `user/avatar/`, `audit/`, `auth/`, `language/`, `api/`, `api/token/`, `admin/`, `util/dao/`; stari flat paketi (`beans/`, `dao/`, `model/`, `service/`, `servlet/`) uklonjeni
 - `BaseDao` u `util/dao/` — eliminisan boilerplate try-with-resources u svim DAO klasama (`queryOne`, `queryList`, `execute`, `queryCount`)
 - API osnova: `BaseApiServlet` (`api/`), `ApiToken/Dao/Service` (`api/token/`), `ApiAuthFilter` (`web/`), `CorsFilter` (`web/`), tabela `api_token` (`007_create_api_token.sql`)
@@ -40,6 +40,7 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - OpenAPI 3.0.3 statički spec (`assets/openapi.yaml`) + Swagger UI CDN (`api-docs.jsp`); javno dostupno bez logina
 - Refresh token mehanizam: access token TTL = 1h, refresh token TTL = 90 dana; `POST /api/auth/refresh` rotira access token bez re-logina; `008_alter_api_token_refresh.sql` dodaje `refresh_token` + `refresh_expires_at` na tabelu `api_token`
 - `GET /api/avatar/{userId}` — javan API endpoint za sliku avatara (bez autentifikacije); `ApiAvatarServlet` u `user/avatar/`
+- Unified login flow: uklonjen `admin/login.xhtml` i `AdminLoginBean.login()`; svi korisnici loguju se kroz jedan `/login` endpoint; `LoginServlet` preusmerava zavisno od role (admin → dashboard, user → home); `data-role` atribut na svim admin stranicama (`admin` ili `superadmin`) kontroliše CSS temu; dodat `[data-role="superadmin"]` u `tokens.css` sa purple akcentom
 
 ---
 

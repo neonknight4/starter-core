@@ -3,7 +3,7 @@
         xmlns:f="jakarta.faces.core"
         xmlns:ui="jakarta.faces.facelets"
         locale="#{languageBean.locale}">
-    <html lang="#{languageBean.currentLanguage}">
+    <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}">
         <h:head>
             <title>#{msg['admin.audit_log.meta.title']}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>

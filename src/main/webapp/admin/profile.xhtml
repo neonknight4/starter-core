@@ -9,7 +9,7 @@
         <f:viewParam name="msg" value="#{adminProfileBean.msg}"/>
         <f:event type="preRenderView" listener="#{adminProfileBean.init}"/>
     </f:metadata>
-    <html lang="#{languageBean.currentLanguage}">
+    <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}">
         <h:head>
             <title>#{msg['admin.profile.meta.title']}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>

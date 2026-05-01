@@ -84,6 +84,14 @@ public class AdminLoginBean implements Serializable {
         return user == null || user.getRole() == null ? "" : message("role." + user.getRole().name().toLowerCase(Locale.ROOT));
     }
 
+    public String getDataRole() {
+        User user = getCurrentUser();
+        if (user == null || user.getRole() == null) {
+            return "admin";
+        }
+        return user.getRole().name().toLowerCase(Locale.ROOT);
+    }
+
     public String getEmail() {
         return email;
     }

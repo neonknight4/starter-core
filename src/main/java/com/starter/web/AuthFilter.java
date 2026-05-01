@@ -67,7 +67,6 @@ public class AuthFilter implements Filter {
                 || "/login".equals(path)
                 || "/logout".equals(path)
                 || "/access-denied.jsp".equals(path)
-                || "/admin/login.xhtml".equals(path)
                 || "/api-docs.jsp".equals(path)
                 || path.startsWith("/assets/")
                 || path.startsWith("/jakarta.faces.resource/")
@@ -79,10 +78,6 @@ public class AuthFilter implements Filter {
     }
 
     private void redirectToLogin(HttpServletResponse response, String contextPath, String path) throws IOException {
-        if (path.startsWith("/admin/")) {
-            response.sendRedirect(contextPath + "/admin/login.xhtml");
-            return;
-        }
         response.sendRedirect(contextPath + "/login.jsp");
     }
 }

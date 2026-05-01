@@ -18,7 +18,7 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 ## Ugrađeno
 
 **Auth & infrastruktura**
-- poseban JSF login za `SUPERADMIN` i `ADMIN`, JSP login za user portal
+- jedan login endpoint (`/login.jsp`) za sve uloge — posle auth, `SUPERADMIN`/`ADMIN` → `/admin/dashboard.xhtml`, `REGULAR_USER` → `/user/home.jsp`
 - `AuthFilter` sa HTTP security headerima (X-Content-Type-Options, X-Frame-Options, Cache-Control)
 - obavezna promena lozinke pri prvom logovanju (onboarding flow, `must_change_password`)
 - dvojezični ekranovi (`sr` i `en`) — `LocaleFilter` injektuje `${i18n['key']}` i `${lang}` u svaki request
@@ -64,7 +64,7 @@ Java kod koristi feature-based (vertical slice) organizaciju paketa:
 
 ```
 src/main/java/com/starter/
-  admin/          AdminLoginBean, AdminDashboardBean, AdminProfileBean, EditUserBean
+  admin/          AdminLoginBean (session data + dataRole helper), AdminDashboardBean, AdminProfileBean, EditUserBean
                   ApiAdminDashboardServlet, ApiAdminUsersServlet
   api/            BaseApiServlet
   api/token/      ApiToken, ApiTokenDao, ApiTokenService
@@ -99,14 +99,14 @@ Ostale lokacije:
 - JSF stranice koriste `#{msg['key']}` (bundle deklarisan u `faces-config.xml`)
 - aktivni jezici za switcher dolaze iz tabele `app_language`
 - aktivni jezik se bira preko `?lang=<code>` i čuva u session-u za naredne requestove
-- `SUPERADMIN` i `ADMIN` koriste [`admin/login.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/login.xhtml)
-- uspešan admin login vodi na [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
+- svi korisnici koriste jedan login: [`login.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/login.jsp) → POST `/login`
+- login prihvata email adresu ili lokalni login identifikator (npr. `admin`)
+- `LoginServlet` posle uspešne autentifikacije preusmerava zavisno od role:
+  - `SUPERADMIN` / `ADMIN` → [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
+  - `REGULAR_USER` → [`user/home.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/home.jsp)
+  - bilo koja rola sa `must_change_password = 1` → [`user/complete-profile.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/complete-profile.jsp)
 - `SUPERADMIN` sa dashboarda može da kreira `SUPERADMIN`, `ADMIN` i `REGULAR_USER` naloge
 - `ADMIN` sa dashboarda može da kreira `ADMIN` i `REGULAR_USER` naloge
-- `REGULAR_USER` koristi [`login.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/login.jsp)
-- običan login prihvata bilo kog aktivnog korisnika bez obzira na rolu
-- običan login prihvata email adresu ili lokalni login identifikator kao što je `admin`
-- običan login uvek vodi na [`user/home.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/home.jsp)
 
 ### Onboarding flow (first login)
 
@@ -294,9 +294,10 @@ Struktura:
 - `components/` — forme, language switcher, login layout, app shell, paneli, tabele i badge elementi
 - `pages/` — landing, error i onboarding stranice
 
-Teme:
-- **Admin** — default tamna tema, indigo akcent
-- **User** — svetliji tamni tonovi, teal akcent (aktivira se atributom `data-role="user"` na `<html>` tagu)
+Teme (kontrolišu se atributom `data-role` na `<html>` tagu):
+- **Admin** — default tamna tema, indigo akcent (`data-role="admin"` ili bez atributa)
+- **Superadmin** — ista tamna osnova, purple/violet akcent (`data-role="superadmin"`)
+- **User** — svetliji tamni tonovi, teal akcent (`data-role="user"`)
 
 Layout klase:
 - `.login-page` — dvo-koloni login (forma + dekorativni panel)

@@ -28,7 +28,7 @@
                     <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
                         ${i18n['landing.action.user']}
                     </a>
-                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/admin/login.xhtml?lang=${lang}">
+                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
                         ${i18n['landing.action.admin']}
                     </a>
                 </div>
@@ -45,7 +45,7 @@
                             ${i18n['landing.action.user']}
                             <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#arrow-right"></use></svg>
                         </a>
-                        <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/admin/login.xhtml?lang=${lang}">
+                        <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
                             ${i18n['landing.action.admin']}
                         </a>
                     </div>

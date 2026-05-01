@@ -42,6 +42,14 @@
   --shadow-glow: 0 0 0 1px var(--accent-border), 0 8px 32px oklch(0.72 0.16 268 / 0.18);
 }
 
+[data-role="superadmin"] {
+  --accent: oklch(0.72 0.16 305);
+  --accent-soft: oklch(0.72 0.16 305 / 0.14);
+  --accent-border: oklch(0.72 0.16 305 / 0.35);
+  --accent-text: oklch(0.82 0.12 305);
+  --shadow-glow: 0 0 0 1px var(--accent-border), 0 8px 32px oklch(0.72 0.16 305 / 0.18);
+}
+
 [data-role="user"] {
   --bg-0: #1a1a22;
   --bg-1: #21212b;
