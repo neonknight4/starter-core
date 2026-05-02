@@ -41,6 +41,39 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Refresh token mehanizam: access token TTL = 1h, refresh token TTL = 90 dana; `POST /api/auth/refresh` rotira access token bez re-logina; `008_alter_api_token_refresh.sql` dodaje `refresh_token` + `refresh_expires_at` na tabelu `api_token`
 - `GET /api/avatar/{userId}` — javan API endpoint za sliku avatara (bez autentifikacije); `ApiAvatarServlet` u `user/avatar/`
 - Unified login flow: uklonjen `admin/login.xhtml` i `AdminLoginBean.login()`; svi korisnici loguju se kroz jedan `/login` endpoint; `LoginServlet` preusmerava zavisno od role (admin → dashboard, user → home); `data-role` atribut na svim admin stranicama (`admin` ili `superadmin`) kontroliše CSS temu; dodat `[data-role="superadmin"]` u `tokens.css` sa purple akcentom
+- Mail infrastruktura: `EmailService` (fail-silent SMTP, HTML template loader, `escapeHtml`); `AppConfig` proširen mail config (host/port/user/password/from/tls iz env varijabli ili JVM props); HTML template `verify.html` i `welcome.html` u `WEB-INF/mail-templates/`
+- Rucna registracija: `RegisterServlet` (`GET/POST /register`), `register.jsp`, admin settings toggle (`AppSettingService` sa 60s cache, `SettingsBean`, `settings.xhtml`); `009_create_app_setting.sql` + `104_seed_app_setting.sql`; `LocaleFilter` injektuje `${registrationEnabled}`
+- Email verifikacija pri registraciji: token (`UUID` 32 hex, 128-bit entropija, 24h) čuva se inline na `app_user` (`email_token`, `email_token_expires_at`); `010_alter_app_user_email_token.sql`; `VerifyServlet` (`GET /verify?token=xxx`); `RegisterServlet` builduje base URL iz request konteksta (radi i u dev i u produkciji bez hardcode); `LoginServlet` razlikuje email-pending od netačnih kredencijala; `EMAIL_VERIFIED` audit event; "Email na čekanju" onboarding status u admin dashboardu
+
+---
+
+### Backlog — Auth & bezbednost
+
+#### Forgot password flow
+- Korisnik unosi email na `/forgot-password.jsp`
+- Generiše se reset token (UUID, 1h TTL), čuva inline na `app_user` (slično email_token)
+- `EmailService.sendPasswordResetEmail()` šalje link `/reset-password?token=xxx`
+- `ResetPasswordServlet` validira token, prikazuje formu za novu lozinku, upisuje hash, briše token
+- Audit event `PASSWORD_RESET_VIA_EMAIL`
+
+#### CSRF zaštita na JSP formama
+- `CsrfFilter` generiše per-session token, čuva u sesiji
+- Hidden field `<input type="hidden" name="_csrf" value="...">` na svim POST formama (login.jsp, register.jsp, profile forme)
+- Filter proverava token na svakom POST — 403 ako se ne poklapa
+- JSF forme su zaštićene View State mehanizmom — filter pokriva samo JSP
+
+#### Account lockout per-user
+- Tabela `app_user` dobija kolonu `failed_login_attempts INT DEFAULT 0` i `locked_until TIMESTAMP NULL`
+- `LoginServlet`: posle N neuspelih pokušaja (npr. 5) → `locked_until = NOW() + 15 min`
+- `AuthService` proverava `locked_until` pre autentifikacije
+- Admin može ručno da otključa korisnika sa dashboard-a
+- Audit event `ACCOUNT_LOCKED`
+
+#### Export korisnika u CSV
+- Admin dashboard: dugme "Eksportuj CSV" u toolbar-u liste korisnika
+- `GET /admin/users/export` — `AdminExportServlet`, primenjuje iste filtere kao i lista
+- Vraća `text/csv; charset=UTF-8`, header `Content-Disposition: attachment; filename=users.csv`
+- Kolone: ID, email, puno ime, rola, status, datum registracije
 
 ---
 
@@ -48,11 +81,21 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 Zavisi od izabranog stack-a (React Native / Flutter / nativni Android).
 
-#### 10. Push notifikacije
+#### Push notifikacije
 - FCM integracija na backend strani (HTTP v1 API)
 - Nova tabela `device_token`: user_id, fcm_token, platform, created_at
 - `POST /api/me/device-token` — registracija uredjaja
 - Servis za slanje notifikacija (koristi se iz audit/admin logike)
+
+---
+
+### Backlog — Infrastruktura
+
+#### Scheduled jobs infrastruktura
+- Jakarta EE `@Schedule` bean (bez Quartz-a) za periodične taskove
+- Nova tabela `app_job_log`: job_name, started_at, finished_at, status (SUCCESS/FAILURE), details
+- `JobLogDao` + `JobLogService` (swallows exceptions — neuspešan log ne rupa job)
+- Primer job-a: brisanje isteklih email tokena (`email_token_expires_at < NOW()`)
 
 ---
 

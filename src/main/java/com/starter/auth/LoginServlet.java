@@ -27,9 +27,20 @@ public class LoginServlet extends HttpServlet {
         String password = request.getParameter("password");
 
         try {
-            User user = authService.loginAnyUser(identifier, password);
+            User user = authService.findByCredentials(identifier, password);
             if (user == null) {
                 auditLogService.log(AuditEvent.LOGIN_FAILURE, null, null, request.getRemoteAddr(), "identifier: " + identifier);
+                request.setAttribute("errorMessage", LocaleUtil.message(request, "user.login.error.invalid"));
+                request.getRequestDispatcher("/login.jsp").forward(request, response);
+                return;
+            }
+            if (user.hasEmailTokenPending()) {
+                request.setAttribute("errorMessage", LocaleUtil.message(request, "login.error.email_pending"));
+                request.getRequestDispatcher("/login.jsp").forward(request, response);
+                return;
+            }
+            if (!user.isActive()) {
+                auditLogService.log(AuditEvent.LOGIN_FAILURE, null, user.getId(), request.getRemoteAddr(), "inactive: " + identifier);
                 request.setAttribute("errorMessage", LocaleUtil.message(request, "user.login.error.invalid"));
                 request.getRequestDispatcher("/login.jsp").forward(request, response);
                 return;

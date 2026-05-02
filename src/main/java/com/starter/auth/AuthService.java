@@ -30,6 +30,13 @@ public class AuthService {
         return user;
     }
 
+    public User findByCredentials(String identifier, String rawPassword) throws SQLException {
+        if (identifier == null || rawPassword == null) return null;
+        User user = userDao.findByLoginIdentifier(identifier.trim().toLowerCase());
+        if (user == null) return null;
+        return PasswordUtil.matches(rawPassword, user.getPasswordHash()) ? user : null;
+    }
+
     private User authenticate(String identifier, String rawPassword) throws SQLException {
         if (identifier == null || rawPassword == null) {
             return null;

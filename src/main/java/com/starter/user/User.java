@@ -14,6 +14,8 @@ public class User implements Serializable {
     private boolean mustChangePassword;
     private Timestamp activatedAt;
     private Timestamp passwordChangedAt;
+    private String emailToken;
+    private Timestamp emailTokenExpiresAt;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -41,4 +43,18 @@ public class User implements Serializable {
 
     public Timestamp getPasswordChangedAt() { return passwordChangedAt; }
     public void setPasswordChangedAt(Timestamp passwordChangedAt) { this.passwordChangedAt = passwordChangedAt; }
+
+    public String getEmailToken() { return emailToken; }
+    public void setEmailToken(String emailToken) { this.emailToken = emailToken; }
+
+    public Timestamp getEmailTokenExpiresAt() { return emailTokenExpiresAt; }
+    public void setEmailTokenExpiresAt(Timestamp emailTokenExpiresAt) { this.emailTokenExpiresAt = emailTokenExpiresAt; }
+
+    public boolean hasEmailTokenPending() {
+        return emailToken != null;
+    }
+
+    public boolean isEmailTokenExpired() {
+        return emailTokenExpiresAt == null || emailTokenExpiresAt.before(new Timestamp(System.currentTimeMillis()));
+    }
 }

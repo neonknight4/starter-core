@@ -2,8 +2,10 @@ package com.starter.user;
 
 import com.starter.util.PasswordUtil;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public class UserService {
 
@@ -27,6 +29,32 @@ public class UserService {
 
     public boolean emailExists(String email) throws SQLException {
         return userDao.findByEmail(normalizeEmail(email)) != null;
+    }
+
+    public long registerUser(String email, String rawPassword, String fullName, boolean activateNow) throws SQLException {
+        User user = new User();
+        user.setEmail(normalizeEmail(email));
+        user.setPasswordHash(PasswordUtil.hash(rawPassword));
+        user.setFullName(fullName == null ? null : fullName.trim());
+        user.setRole(UserRole.REGULAR_USER);
+        user.setActive(activateNow);
+        user.setMustChangePassword(false);
+        return userDao.insertAndGetId(user);
+    }
+
+    public String generateEmailToken(Long userId) throws SQLException {
+        String token = UUID.randomUUID().toString().replace("-", "");
+        Timestamp expiresAt = new Timestamp(System.currentTimeMillis() + 24L * 60 * 60 * 1000);
+        userDao.setEmailToken(userId, token, expiresAt);
+        return token;
+    }
+
+    public User findByEmailToken(String token) throws SQLException {
+        return userDao.findByEmailToken(token);
+    }
+
+    public boolean activateAccount(Long userId) throws SQLException {
+        return userDao.activateAccount(userId);
     }
 
     public boolean createUser(String email, String rawPassword, String fullName, String roleName) throws SQLException {

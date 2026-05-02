@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #f4f4f6; margin: 0; padding: 32px 16px; }
+  .card { background: #ffffff; border-radius: 12px; max-width: 480px; margin: 0 auto; padding: 40px; }
+  .logo { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #6b6b78; margin-bottom: 32px; }
+  h1 { font-size: 24px; font-weight: 600; color: #0a0a0c; margin: 0 0 12px; }
+  p { font-size: 15px; color: #46464f; line-height: 1.6; margin: 0 0 16px; }
+  .btn { display: inline-block; background: #5b5bd6; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; margin: 8px 0 24px; }
+  .note { font-size: 12px; color: #a8a8b3; }
+  .footer { margin-top: 32px; font-size: 12px; color: #a8a8b3; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">starter-core</div>
+    <h1>Potvrdite vašu email adresu</h1>
+    <p>Zdravo {fullName},</p>
+    <p>Hvala što ste se registrovali. Kliknite na dugme ispod da biste aktivirali vaš nalog.</p>
+    <a class="btn" href="{verifyUrl}">Potvrdi email adresu</a>
+    <p class="note">Link važi 24 sata. Ako niste vi kreirali nalog, slobodno ignorišite ovu poruku.</p>
+    <div class="footer">starter-core &middot; automatska poruka</div>
+  </div>
+</body>
+</html>

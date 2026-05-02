@@ -3,6 +3,9 @@
     String errorMessage = (String) request.getAttribute("errorMessage");
     boolean registrationEnabled = Boolean.TRUE.equals(request.getAttribute("registrationEnabled"));
     boolean justRegistered = "1".equals(request.getParameter("registered"));
+    boolean verifyEmailSent = justRegistered && "1".equals(request.getParameter("verify"));
+    boolean justVerified = "1".equals(request.getParameter("verified"));
+    boolean verifyError = "1".equals(request.getParameter("verify_error"));
 %>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -38,8 +41,14 @@
 
                     <form method="post" action="${pageContext.request.contextPath}/login?lang=${lang}" class="login-form">
 
-                        <% if (justRegistered) { %>
+                        <% if (verifyEmailSent) { %>
+                        <div class="alert-success">${i18n['register.success.verify']}</div>
+                        <% } else if (justRegistered) { %>
                         <div class="alert-success">${i18n['register.success']}</div>
+                        <% } else if (justVerified) { %>
+                        <div class="alert-success">${i18n['login.verified']}</div>
+                        <% } else if (verifyError) { %>
+                        <div class="alert-error">${i18n['login.verify_error']}</div>
                         <% } %>
                         <% if (errorMessage != null) {%>
                         <div class="alert-error"><%= errorMessage%></div>

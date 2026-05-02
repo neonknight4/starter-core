@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,24 @@ public abstract class BaseDao {
         try (Connection con = DatabaseProvider.getConnection();
              PreparedStatement ps = prepare(con, sql, params)) {
             return ps.executeUpdate();
+        }
+    }
+
+    protected long executeAndGetId(String sql, Object... params) throws SQLException {
+        try (Connection con = DatabaseProvider.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            for (int i = 0; i < params.length; i++) {
+                if (params[i] == null) {
+                    ps.setNull(i + 1, Types.NULL);
+                } else {
+                    ps.setObject(i + 1, params[i]);
+                }
+            }
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) return keys.getLong(1);
+                throw new SQLException("No generated key returned");
+            }
         }
     }
 

@@ -80,6 +80,7 @@ public class AuthFilter implements Filter {
                 || "/health".equals(path)
                 || "/register.jsp".equals(path)
                 || "/register".equals(path)
+                || "/verify".equals(path)
                 || "/api-docs.jsp".equals(path)
                 || path.startsWith("/assets/")
                 || path.startsWith("/jakarta.faces.resource/")

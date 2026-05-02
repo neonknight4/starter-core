@@ -3,24 +3,32 @@ package com.starter.user;
 import com.starter.util.dao.BaseDao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class UserDao extends BaseDao {
 
+    private static final String COLS
+            = "id, email, password_hash, full_name, role, active, must_change_password, "
+            + "activated_at, password_changed_at, email_token, email_token_expires_at";
+
     private static final String FIND_BY_LOGIN_IDENTIFIER_SQL
-            = "SELECT id, email, password_hash, full_name, role, active, "
-            + "must_change_password, activated_at, password_changed_at "
-            + "FROM app_user WHERE email = ? LIMIT 1";
+            = "SELECT " + COLS + " FROM app_user WHERE email = ? LIMIT 1";
     private static final String FIND_BY_EMAIL_SQL
-            = "SELECT id, email, password_hash, full_name, role, active, "
-            + "must_change_password, activated_at, password_changed_at "
-            + "FROM app_user WHERE email = ? LIMIT 1";
+            = "SELECT " + COLS + " FROM app_user WHERE email = ? LIMIT 1";
     private static final String FIND_ALL_SQL
-            = "SELECT id, email, password_hash, full_name, role, active, "
-            + "must_change_password, activated_at, password_changed_at "
-            + "FROM app_user ORDER BY created_at DESC, id DESC";
+            = "SELECT " + COLS + " FROM app_user ORDER BY created_at DESC, id DESC";
+    private static final String FIND_BY_ID_SQL
+            = "SELECT " + COLS + " FROM app_user WHERE id = ? LIMIT 1";
+    private static final String FIND_BY_EMAIL_TOKEN_SQL
+            = "SELECT " + COLS + " FROM app_user WHERE email_token = ? LIMIT 1";
+    private static final String FIND_PAGE_BASE_SQL
+            = "SELECT " + COLS + " FROM app_user";
+    private static final String COUNT_BASE_SQL
+            = "SELECT COUNT(*) FROM app_user";
+
     private static final String UPDATE_ACTIVE_STATUS_SQL
             = "UPDATE app_user SET active = ? WHERE id = ?";
     private static final String INSERT_USER_SQL
@@ -38,17 +46,12 @@ public class UserDao extends BaseDao {
             = "UPDATE app_user SET password_hash = ?, must_change_password = 0, "
             + "activated_at = CURRENT_TIMESTAMP, password_changed_at = CURRENT_TIMESTAMP "
             + "WHERE id = ?";
-    private static final String FIND_BY_ID_SQL
-            = "SELECT id, email, password_hash, full_name, role, active, "
-            + "must_change_password, activated_at, password_changed_at "
-            + "FROM app_user WHERE id = ? LIMIT 1";
     private static final String ADMIN_UPDATE_USER_SQL
             = "UPDATE app_user SET full_name = ?, email = ?, role = ? WHERE id = ?";
-    private static final String FIND_PAGE_BASE_SQL
-            = "SELECT id, email, password_hash, full_name, role, active, "
-            + "must_change_password, activated_at, password_changed_at FROM app_user";
-    private static final String COUNT_BASE_SQL
-            = "SELECT COUNT(*) FROM app_user";
+    private static final String SET_EMAIL_TOKEN_SQL
+            = "UPDATE app_user SET email_token = ?, email_token_expires_at = ? WHERE id = ?";
+    private static final String ACTIVATE_ACCOUNT_SQL
+            = "UPDATE app_user SET active = 1, email_token = NULL, email_token_expires_at = NULL WHERE id = ?";
 
     public User findByLoginIdentifier(String identifier) throws SQLException {
         return queryOne(FIND_BY_LOGIN_IDENTIFIER_SQL, this::mapUser, identifier);
@@ -60,6 +63,10 @@ public class UserDao extends BaseDao {
 
     public User findById(Long id) throws SQLException {
         return queryOne(FIND_BY_ID_SQL, this::mapUser, id);
+    }
+
+    public User findByEmailToken(String token) throws SQLException {
+        return queryOne(FIND_BY_EMAIL_TOKEN_SQL, this::mapUser, token);
     }
 
     public List<User> findAll() throws SQLException {
@@ -74,6 +81,12 @@ public class UserDao extends BaseDao {
         return execute(INSERT_USER_SQL,
                 user.getEmail(), user.getPasswordHash(), user.getFullName(),
                 user.getRole().name(), user.isActive(), user.isMustChangePassword()) > 0;
+    }
+
+    public long insertAndGetId(User user) throws SQLException {
+        return executeAndGetId(INSERT_USER_SQL,
+                user.getEmail(), user.getPasswordHash(), user.getFullName(),
+                user.getRole().name(), user.isActive(), user.isMustChangePassword());
     }
 
     public boolean updateEmail(Long userId, String email) throws SQLException {
@@ -98,6 +111,14 @@ public class UserDao extends BaseDao {
 
     public boolean adminUpdateUser(Long id, String fullName, String email, String role) throws SQLException {
         return execute(ADMIN_UPDATE_USER_SQL, fullName, email, role, id) > 0;
+    }
+
+    public boolean setEmailToken(Long userId, String token, Timestamp expiresAt) throws SQLException {
+        return execute(SET_EMAIL_TOKEN_SQL, token, expiresAt, userId) > 0;
+    }
+
+    public boolean activateAccount(Long userId) throws SQLException {
+        return execute(ACTIVATE_ACCOUNT_SQL, userId) > 0;
     }
 
     public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
@@ -156,6 +177,8 @@ public class UserDao extends BaseDao {
         user.setMustChangePassword(rs.getBoolean("must_change_password"));
         user.setActivatedAt(rs.getTimestamp("activated_at"));
         user.setPasswordChangedAt(rs.getTimestamp("password_changed_at"));
+        user.setEmailToken(rs.getString("email_token"));
+        user.setEmailTokenExpiresAt(rs.getTimestamp("email_token_expires_at"));
         return user;
     }
 }

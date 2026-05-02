@@ -438,13 +438,14 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getOnboardingStatusLabel(User user) {
-        if (user == null) {
-            return "";
-        }
-        return user.isMustChangePassword() ? message("common.onboarding.pending") : message("common.onboarding.completed");
+        if (user == null) return "";
+        if (user.isMustChangePassword()) return message("common.onboarding.pending");
+        if (user.hasEmailTokenPending()) return message("common.onboarding.email_pending");
+        return message("common.onboarding.completed");
     }
 
     public String getOnboardingStatusClass(User user) {
+        if (user != null && user.hasEmailTokenPending()) return "status-badge status-badge-email";
         return "status-badge";
     }
 

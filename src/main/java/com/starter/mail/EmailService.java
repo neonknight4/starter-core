@@ -38,6 +38,20 @@ public class EmailService {
         }
     }
 
+    public void sendVerificationEmail(String toEmail, String fullName, String verifyUrl) {
+        if (!isConfigured()) {
+            return;
+        }
+        try {
+            String body = loadTemplate("verify.html")
+                    .replace("{fullName}", escapeHtml(fullName))
+                    .replace("{verifyUrl}", verifyUrl);
+            send(toEmail, "Potvrdite vašu email adresu", body);
+        } catch (Exception ex) {
+            LOG.log(Level.WARNING, "Failed to send verification email to " + toEmail, ex);
+        }
+    }
+
     private void send(String toEmail, String subject, String htmlBody) throws MessagingException {
         Session session = buildSession();
         MimeMessage msg = new MimeMessage(session);

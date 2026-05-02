@@ -15,6 +15,10 @@
 | 4 | `data-role` atribut na svim admin stranicama | XS | ✅ Done |
 | 5 | `[data-role="superadmin"]` CSS tema (purple akcent) | XS | ✅ Done |
 | 6 | Sidebar prikazuje stvarnu rolu (`adminLoginBean.displayRole`) | XS | ✅ Done |
+| 7 | Mail infrastruktura (`EmailService`, HTML template loader, AppConfig mail config) | S | ✅ Done |
+| 8 | Rucna registracija + admin settings toggle (`AppSettingService`, `SettingsBean`, `settings.xhtml`) | M | ✅ Done |
+| 9 | Email verifikacija: token inline na `app_user`, `VerifyServlet`, `RegisterServlet` sa dynamickim base URL | M | ✅ Done |
+| 10 | "Email na čekanju" onboarding status u admin dashboardu | XS | ✅ Done |
 
 ---
 

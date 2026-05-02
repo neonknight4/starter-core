@@ -64,18 +64,36 @@ public class RegisterServlet extends HttpServlet {
                 forward(request, response, LocaleUtil.message(request, "register.error.email_taken"));
                 return;
             }
-            boolean created = userService.createUser(normalizedEmail, password, fullName, "REGULAR_USER");
-            if (!created) {
-                forward(request, response, LocaleUtil.message(request, "common.error.db.body"));
-                return;
+
+            boolean smtpConfigured = emailService.isConfigured();
+            long userId = userService.registerUser(normalizedEmail, password, fullName, !smtpConfigured);
+            auditLogService.log(AuditEvent.USER_CREATED, null, userId, request.getRemoteAddr(), "self-registration: " + normalizedEmail);
+
+            String redirectSuffix;
+            if (smtpConfigured) {
+                String token = userService.generateEmailToken(userId);
+                String verifyUrl = buildBaseUrl(request) + "/verify?token=" + token;
+                emailService.sendVerificationEmail(normalizedEmail, fullName, verifyUrl);
+                redirectSuffix = "registered=1&verify=1";
+            } else {
+                redirectSuffix = "registered=1";
             }
-            auditLogService.log(AuditEvent.USER_CREATED, null, null, request.getRemoteAddr(), "self-registration: " + normalizedEmail);
-            emailService.sendWelcomeEmail(normalizedEmail, fullName);
+
+            String lang = request.getParameter("lang");
+            response.sendRedirect(request.getContextPath() + "/login.jsp?" + redirectSuffix
+                    + (lang != null ? "&lang=" + lang : ""));
         } catch (SQLException ex) {
             throw new ServletException("Registration failed.", ex);
         }
+    }
 
-        response.sendRedirect(request.getContextPath() + "/login.jsp?registered=1&lang=" + request.getParameter("lang"));
+    private String buildBaseUrl(HttpServletRequest req) {
+        String scheme = req.getScheme();
+        int port = req.getServerPort();
+        StringBuilder sb = new StringBuilder(scheme).append("://").append(req.getServerName());
+        boolean defaultPort = ("https".equals(scheme) && port == 443) || ("http".equals(scheme) && port == 80);
+        if (!defaultPort) sb.append(":").append(port);
+        return sb.append(req.getContextPath()).toString();
     }
 
     private void forward(HttpServletRequest req, HttpServletResponse res, String error)

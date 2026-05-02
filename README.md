@@ -32,7 +32,16 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - role-aware kreiranje naloga (admin ne može kreirati superadmin)
 - aktivacija/deaktivacija korisnika
 - admin reset lozinke (postavlja privremenu, vraća `must_change_password = 1`)
-- audit log: trag svih admin i auth akcija (login, logout, kreiranje/izmena/deaktivacija korisnika, reset lozinke) u tabeli `app_audit_log`; paginisani prikaz na `/admin/audit-log.xhtml`
+- audit log: trag svih admin i auth akcija (login, logout, kreiranje/izmena/deaktivacija korisnika, reset lozinke, email verifikacija) u tabeli `app_audit_log`; paginisani prikaz na `/admin/audit-log.xhtml`
+- settings stranica: admin toggle za rucnu registraciju korisnika (`AppSettingService`, cache 60s)
+- onboarding status u listi: `Ceka` (must_change_password), `Email na čekanju` (nije verifikovao email), `Završeno`
+
+**Registracija i email verifikacija**
+- self-registration flow: `/register.jsp` — dostupno kada admin uključi registraciju
+- ako je SMTP konfigurisan: korisnik se kreira kao neaktivan, šalje se verifikacioni email, aktivacija na `/verify?token=xxx`
+- ako SMTP nije konfigurisan: korisnik se odmah aktivira (bez verifikacije)
+- base URL za email linkove se gradi iz request konteksta (radi bez izmena u produkciji)
+- `LoginServlet` razlikuje "email nije potvrđen" od "pogrešnih kredencijala" — prikazuje odgovarajuću poruku
 
 **User zona**
 - home stranica
@@ -70,7 +79,7 @@ src/main/java/com/starter/
   api/token/      ApiToken, ApiTokenDao, ApiTokenService
   audit/          AuditLog, AuditEvent, AuditLogDao, AuditLogService, AuditLogBean
                   ApiAuditLogServlet
-  auth/           AuthService, LoginServlet, LogoutServlet, CompleteProfileServlet
+  auth/           AuthService, LoginServlet, LogoutServlet, CompleteProfileServlet, RegisterServlet, VerifyServlet
                   ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet
   config/         AppConfig
   language/       AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
@@ -244,9 +253,13 @@ Redosled za trenutno stanje:
 6. [`006_create_app_audit_log.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/006_create_app_audit_log.sql)
 7. [`007_create_api_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/007_create_api_token.sql)
 8. [`008_alter_api_token_refresh.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/008_alter_api_token_refresh.sql)
-9. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
+9. [`009_create_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/009_create_app_setting.sql)
+10. [`010_alter_app_user_email_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/010_alter_app_user_email_token.sql)
+11. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
 10. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-11. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+12. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
+13. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+14. [`104_seed_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/104_seed_app_setting.sql)
 
 ### Multilanguage setup
 
