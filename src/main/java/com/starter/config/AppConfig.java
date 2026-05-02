@@ -18,6 +18,12 @@ public class AppConfig implements ServletContextListener {
     private static String dbUrl;
     private static String dbUsername;
     private static String dbPassword;
+    private static String mailHost;
+    private static String mailPort;
+    private static String mailUser;
+    private static String mailPassword;
+    private static String mailFrom;
+    private static String mailTls;
     private static final Properties LOCAL_PROPERTIES = loadLocalProperties();
 
     @Override
@@ -27,6 +33,12 @@ public class AppConfig implements ServletContextListener {
         dbUrl = resolve("STARTER_DB_URL", "starter.db.url", context.getInitParameter("app.db.url"));
         dbUsername = resolve("STARTER_DB_USERNAME", "starter.db.username", context.getInitParameter("app.db.username"));
         dbPassword = resolve("STARTER_DB_PASSWORD", "starter.db.password", context.getInitParameter("app.db.password"));
+        mailHost = resolve("STARTER_MAIL_HOST", "starter.mail.host", null);
+        mailPort = resolve("STARTER_MAIL_PORT", "starter.mail.port", null);
+        mailUser = resolve("STARTER_MAIL_USER", "starter.mail.user", null);
+        mailPassword = resolve("STARTER_MAIL_PASSWORD", "starter.mail.password", null);
+        mailFrom = resolve("STARTER_MAIL_FROM", "starter.mail.from", null);
+        mailTls = resolve("STARTER_MAIL_TLS", "starter.mail.tls", "true");
     }
 
     @Override
@@ -50,6 +62,13 @@ public class AppConfig implements ServletContextListener {
     public static String getDbPassword() {
         return dbPassword;
     }
+
+    public static String getMailHost() { return mailHost; }
+    public static String getMailPort() { return mailPort; }
+    public static String getMailUser() { return mailUser; }
+    public static String getMailPassword() { return mailPassword; }
+    public static String getMailFrom() { return mailFrom != null ? mailFrom : mailUser; }
+    public static String getMailTls() { return mailTls; }
 
     private String resolve(String envKey, String systemPropertyKey, String fallback) {
         String envValue = trimToNull(System.getenv(envKey));

@@ -1,6 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%
     String errorMessage = (String) request.getAttribute("errorMessage");
+    boolean registrationEnabled = Boolean.TRUE.equals(request.getAttribute("registrationEnabled"));
+    boolean justRegistered = "1".equals(request.getParameter("registered"));
 %>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -36,6 +38,9 @@
 
                     <form method="post" action="${pageContext.request.contextPath}/login?lang=${lang}" class="login-form">
 
+                        <% if (justRegistered) { %>
+                        <div class="alert-success">${i18n['register.success']}</div>
+                        <% } %>
                         <% if (errorMessage != null) {%>
                         <div class="alert-error"><%= errorMessage%></div>
                         <% }%>
@@ -62,6 +67,13 @@
                         </button>
 
                     </form>
+
+                    <% if (registrationEnabled) { %>
+                    <p class="login-sub" style="margin-top:16px;font-size:13px;">
+                        ${i18n['login.register.prompt']}
+                        <a href="${pageContext.request.contextPath}/register?lang=${lang}">${i18n['login.register.link']}</a>
+                    </p>
+                    <% } %>
 
                 </div>
 

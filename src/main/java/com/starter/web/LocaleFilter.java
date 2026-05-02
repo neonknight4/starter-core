@@ -1,6 +1,7 @@
 package com.starter.web;
 
 import com.starter.language.AppLanguageService;
+import com.starter.setting.AppSettingService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.ResourceBundleMap;
 import java.io.IOException;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 public class LocaleFilter implements Filter {
 
     private final AppLanguageService appLanguageService = new AppLanguageService();
+    private final AppSettingService appSettingService = new AppSettingService();
 
     @Override
     public void init(FilterConfig filterConfig) {
@@ -40,6 +42,12 @@ public class LocaleFilter implements Filter {
         ResourceBundle bundle = ResourceBundle.getBundle(LocaleUtil.BUNDLE_NAME, locale);
         httpRequest.setAttribute("i18n", new ResourceBundleMap(bundle));
         httpRequest.setAttribute("lang", LocaleUtil.getLanguageTag(locale));
+
+        try {
+            httpRequest.setAttribute("registrationEnabled", appSettingService.isRegistrationEnabled());
+        } catch (SQLException ignored) {
+            httpRequest.setAttribute("registrationEnabled", false);
+        }
 
         chain.doFilter(request, response);
     }

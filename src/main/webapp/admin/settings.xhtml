@@ -1,0 +1,149 @@
+<f:view xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        locale="#{languageBean.locale}">
+    <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}">
+        <h:head>
+            <title>#{msg['admin.settings.meta.title']}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true"/>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+            <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
+            <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/assets/favicon.svg"/>
+        </h:head>
+        <h:body>
+
+            <div class="app-shell">
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <svg width="24" height="24"><use href="#{request.contextPath}/assets/icons.svg#logo"/></svg>
+                        <div class="sidebar-header-text">
+                            <span class="sidebar-name">starter core</span>
+                            <span class="sidebar-role-label mono">#{adminLoginBean.displayRole}</span>
+                        </div>
+                    </div>
+
+                    <nav class="sidebar-nav">
+                        <div class="nav-section mono">#{msg['common.menu']}</div>
+
+                        <a href="#" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#grid"/></svg>
+                                #{msg['admin.dashboard.nav.overview']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/dashboard.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#users"/></svg>
+                                #{msg['admin.dashboard.nav.users']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/profile.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#user"/></svg>
+                                #{msg['admin.profile.nav.profile']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/audit-log.xhtml" class="nav-item">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#table"/></svg>
+                                #{msg['admin.audit_log.nav.audit']}
+                        </a>
+
+                        <a href="#{request.contextPath}/admin/settings.xhtml" class="nav-item nav-item--active">
+                            <svg width="16" height="16"><use href="#{request.contextPath}/assets/icons.svg#settings"/></svg>
+                                #{msg['common.settings']}
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <div class="user-chip">
+                            <ui:fragment rendered="#{adminLoginBean.currentUserHasAvatar}">
+                                <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"
+                                     class="avatar-img-sm"
+                                     alt="#{adminLoginBean.currentUser.fullName}"/>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{!adminLoginBean.currentUserHasAvatar}">
+                                <div class="avatar mono">#{adminDashboardBean.getInitials(adminLoginBean.currentUser)}</div>
+                            </ui:fragment>
+                            <div class="user-chip-info">
+                                <div class="user-chip-name">#{adminLoginBean.currentUser.fullName}</div>
+                                <div class="user-chip-email">#{adminLoginBean.currentUser.email}</div>
+                            </div>
+                            <h:outputLink value="#{request.contextPath}/logout?lang=#{languageBean.currentLanguage}" styleClass="logout-btn" title="#{msg['common.logout']}">
+                                <svg width="14" height="14"><use href="#{request.contextPath}/assets/icons.svg#logout"/></svg>
+                            </h:outputLink>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main -->
+                <main class="shell-main">
+
+                    <header class="page-header page-header--split">
+                        <div>
+                            <h1 class="page-title">#{msg['admin.settings.title']}</h1>
+                            <p class="page-subtitle">#{msg['admin.settings.subtitle']}</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <div class="language-switcher">
+                                <ui:repeat value="#{languageBean.supportedLanguages.entrySet()}" var="language">
+                                    <h:outputLink styleClass="language-switcher-link #{languageBean.currentLanguage eq language.key ? 'is-active' : ''}"
+                                                  value="#{request.contextPath}/admin/settings.xhtml">
+                                        <f:param name="lang" value="#{language.key}"/>
+                                        <ui:fragment rendered="#{language.key eq 'sr'}">
+                                            <img src="#{request.contextPath}/assets/flags/sr.svg" alt="Srpski"/>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{language.key eq 'en'}">
+                                            <img src="#{request.contextPath}/assets/flags/gb.svg" alt="English"/>
+                                        </ui:fragment>
+                                        #{language.key.toUpperCase()}
+                                    </h:outputLink>
+                                </ui:repeat>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="page-content">
+                        <div class="gap-grid">
+                            <h:messages id="messages"
+                                        globalOnly="true"
+                                        layout="list"
+                                        styleClass="page-messages"
+                                        infoClass="alert-success"
+                                        errorClass="alert-error"/>
+
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <div class="info-item-label mono">#{msg['admin.settings.registration.eyebrow']}</div>
+                                    <div class="info-item-value">#{msg['admin.settings.registration.title']}</div>
+                                </div>
+                                <h:form id="regForm" styleClass="panel-body">
+                                    <p class="page-subtitle">#{msg['admin.settings.registration.desc']}</p>
+                                    <div class="summary-item" style="margin-top:16px;">
+                                        <div class="summary-label">#{msg['common.status']}</div>
+                                        <div class="summary-value">
+                                            <span class="badge #{settingsBean.registrationEnabled ? 'badge-admin' : 'badge-user'}">
+                                                #{settingsBean.registrationEnabled ? msg['admin.settings.registration.enabled'] : msg['admin.settings.registration.disabled']}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="filter-actions" style="margin-top:20px;">
+                                        <h:commandButton
+                                                value="#{settingsBean.registrationEnabled ? msg['admin.settings.registration.disable'] : msg['admin.settings.registration.enable']}"
+                                                action="#{settingsBean.toggleRegistration}"
+                                                styleClass="#{settingsBean.registrationEnabled ? 'btn-ghost btn-ghost-danger' : 'btn-primary-sm'}">
+                                            <f:ajax execute="@this" render=":messages :regForm"/>
+                                        </h:commandButton>
+                                    </div>
+                                </h:form>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+            </div>
+
+        </h:body>
+    </html>
+</f:view>
