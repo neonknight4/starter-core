@@ -138,6 +138,32 @@
                                     </div>
                                 </h:form>
                             </div>
+
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <div class="info-item-label mono">#{msg['admin.settings.email_verification.eyebrow']}</div>
+                                    <div class="info-item-value">#{msg['admin.settings.email_verification.title']}</div>
+                                </div>
+                                <h:form id="emailVerForm" styleClass="panel-body">
+                                    <p class="page-subtitle">#{msg['admin.settings.email_verification.desc']}</p>
+                                    <div class="summary-item" style="margin-top:16px;">
+                                        <div class="summary-label">#{msg['common.status']}</div>
+                                        <div class="summary-value">
+                                            <span class="badge #{settingsBean.emailVerificationEnabled ? 'badge-admin' : 'badge-user'}">
+                                                #{settingsBean.emailVerificationEnabled ? msg['admin.settings.email_verification.enabled'] : msg['admin.settings.email_verification.disabled']}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="filter-actions" style="margin-top:20px;">
+                                        <h:commandButton
+                                                value="#{settingsBean.emailVerificationEnabled ? msg['admin.settings.email_verification.disable'] : msg['admin.settings.email_verification.enable']}"
+                                                action="#{settingsBean.toggleEmailVerification}"
+                                                styleClass="#{settingsBean.emailVerificationEnabled ? 'btn-ghost btn-ghost-danger' : 'btn-primary-sm'}">
+                                            <f:ajax execute="@this" render=":messages :emailVerForm"/>
+                                        </h:commandButton>
+                                    </div>
+                                </h:form>
+                            </div>
                         </div>
                     </div>
                 </main>

@@ -65,12 +65,12 @@ public class RegisterServlet extends HttpServlet {
                 return;
             }
 
-            boolean smtpConfigured = emailService.isConfigured();
-            long userId = userService.registerUser(normalizedEmail, password, fullName, !smtpConfigured);
+            boolean sendVerification = emailService.isConfigured() && settingService.isEmailVerificationEnabled();
+            long userId = userService.registerUser(normalizedEmail, password, fullName, !sendVerification);
             auditLogService.log(AuditEvent.USER_CREATED, null, userId, request.getRemoteAddr(), "self-registration: " + normalizedEmail);
 
             String redirectSuffix;
-            if (smtpConfigured) {
+            if (sendVerification) {
                 String token = userService.generateEmailToken(userId);
                 String verifyUrl = buildBaseUrl(request) + "/verify?token=" + token;
                 emailService.sendVerificationEmail(normalizedEmail, fullName, verifyUrl);

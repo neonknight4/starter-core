@@ -33,15 +33,23 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - aktivacija/deaktivacija korisnika
 - admin reset lozinke (postavlja privremenu, vraća `must_change_password = 1`)
 - audit log: trag svih admin i auth akcija (login, logout, kreiranje/izmena/deaktivacija korisnika, reset lozinke, email verifikacija) u tabeli `app_audit_log`; paginisani prikaz na `/admin/audit-log.xhtml`
-- settings stranica: admin toggle za rucnu registraciju korisnika (`AppSettingService`, cache 60s)
+- settings stranica: dva nezavisna togglea — rucna registracija i email verifikacija (`AppSettingService`, cache 60s po settingu)
 - onboarding status u listi: `Ceka` (must_change_password), `Email na čekanju` (nije verifikovao email), `Završeno`
 
 **Registracija i email verifikacija**
 - self-registration flow: `/register.jsp` — dostupno kada admin uključi registraciju
-- ako je SMTP konfigurisan: korisnik se kreira kao neaktivan, šalje se verifikacioni email, aktivacija na `/verify?token=xxx`
-- ako SMTP nije konfigurisan: korisnik se odmah aktivira (bez verifikacije)
-- base URL za email linkove se gradi iz request konteksta (radi bez izmena u produkciji)
-- `LoginServlet` razlikuje "email nije potvrđen" od "pogrešnih kredencijala" — prikazuje odgovarajuću poruku
+- email verifikacija se šalje samo kada su oba uslova ispunjena: SMTP konfigurisan + admin uključio "Email verifikacija" u settingsima
+- ako verifikacija nije aktivna: korisnik se odmah kreira kao aktivan
+- ako verifikacija aktivna: nalog neaktivan do klika na `/verify?token=xxx`; loguje `EMAIL_VERIFIED`
+- base URL za email linkove se gradi iz request konteksta — radi bez izmena u produkciji
+- `LoginServlet` razlikuje "email nije potvrđen" od "pogrešnih kredencijala"
+
+| Registracija | Email verifikacija | SMTP | Rezultat |
+|---|---|---|---|
+| OFF | bilo šta | bilo šta | `/register` nije dostupan |
+| ON | OFF | bilo šta | nalog aktivan odmah |
+| ON | ON | nije konfigurisan | nalog aktivan odmah (fallback) |
+| ON | ON | konfigurisan | nalog neaktivan, šalje se verifikacioni link |
 
 **User zona**
 - home stranica

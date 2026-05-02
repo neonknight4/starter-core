@@ -17,13 +17,16 @@ public class SettingsBean implements Serializable {
 
     private final AppSettingService settingService = new AppSettingService();
     private boolean registrationEnabled;
+    private boolean emailVerificationEnabled;
 
     @PostConstruct
     public void init() {
         try {
             registrationEnabled = settingService.isRegistrationEnabled();
+            emailVerificationEnabled = settingService.isEmailVerificationEnabled();
         } catch (SQLException ex) {
             registrationEnabled = false;
+            emailVerificationEnabled = false;
         }
     }
 
@@ -39,8 +42,24 @@ public class SettingsBean implements Serializable {
         return null;
     }
 
+    public String toggleEmailVerification() {
+        try {
+            settingService.setEmailVerificationEnabled(!emailVerificationEnabled);
+            emailVerificationEnabled = !emailVerificationEnabled;
+        } catch (SQLException ex) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            message("common.error.db.title"), message("common.error.db.body")));
+        }
+        return null;
+    }
+
     public boolean isRegistrationEnabled() {
         return registrationEnabled;
+    }
+
+    public boolean isEmailVerificationEnabled() {
+        return emailVerificationEnabled;
     }
 
     private String message(String key) {
