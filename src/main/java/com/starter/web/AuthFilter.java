@@ -30,6 +30,14 @@ public class AuthFilter implements Filter {
         httpResponse.setHeader("X-Content-Type-Options", "nosniff");
         httpResponse.setHeader("X-Frame-Options", "DENY");
         httpResponse.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        httpResponse.setHeader("Content-Security-Policy",
+                "default-src 'self'; " +
+                "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net; " +
+                "style-src 'self' 'unsafe-inline' fonts.googleapis.com cdn.jsdelivr.net; " +
+                "font-src 'self' fonts.gstatic.com; " +
+                "img-src 'self' data:; " +
+                "connect-src 'self'; " +
+                "frame-ancestors 'none'");
 
         if (isPublic(path)) {
             chain.doFilter(request, response);
@@ -67,6 +75,9 @@ public class AuthFilter implements Filter {
                 || "/login".equals(path)
                 || "/logout".equals(path)
                 || "/access-denied.jsp".equals(path)
+                || "/404.jsp".equals(path)
+                || "/500.jsp".equals(path)
+                || "/health".equals(path)
                 || "/api-docs.jsp".equals(path)
                 || path.startsWith("/assets/")
                 || path.startsWith("/jakarta.faces.resource/")
