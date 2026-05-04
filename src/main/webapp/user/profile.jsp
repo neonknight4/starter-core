@@ -200,6 +200,7 @@
                                 </div>
 
                                 <form method="post" action="<%= ctx%>/upload-avatar?lang=${lang}" enctype="multipart/form-data">
+                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                     <label class="profile-avatar-btn" for="avatarFile">
                                         <svg width="14" height="14"><use href="<%= ctx%>/assets/icons.svg#upload"></use></svg>
                                         ${i18n['profile.avatar.choose']}
@@ -223,6 +224,7 @@
                                 <!-- Fullname form -->
                                 <form method="post" action="<%= ctx%>/update-profile?lang=${lang}">
                                     <input type="hidden" name="action" value="fullname">
+                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                     <div class="form-section">
                                         <div class="form-section-header">
                                             <div class="form-section-title">${i18n['profile.fullname.eyebrow']}</div>
@@ -249,6 +251,7 @@
                                 <!-- Email form -->
                                 <form method="post" action="<%= ctx%>/update-profile?lang=${lang}">
                                     <input type="hidden" name="action" value="email">
+                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                     <div class="form-section">
                                         <div class="form-section-header">
                                             <div class="form-section-title">${i18n['profile.email.eyebrow']}</div>
@@ -276,6 +279,7 @@
                             <div class="panel">
                                 <form method="post" action="<%= ctx%>/update-profile?lang=${lang}">
                                     <input type="hidden" name="action" value="password">
+                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                     <div class="form-section">
                                         <div class="form-section-header">
                                             <div class="form-section-title">${i18n['profile.password.eyebrow']}</div>

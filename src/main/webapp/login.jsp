@@ -40,6 +40,7 @@
                     <p class="login-sub">${i18n['user.login.subheading']}</p>
 
                     <form method="post" action="${pageContext.request.contextPath}/login?lang=${lang}" class="login-form">
+                        <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
                         <% if (verifyEmailSent) { %>
                         <div class="alert-success">${i18n['register.success.verify']}</div>

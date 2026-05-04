@@ -41,6 +41,7 @@
                     <p class="login-sub">${i18n['register.subheading']}</p>
 
                     <form method="post" action="<%= ctx%>/register?lang=<%= lang%>" class="login-form">
+                        <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
                         <% if (errorMessage != null) { %>
                         <div class="alert-error"><%= errorMessage%></div>

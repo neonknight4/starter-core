@@ -47,7 +47,22 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 ---
 
-### Backlog — Auth & bezbednost
+### Sprint 8 — Web security hardening + password reset
+
+#### CORS fix (V008)
+- `CorsFilter` — konfigurabilan whitelist umesto `*`; default `localhost` za dev
+
+#### Secure cookies (V009)
+- `web.xml` session-config: `HttpOnly`, `SameSite=Strict` programatski u `AuthFilter`
+
+#### CSRF zaštita na JSP formama (V003)
+- `CsrfFilter` generiše per-session token, čuva u sesiji
+- Hidden field `<input type="hidden" name="_csrf" value="...">` na svim POST formama (login.jsp, register.jsp, profile forme)
+- Filter proverava token na svakom POST — 403 ako se ne poklapa
+- JSF forme su zaštićene View State mehanizmom — filter pokriva samo JSP
+
+#### Rate limit fix (V010 + V011)
+- `RateLimitFilter` — ukloniti poverenje u `X-Forwarded-For`; dodati `/api/auth/login` u pokrivenost
 
 #### Forgot password flow
 - Korisnik unosi email na `/forgot-password.jsp`
@@ -56,11 +71,9 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - `ResetPasswordServlet` validira token, prikazuje formu za novu lozinku, upisuje hash, briše token
 - Audit event `PASSWORD_RESET_VIA_EMAIL`
 
-#### CSRF zaštita na JSP formama
-- `CsrfFilter` generiše per-session token, čuva u sesiji
-- Hidden field `<input type="hidden" name="_csrf" value="...">` na svim POST formama (login.jsp, register.jsp, profile forme)
-- Filter proverava token na svakom POST — 403 ako se ne poklapa
-- JSF forme su zaštićene View State mehanizmom — filter pokriva samo JSP
+---
+
+### Backlog — Auth & bezbednost
 
 #### Account lockout per-user
 - Tabela `app_user` dobija kolonu `failed_login_attempts INT DEFAULT 0` i `locked_until TIMESTAMP NULL`

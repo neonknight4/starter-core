@@ -31,7 +31,7 @@ public class RateLimitFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
 
         if ("POST".equalsIgnoreCase(request.getMethod())) {
-            String ip = getClientIp(request);
+            String ip = request.getRemoteAddr();
             if (isBlocked(ip)) {
                 blockRequest(request, response);
                 return;
@@ -68,8 +68,14 @@ public class RateLimitFilter implements Filter {
 
     private void blockRequest(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-        request.setAttribute("errorMessage", getRateLimitMessage(request));
-        request.getRequestDispatcher("/login.jsp").forward(request, response);
+        response.setStatus(429);
+        if (request.getRequestURI().contains("/api/")) {
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"ok\":false,\"error\":\"Too many requests. Try again in 15 minutes.\"}");
+        } else {
+            request.setAttribute("errorMessage", getRateLimitMessage(request));
+            request.getRequestDispatcher("/login.jsp").forward(request, response);
+        }
     }
 
     private String getRateLimitMessage(HttpServletRequest request) {
@@ -79,13 +85,5 @@ public class RateLimitFilter implements Filter {
             if (msg != null) return msg;
         }
         return "Too many login attempts. Please try again in 15 minutes.";
-    }
-
-    private static String getClientIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isEmpty()) {
-            return xff.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

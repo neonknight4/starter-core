@@ -2,16 +2,16 @@
 
 **Scope:** `src/main/java/com/starter/` + `src/main/webapp/`
 **Auditor:** Claude (AI)
-**Date:** 2026-04-28
+**Datum poslednjeg audita:** 2026-05-04
 **Standard:** OWASP Top 10 (2021)
 
 ---
 
 ## Executive Summary
 
-- **Risk Level:** HIGH → MEDIUM (posle primenjenih fixeva)
-- **Vulnerabilities Found:** 7
-- **Fixed in ovoj sesiji:** V001, mysql-connector upgrade
+- **Risk Level:** MEDIUM (posle primenjenih fixeva iz prethodnih sprinteva)
+- **Ocena:** 68/100
+- **Otvorene ranjivosti:** 8 (2 critical, 3 high, 3 medium)
 
 ---
 
@@ -19,30 +19,28 @@
 
 | ID | Category | Severity | Location | Status |
 |----|----------|----------|----------|--------|
-| V001 | A07 Auth Failures — Session Fixation | HIGH | `LoginServlet.java:35`, `AdminLoginBean.java:37` | ✅ FIXED |
-| V002 | A05 Misconfiguration — JSF Development Stage | HIGH | `web.xml:8` | ⏳ Pre-prod |
-| V003 | A01 Broken Access Control — CSRF na JSP formama | MEDIUM | `UserProfileServlet`, `AvatarUploadServlet` | 🔵 OPEN |
-| V004 | A05 Misconfiguration — Missing CSP header | MEDIUM | `AuthFilter.java` | 🔵 OPEN |
-| V005 | A07 Auth Failures — No brute-force protection | MEDIUM | `LoginServlet`, `AdminLoginBean` | 🔵 Sprint 3 |
-| V006 | A01 Broken Access Control — IDOR na avatarima | LOW | `AvatarServlet.java:33` | 🔵 Acceptable |
-| V007 | A02 Crypto — MIME type bez magic bytes | LOW | `UserAvatarService.java:44` | 🔵 Acceptable |
+| V001 | A07 — Session Fixation | HIGH | `LoginServlet.java`, `AdminLoginBean.java` | ✅ FIXED (Sprint 3) |
+| V002 | A05 — JSF Development Stage | HIGH | `web.xml:8` | ⏳ Pre-prod |
+| V003 | A01 — CSRF na JSP formama | MEDIUM | `login.jsp`, `register.jsp`, `profile.jsp` | 🔵 Sprint 8 |
+| V004 | A05 — Missing CSP header | MEDIUM | `AuthFilter.java` | ✅ FIXED (Sprint 7) |
+| V005 | A07 — No brute-force protection | MEDIUM | `LoginServlet`, `AdminLoginBean` | ✅ FIXED (Sprint 3) |
+| V006 | A01 — IDOR na avatarima | LOW | `AvatarServlet.java:33` | 🔵 Acceptable |
+| V007 | A02 — MIME type bez magic bytes | LOW | `UserAvatarService.java:44` | 🔵 Acceptable |
+| V008 | A05 — CORS: `*` wildcard | CRITICAL | `CorsFilter.java:25` | 🔵 Sprint 8 |
+| V009 | A05 — Missing HttpOnly/Secure/SameSite na session cookie | CRITICAL | `web.xml` (session-config) | 🔵 Sprint 8 |
+| V010 | A07 — X-Forwarded-For spoofing u rate limiteru | HIGH | `RateLimitFilter.java` | 🔵 Sprint 8 |
+| V011 | A07 — Rate limit ne pokriva `/api/auth/login` | HIGH | `ApiLoginServlet.java` | 🔵 Sprint 8 |
+| V012 | A03 — LIKE wildcards nisu escaped u pretrazi | LOW | `UserDao.java:138` | 🔵 Backlog |
+| V013 | A09 — Profile izmene nisu u audit logu | MEDIUM | `UserProfileServlet.java` | 🔵 Backlog |
+| V014 | A03 — `verifyUrl` nije HTML-escaped u mail templateu | MEDIUM | `EmailService.java:34` | 🔵 Backlog |
 
 ---
 
-## V001 — Session Fixation ✅ FIXED
+## V001 — Session Fixation ✅ FIXED (Sprint 3)
 
 **Severity:** HIGH (CVSS 7.5)
-**Location:** `LoginServlet.java`, `AdminLoginBean.java`
 
 `getSession(true)` vraćao postojeću sesiju bez invalidacije. Fiksirano invalidacijom stare sesije pre kreiranja nove pri svakom uspešnom loginu.
-
-```java
-// Fix u LoginServlet i AdminLoginBean:
-HttpSession old = request.getSession(false);
-if (old != null) old.invalidate();
-HttpSession session = request.getSession(true);
-session.setAttribute(SessionKeys.CURRENT_USER, user);
-```
 
 ---
 
@@ -60,70 +58,127 @@ session.setAttribute(SessionKeys.CURRENT_USER, user);
 
 ---
 
-## V003 — CSRF na JSP formama 🔵 OPEN
+## V003 — CSRF na JSP formama 🔵 Sprint 8
 
 **Severity:** MEDIUM (CVSS 5.4)
-**Location:** `/update-profile`, `/complete-profile`, `/upload-avatar`
+**Location:** `login.jsp`, `register.jsp`, `user/profile.jsp`, `user/complete-profile.jsp`
 
-JSF forme imaju `ViewState` CSRF zaštitu. JSP forme nemaju token. Maliciozni sajt može triggerovati promenu emaila/lozinke autentifikovanog korisnika.
+JSF forme imaju `ViewState` CSRF zaštitu. JSP forme nemaju token.
 
-**Attack vector:**
-```html
-<form action="https://app.example.com/update-profile" method="post">
-  <input name="action" value="email">
-  <input name="email" value="attacker@evil.com">
-</form>
-<script>document.forms[0].submit()</script>
-```
-
-**Remediation:** Dodati CSRF token u sesiju + hidden field, validirati u servletima.
+**Remediation:** `CsrfFilter` — per-session token, hidden field `_csrf`, validacija na svakom POST.
 
 ---
 
-## V004 — Missing Content-Security-Policy 🔵 OPEN
+## V004 — Missing Content-Security-Policy ✅ FIXED (Sprint 7)
 
 **Severity:** MEDIUM (CVSS 5.0)
-**Location:** `AuthFilter.java`
 
-`AuthFilter` postavlja `X-Content-Type-Options` i `X-Frame-Options`, ali ne i CSP.
-
-```java
-// Dodati u AuthFilter.doFilter():
-httpResponse.setHeader("Content-Security-Policy",
-    "default-src 'self'; " +
-    "style-src 'self' https://fonts.googleapis.com; " +
-    "font-src 'self' https://fonts.gstatic.com; " +
-    "img-src 'self' data:; " +
-    "script-src 'self'");
-httpResponse.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-```
+CSP header dodat u `AuthFilter.java`. Implementiran sa `unsafe-inline` zbog inline stilova — V004b u backlogu.
 
 ---
 
-## V005 — No Brute-Force Protection 🔵 Sprint 3
+## V005 — No Brute-Force Protection ✅ FIXED (Sprint 3)
 
-**Severity:** MEDIUM (CVSS 5.3)
-**Location:** `LoginServlet.java`, `AdminLoginBean.java`
-
-Neograničen broj pokušaja logina. Već u Sprint 3 backlogu (task 5).
+`RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min na `/login` i `/register`.
 
 ---
 
 ## V006 — IDOR na avatarima 🔵 Acceptable
 
 **Severity:** LOW (CVSS 3.1)
-**Location:** `AvatarServlet.java:33`
 
-`/avatar/{userId}` vraća avatar bilo kog korisnika autentifikovanom korisniku. Prihvatljivo za template jer su avatari profile slike niske osetljivosti. Za aplikacije sa privatnim profilima dodati proveru role/vlasništva.
+`/avatar/{userId}` vraća avatar bilo kog korisnika. Prihvatljivo za template (avatari su niske osetljivosti).
 
 ---
 
 ## V007 — MIME type bez magic bytes 🔵 Acceptable
 
 **Severity:** LOW (CVSS 2.5)
-**Location:** `UserAvatarService.java:44`
 
-Validacija MIME tipa se oslanja na `Content-Type` header (user-supplied). Rizik ograničen jer se fajlovi čuvaju van webroot-a i nema server-side izvršavanja. Za produkciju razmotriti Apache Tika za magic bytes validaciju.
+Fajlovi se čuvaju van webroot-a, nema server-side izvršavanja. Prihvatljiv rizik.
+
+---
+
+## V008 — CORS wildcard `*` 🔵 Sprint 8
+
+**Severity:** CRITICAL (CVSS 8.1)
+**Location:** `CorsFilter.java:25`
+
+`Access-Control-Allow-Origin: *` dozvoljava svim domenima cross-origin requeste na API endpointe. Omogućuje CSRF i data exfiltration iz browsera.
+
+**Remediation:** Konfigurabilan whitelist domena, default `localhost` za dev.
+
+---
+
+## V009 — Session cookie bez HttpOnly/Secure/SameSite 🔵 Sprint 8
+
+**Severity:** CRITICAL (CVSS 8.0)
+**Location:** `web.xml` (session-config odeljak)
+
+Cookie nema zaštitne atribute:
+- `HttpOnly` — cookie čitljiv iz JS (XSS vektor)
+- `Secure` — cookie se šalje i preko HTTP
+- `SameSite=Strict` — CSRF vektor
+
+**Remediation:**
+```xml
+<session-config>
+  <cookie-config>
+    <http-only>true</http-only>
+    <secure>false</secure><!-- true u produkciji -->
+  </cookie-config>
+</session-config>
+```
+`SameSite` se dodaje programatski u `AuthFilter` (Servlet spec ne podržava deklarativno).
+
+---
+
+## V010 — X-Forwarded-For spoofing 🔵 Sprint 8
+
+**Severity:** HIGH (CVSS 7.3)
+**Location:** `RateLimitFilter.java`
+
+Rate limiter bezuslovno veruje `X-Forwarded-For` headeru. Napadač može rotirati IP adrese i zaobići rate limit.
+
+**Remediation:** Koristiti samo real remote addr; `X-Forwarded-For` samo ako je proxy na whitelisti.
+
+---
+
+## V011 — Bez rate limitinga na `/api/auth/login` 🔵 Sprint 8
+
+**Severity:** HIGH (CVSS 7.3)
+**Location:** `ApiLoginServlet.java`
+
+`RateLimitFilter` pokriva samo `/login` i `/register`. API login endpoint je potpuno nezaštićen od brute-force.
+
+**Remediation:** Proširiti `RateLimitFilter` da pokriva i `/api/auth/login`.
+
+---
+
+## V012 — LIKE wildcards u pretrazi 🔵 Backlog
+
+**Severity:** LOW (CVSS 2.5)
+**Location:** `UserDao.java:138`
+
+`%` i `_` u search termu nisu escaped. Nema SQL injection rizika (PreparedStatement), ali pogrešni rezultati.
+
+---
+
+## V013 — Profile izmene nisu u audit logu 🔵 Backlog
+
+**Severity:** MEDIUM (CVSS 4.3)
+**Location:** `UserProfileServlet.java`
+
+Promene lozinke, emaila i punog imena nisu logovane u `app_audit_log`.
+
+---
+
+## V014 — verifyUrl nije HTML-escaped u mailu 🔵 Backlog
+
+**Severity:** MEDIUM (CVSS 4.0)
+**Location:** `EmailService.java:34`
+
+`verifyUrl` se ubacuje u HTML template bez escaping-a. Nizak rizik jer URL generiše server.
 
 ---
 
@@ -134,32 +189,36 @@ Validacija MIME tipa se oslanja na `Content-Type` header (user-supplied). Rizik 
 | X-Content-Type-Options | ✅ | `nosniff` |
 | X-Frame-Options | ✅ | `DENY` |
 | Cache-Control | ✅ | `no-store` |
-| Content-Security-Policy | ❌ | V004 — dodati |
+| Content-Security-Policy | ✅ | Dodat Sprint 7, `unsafe-inline` ostaje |
 | Strict-Transport-Security | ❌ | Samo za HTTPS deployment |
-| Referrer-Policy | ❌ | Dodati uz CSP |
+| Referrer-Policy | ❌ | Backlog |
+| HttpOnly cookie | ❌ | Sprint 8 (V009) |
+| SameSite=Strict cookie | ❌ | Sprint 8 (V009) |
 
 ---
 
 ## Dependency Vulnerabilities
 
-| Paket | Stara verzija | Nova verzija | Status |
-|-------|--------------|-------------|--------|
-| `mysql-connector-j` | 8.3.0 | 9.1.0 | ✅ UPGRADED |
-| `jakarta.jakartaee-web-api` | 10.0.0 | — | ✅ provided/TomEE |
+| Paket | Verzija | Status |
+|-------|---------|--------|
+| `mysql-connector-j` | 9.1.0 | ✅ Aktuelna |
+| `jakarta.jakartaee-web-api` | 10.0.0 | ✅ provided/TomEE |
+| `angus-mail` | 2.0.3 | ✅ Aktuelna |
 
 ---
 
 ## Remediation Priority
 
-🔴 **Immediate (pre produkcionog deploymenata):**
-1. ~~V001 — Session fixation~~ ✅ FIXED
-2. V002 — `PROJECT_STAGE = Production`
+🔴 **Sprint 8 (CRITICAL/HIGH):**
+1. V008 — CORS wildelist
+2. V009 — Secure cookie atributi
+3. V003 — CSRF tokeni
+4. V010 / V011 — Rate limit fix
 
-🟠 **This Sprint / Soon:**
-3. V004 — CSP + Referrer-Policy header u `AuthFilter`
-4. V005 — Rate limiting na login endpointima (Sprint 3, task 5)
+🟠 **Pre produkcije:**
+5. V002 — `PROJECT_STAGE = Production`
 
 🟡 **Backlog:**
-5. V003 — CSRF tokeni za JSP forme
-6. V006 — IDOR avatar provera (ako avatari postanu privatni)
-7. V007 — Magic bytes MIME validacija
+6. V012 — LIKE escaping
+7. V013 — Audit log za profile izmene
+8. V014 — verifyUrl escaping

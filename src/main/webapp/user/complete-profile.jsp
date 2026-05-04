@@ -34,6 +34,7 @@
         <p class="onboarding-desc"><%= LocaleUtil.format(request, "onboarding.subheading", displayName) %></p>
 
         <form method="post" action="<%= ctx %>/complete-profile?lang=${lang}" class="onboarding-form">
+            <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
             <% if (errorMessage != null) { %>
             <div class="alert-error"><%= errorMessage %></div>

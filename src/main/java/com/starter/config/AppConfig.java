@@ -24,6 +24,7 @@ public class AppConfig implements ServletContextListener {
     private static String mailPassword;
     private static String mailFrom;
     private static String mailTls;
+    private static String corsAllowedOrigin;
     private static final Properties LOCAL_PROPERTIES = loadLocalProperties();
 
     @Override
@@ -39,6 +40,7 @@ public class AppConfig implements ServletContextListener {
         mailPassword = resolve("STARTER_MAIL_PASSWORD", "starter.mail.password", null);
         mailFrom = resolve("STARTER_MAIL_FROM", "starter.mail.from", null);
         mailTls = resolve("STARTER_MAIL_TLS", "starter.mail.tls", "true");
+        corsAllowedOrigin = resolve("STARTER_CORS_ORIGIN", "starter.cors.origin", null);
     }
 
     @Override
@@ -69,6 +71,7 @@ public class AppConfig implements ServletContextListener {
     public static String getMailPassword() { return mailPassword; }
     public static String getMailFrom() { return mailFrom != null ? mailFrom : mailUser; }
     public static String getMailTls() { return mailTls; }
+    public static String getCorsAllowedOrigin() { return corsAllowedOrigin; }
 
     private String resolve(String envKey, String systemPropertyKey, String fallback) {
         String envValue = trimToNull(System.getenv(envKey));

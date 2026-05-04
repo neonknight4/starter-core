@@ -264,10 +264,10 @@ Redosled za trenutno stanje:
 9. [`009_create_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/009_create_app_setting.sql)
 10. [`010_alter_app_user_email_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/010_alter_app_user_email_token.sql)
 11. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-10. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-12. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql)
-13. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
-14. [`104_seed_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/104_seed_app_setting.sql)
+11. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql) ← samo lokalni dev
+12. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
+13. [`104_seed_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/104_seed_app_setting.sql)
+14. [`105_seed_app_setting_email_verification.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/105_seed_app_setting_email_verification.sql)
 
 ### Multilanguage setup
 

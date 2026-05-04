@@ -14,23 +14,39 @@ mvn clean package -DskipTests  # čist build
 
 ```
 src/main/java/com/starter/
-  beans/       — JSF @Named managed beans (AdminLoginBean)
+  admin/       — JSF beans i API servleti za admin panel (dashboard, users, profile, settings, audit)
+  api/         — BaseApiServlet, token/ (ApiToken, ApiTokenDao, ApiTokenService)
+  audit/       — AuditLog, AuditLogDao, AuditLogService, AuditEvent
+  auth/        — LoginServlet, LogoutServlet, RegisterServlet, VerifyServlet, CompleteProfileServlet,
+                 ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet, AuthService
   config/      — AppConfig (ServletContextListener, učitava DB konfiguraciju)
-  dao/         — JDBC DAO, UserDao
-  model/       — User, UserRole
-  service/     — AuthService
-  servlet/     — @WebServlet handleri (LoginServlet, LogoutServlet)
-  util/        — DatabaseProvider, PasswordUtil, SessionKeys, ResourceBundleMap
-  web/         — AuthFilter, LocaleFilter
+  health/      — HealthServlet (/health endpoint)
+  language/    — AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
+  mail/        — EmailService (JavaMail, HTML template)
+  setting/     — AppSetting, AppSettingDao, AppSettingService
+  user/        — User, UserRole, UserDao, UserService, UserFilter, UserProfileServlet
+    avatar/    — UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
+  util/        — DatabaseProvider, PasswordUtil, SessionKeys, ResourceBundleMap, LocaleUtil, BaseDao
+  web/         — AuthFilter, ApiAuthFilter, CorsFilter, LocaleFilter, RateLimitFilter
 
 src/main/webapp/
   assets/css/app.css         — CSS entrypoint koji učitava modularne stilove
   index.jsp                  — landing page
   login.jsp                  — user login (JSP, POST → /login)
+  register.jsp               — registracija
   access-denied.jsp          — 403 stranica
+  404.jsp / 500.jsp          — error stranice
+  api-docs.jsp               — OpenAPI dokumentacija
   user/home.jsp              — home za REGULAR_USER (zaštićeno)
+  user/profile.jsp           — korisnički profil
+  user/complete-profile.jsp  — onboarding (nakon registracije)
   admin/login.xhtml          — admin login (JSF, AdminLoginBean)
-  admin/dashboard.xhtml      — admin dashboard (JSF, zaštićeno)
+  admin/dashboard.xhtml      — admin dashboard sa paginiranom listom korisnika
+  admin/edit-user.xhtml      — edit korisnika
+  admin/profile.xhtml        — admin profil
+  admin/settings.xhtml       — app settings (email verifikacija, registracija toggle)
+  admin/audit-log.xhtml      — audit log pregled
+  WEB-INF/mail-templates/    — HTML mail template-i (verify.html, welcome.html)
   WEB-INF/web.xml
   META-INF/context.xml       — JNDI datasource primer (opciono)
 
@@ -54,8 +70,6 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 
 ## Baza podataka
 
-**Jedina tabela trenutno:** `app_user` (id, email, password_hash, full_name, role, active, created_at)
-
 **NIKAD ORM** — čist JDBC sa `PreparedStatement`. Nema Hibernate, nema JPA.
 
 **Konfiguracija** (redosled učitavanja):
@@ -64,10 +78,30 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 3. `src/main/resources/local-db.properties` (gitignored, za lokalni dev)
 4. `web.xml` context params (ostavljati prazne)
 
+**Tabele:**
+- `app_user` — korisnici (id, email, password_hash, full_name, role, active, local_login, email_verified, email_token, email_token_expires_at, created_at)
+- `user_avatar` — binarni avatar podaci (user_id, content_type, data)
+- `app_language` — dostupni jezici (code, name, active)
+- `app_audit_log` — audit trail svih akcija (event, actor_id, target_id, ip, detail, created_at)
+- `api_token` — access/refresh token parovi (user_id, token_hash, refresh_token_hash, expires_at)
+- `app_setting` — key/value konfiguracija (key, value); trenutni ključevi: `email.verification.enabled`, `registration.enabled`
+
 **SQL fajlovi** — izvršavati ručno u numerisanom redu:
 - `001_create_app_user.sql`
+- `002_alter_app_user_onboarding.sql`
+- `003_create_user_avatar.sql`
+- `004_create_app_language.sql`
+- `005_alter_app_user_password_hash.sql`
+- `006_create_app_audit_log.sql`
+- `007_create_api_token.sql`
+- `008_alter_api_token_refresh.sql`
+- `009_create_app_setting.sql`
+- `010_alter_app_user_email_token.sql`
 - `101_seed_app_user.sql`
-- `102_seed_admin_local_login.sql` ← samo za lokalni dev, sadrži admin/admin hash
+- `102_seed_admin_local_login.sql` ← samo za lokalni dev, sadrži PBKDF2 hash lozinke "admin"
+- `103_seed_app_language.sql`
+- `104_seed_app_setting.sql`
+- `105_seed_app_setting_email_verification.sql`
 
 SQL konvencija za nove tabele:
 - `00x_create_<ime>.sql` — CREATE TABLE
@@ -115,11 +149,14 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 
 ## Sigurnost — poznati problemi (TODO)
 
-1. **KRITIČNO:** `PasswordUtil.sha256()` koristi nesalted SHA-256. Zameniti sa PBKDF2WithHmacSHA256 pre produkcije. Sve postojeće lozinke su pokvarene nakon promene.
-2. **VISOKO:** `102_seed_admin_local_login.sql` sadrži SHA-256("admin"). Ovaj fajl NE ide u produkcijsku bazu.
-3. **VISOKO:** `web.xml` ima `jakarta.faces.PROJECT_STAGE = Development`. Promeniti na `Production` za deployment.
-4. **SREDNJE:** `AuthFilter` ne dodaje HTTP security headere. Dodati `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`.
-5. **SREDNJE:** Nema rate limitinga na login endpointima.
+1. **VISOKO:** `web.xml` ima `jakarta.faces.PROJECT_STAGE = Development`. Promeniti na `Production` za deployment.
+2. **VISOKO:** `102_seed_admin_local_login.sql` sadrži PBKDF2 hash lozinke "admin". Ovaj fajl NE ide u produkcijsku bazu.
+
+Implementirano:
+- `PasswordUtil` koristi `PBKDF2WithHmacSHA256` sa random saltom (65536 iteracija)
+- `AuthFilter` dodaje `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`
+- `RateLimitFilter` štiti login i register endpointe od brute-force napada
+- CSP header na svim stranicama
 
 ## Pravila rada
 
