@@ -3,6 +3,7 @@ package com.starter.web;
 import com.starter.user.User;
 import com.starter.util.SessionKeys;
 import java.io.IOException;
+import java.util.Collection;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -41,6 +42,7 @@ public class AuthFilter implements Filter {
 
         if (isPublic(path)) {
             chain.doFilter(request, response);
+            addSameSite(httpResponse);
             return;
         }
 
@@ -62,10 +64,22 @@ public class AuthFilter implements Filter {
         }
 
         chain.doFilter(request, response);
+        addSameSite(httpResponse);
     }
 
     @Override
     public void destroy() {
+    }
+
+    private void addSameSite(HttpServletResponse response) {
+        Collection<String> headers = response.getHeaders("Set-Cookie");
+        if (headers.isEmpty()) return;
+        boolean first = true;
+        for (String header : headers) {
+            String updated = header.contains("SameSite") ? header : header + "; SameSite=Strict";
+            if (first) { response.setHeader("Set-Cookie", updated); first = false; }
+            else { response.addHeader("Set-Cookie", updated); }
+        }
     }
 
     private boolean isPublic(String path) {

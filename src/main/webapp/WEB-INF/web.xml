@@ -118,7 +118,6 @@
         <cookie-config>
             <http-only>true</http-only>
             <!-- secure: set to true when deployed over HTTPS -->
-            <same-site>Strict</same-site>
         </cookie-config>
     </session-config>
 
