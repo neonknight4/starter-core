@@ -26,8 +26,18 @@ public class CorsFilter implements Filter {
         String allowedOrigin = AppConfig.getCorsAllowedOrigin();
         String requestOrigin = request.getHeader("Origin");
 
-        if (allowedOrigin != null && requestOrigin != null && allowedOrigin.equalsIgnoreCase(requestOrigin)) {
-            response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+        boolean allow = false;
+        if (requestOrigin != null) {
+            if (allowedOrigin != null && allowedOrigin.equalsIgnoreCase(requestOrigin)) {
+                allow = true;
+            } else if (allowedOrigin == null && requestOrigin.matches("https?://localhost(:\\d+)?")) {
+                // Dev fallback: allow any localhost origin when STARTER_CORS_ORIGIN is not configured
+                allow = true;
+            }
+        }
+
+        if (allow) {
+            response.setHeader("Access-Control-Allow-Origin", requestOrigin);
             response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
             response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
             response.setHeader("Access-Control-Max-Age", "3600");

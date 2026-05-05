@@ -4,6 +4,7 @@ import com.starter.language.AppLanguageService;
 import com.starter.setting.AppSettingService;
 import com.starter.util.LocaleUtil;
 import com.starter.util.ResourceBundleMap;
+import com.starter.util.SessionKeys;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Locale;
@@ -16,6 +17,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 public class LocaleFilter implements Filter {
 
@@ -48,6 +50,10 @@ public class LocaleFilter implements Filter {
         } catch (SQLException ignored) {
             httpRequest.setAttribute("registrationEnabled", false);
         }
+
+        HttpSession session = httpRequest.getSession(false);
+        String theme = session != null ? (String) session.getAttribute(SessionKeys.THEME) : null;
+        httpRequest.setAttribute("theme", theme != null ? theme : "dark");
 
         chain.doFilter(request, response);
     }

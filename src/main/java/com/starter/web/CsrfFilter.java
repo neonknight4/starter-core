@@ -62,10 +62,9 @@ public class CsrfFilter implements Filter {
 
     private boolean requiresValidation(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        // API endpoints use Bearer token auth — skip CSRF
         if (uri.contains("/api/")) return false;
-        // JSF handles CSRF via ViewState — skip xhtml
         if (uri.endsWith(".xhtml")) return false;
+        if (uri.endsWith("/update-theme")) return false;
         return true;
     }
 }

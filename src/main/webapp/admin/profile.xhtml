@@ -9,9 +9,8 @@
         <f:viewParam name="msg" value="#{adminProfileBean.msg}"/>
         <f:event type="preRenderView" listener="#{adminProfileBean.init}"/>
     </f:metadata>
-    <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}">
+    <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}" data-theme="#{adminLoginBean.currentTheme}" data-ctx="#{request.contextPath}">
         <h:head>
-            <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
             <title>#{msg['admin.profile.meta.title']}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
             <link rel="preconnect" href="https://fonts.googleapis.com"/>

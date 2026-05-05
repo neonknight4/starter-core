@@ -92,6 +92,12 @@ public class AdminLoginBean implements Serializable {
         return user.getRole().name().toLowerCase(Locale.ROOT);
     }
 
+    public String getCurrentTheme() {
+        Object theme = FacesContext.getCurrentInstance().getExternalContext()
+                .getSessionMap().get(SessionKeys.THEME);
+        return theme != null ? theme.toString() : "dark";
+    }
+
     public String getEmail() {
         return email;
     }

@@ -2,7 +2,6 @@
 <!DOCTYPE html>
 <html lang="${lang}">
     <head>
-        <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${i18n['landing.meta.title']}</title>

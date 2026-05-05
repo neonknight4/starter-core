@@ -3,8 +3,16 @@ function toggleTheme() {
     var current = html.getAttribute('data-theme') || 'dark';
     var next = current === 'light' ? 'dark' : 'light';
     html.setAttribute('data-theme', next);
-    localStorage.setItem('starter-theme', next);
     updateThemeToggleIcons(next);
+
+    var ctx = document.documentElement.dataset.ctx || '';
+    var body = new URLSearchParams();
+    body.append('theme', next);
+    fetch(ctx + '/update-theme', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body.toString()
+    });
 }
 
 function updateThemeToggleIcons(theme) {
@@ -17,6 +25,6 @@ function updateThemeToggleIcons(theme) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    var theme = localStorage.getItem('starter-theme') || 'dark';
+    var theme = document.documentElement.getAttribute('data-theme') || 'dark';
     updateThemeToggleIcons(theme);
 });
