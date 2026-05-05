@@ -66,12 +66,14 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - `GET /api/admin/audit-log` — paginisani log (query param `page`, `size`)
 - `BaseApiServlet` — apstraktna baza (`ok()`, `error()`, `parseBody()`, `getAuthUser()`, `requireAdmin()`, `clientIp()`)
 - `ApiAuthFilter` + `ApiTokenService` + tabela `api_token`; `CorsFilter` za preflight
-- `RateLimitFilter` — IP-based, 10 pokušaja / 15 min na login endpointima
+- `RateLimitFilter` — IP-based, 10 pokušaja / 15 min na `/login`, `/register`, `/api/auth/login`
+- `CsrfFilter` — per-session CSRF token na svim JSP POST formama (JSF zaštićen ViewState)
 - OpenAPI 3.0.3 spec: `assets/openapi.yaml`; Swagger UI: `/api-docs.jsp` (javno, bez logina)
 
 **UI**
-- modularni dark design sistem u `src/main/webapp/assets/css/`
+- modularni dark/light design sistem u `src/main/webapp/assets/css/`
 - app shell sa sidebar navigacijom, odvojena admin i user tema
+- light/dark theme switcher: taster u sidebar footer-u, tема se čuva u HTTP sesiji (default: dark), `ThemeServlet` + `SessionKeys.THEME`
 - Inter + JetBrains Mono fontovi (Google Fonts CDN, fallback na sistemske fontove)
 - SVG sprite u `assets/icons.svg`
 
@@ -91,13 +93,13 @@ src/main/java/com/starter/
                   ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet
   config/         AppConfig
   language/       AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
-  user/           User, UserRole, UserFilter, UserDao, UserService, UserProfileServlet
+  user/           User, UserRole, UserFilter, UserDao, UserService, UserProfileServlet, ThemeServlet
                   UserResponse, ApiMeServlet
   user/avatar/    UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
                   ApiMeAvatarServlet, ApiAvatarServlet
   util/           DatabaseProvider, PasswordUtil, SessionKeys, LocaleUtil, ResourceBundleMap, UploadConfig
   util/dao/       BaseDao
-  web/            AuthFilter, LocaleFilter, RateLimitFilter, ApiAuthFilter, CorsFilter
+  web/            AuthFilter, LocaleFilter, RateLimitFilter, ApiAuthFilter, CorsFilter, CsrfFilter
 ```
 
 Ostale lokacije:
@@ -335,7 +337,7 @@ Ikone:
 - sve ikone su u SVG spritu `assets/icons.svg` kao `<symbol>` elementi
 - koristiti `<svg width="N" height="N"><use href=".../assets/icons.svg#id"></use></svg>`
 - nikad inline SVG u JSP/XHTML stranicama
-- dostupne ikone: `logo`, `arrow-right`, `arrow-left`, `home`, `user`, `users`, `settings`, `logout`, `check`, `grid`, `table`, `shield`, `lock`, `chevron-right`, `upload`
+- dostupne ikone: `logo`, `arrow-right`, `arrow-left`, `home`, `user`, `users`, `settings`, `logout`, `check`, `grid`, `table`, `shield`, `lock`, `chevron-right`, `upload`, `sun`, `moon`
 
 Ne dodavati inline stilove. Svaka nova stranica koristi postojeće module ili proširuje odgovarajući CSS fajl.
 

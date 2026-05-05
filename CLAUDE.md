@@ -24,10 +24,10 @@ src/main/java/com/starter/
   language/    — AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
   mail/        — EmailService (JavaMail, HTML template)
   setting/     — AppSetting, AppSettingDao, AppSettingService
-  user/        — User, UserRole, UserDao, UserService, UserFilter, UserProfileServlet
+  user/        — User, UserRole, UserDao, UserService, UserFilter, UserProfileServlet, ThemeServlet
     avatar/    — UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
   util/        — DatabaseProvider, PasswordUtil, SessionKeys, ResourceBundleMap, LocaleUtil, BaseDao
-  web/         — AuthFilter, ApiAuthFilter, CorsFilter, LocaleFilter, RateLimitFilter
+  web/         — AuthFilter, ApiAuthFilter, CorsFilter, CsrfFilter, LocaleFilter, RateLimitFilter
 
 src/main/webapp/
   assets/css/app.css         — CSS entrypoint koji učitava modularne stilove
@@ -126,9 +126,12 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 - XHTML: `<svg width="N" height="N"><use href="#{request.contextPath}/assets/icons.svg#id"/></svg>`
 - Nova ikona = novi `<symbol>` u `icons.svg`
 
-**CSS varijable:** sve boje i radii su u `:root` i `[data-role="user"]`.
-- Admin stranice: default tema (tamno/indigo akcent)
+**CSS varijable:** sve boje su u `:root` (dark default) i overrides u `[data-theme="light"]`, `[data-role="user"]`, `[data-theme="light"][data-role="user"]`.
+- Admin stranice: default tamna tema, indigo akcent; `data-role="admin"` ili `"superadmin"`
 - User stranice: `data-role="user"` na `<html>` tagu (teal akcent, svetliji tamni tonovi)
+- Tema (light/dark): `data-theme` atribut na `<html>` — setuje se server-side iz sesije (`LocaleFilter` za JSP, `AdminLoginBean.getCurrentTheme()` za XHTML)
+- `ThemeServlet` (`POST /update-theme`, session-auth required) — menja `SessionKeys.THEME` u sesiji
+- `theme.js` čita initial temu iz `data-theme` (ne iz localStorage), toggle šalje fetch POST na `/update-theme` koristeći `data-ctx` atribut `<html>` taga za context path
 
 **Fontovi:** Inter + JetBrains Mono sa Google Fonts CDN. Fallback stack funkcioniše bez interneta.
 
@@ -147,21 +150,27 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 
 **AJAX pravilo:** za interaktivne UI akcije koristiti AJAX/parcijalni update gde god je moguće i smisleno. Filteri, forme, tabele i akcioni dugmići ne treba da rade full-page refresh ako akcija može da se reši parcijalnim rerenderom. Full submit ostaviti za logine, eksplicitne redirect flow-ove i promene rute.
 
-## Sigurnost — poznati problemi (TODO)
+## Sigurnost
 
-1. **VISOKO:** `web.xml` ima `jakarta.faces.PROJECT_STAGE = Development`. Promeniti na `Production` za deployment.
-2. **VISOKO:** `102_seed_admin_local_login.sql` sadrži PBKDF2 hash lozinke "admin". Ovaj fajl NE ide u produkcijsku bazu.
+**Pre svakog deploymenata:**
+1. `web.xml` — `jakarta.faces.PROJECT_STAGE` promeniti na `Production`
+2. `web.xml` — `<cookie-config>` dodati `<secure>true</secure>` za HTTPS
+3. `102_seed_admin_local_login.sql` NE ide u produkcijsku bazu
 
-Implementirano:
-- `PasswordUtil` koristi `PBKDF2WithHmacSHA256` sa random saltom (65536 iteracija)
-- `AuthFilter` dodaje `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`
-- `RateLimitFilter` štiti login i register endpointe od brute-force napada
-- CSP header na svim stranicama
+**Implementirano (Sprint 8):**
+- `PasswordUtil` — `PBKDF2WithHmacSHA256`, random salt, 65536 iteracija
+- `AuthFilter` — `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`, `Content-Security-Policy`, `SameSite=Strict` (programatski rewriting Set-Cookie headera post-chain)
+- `RateLimitFilter` — IP-based (samo `request.getRemoteAddr()`, bez XFF trust), pokriva `/login`, `/register`, `/api/auth/login`; JSON 429 za API putanje
+- `CsrfFilter` — per-session 32-byte SecureRandom token; skip za `/api/`, `.xhtml`, `/assets/`, `/jakarta.faces.resource/`, `/update-theme`; 403 na mismatch
+- `CorsFilter` — whitelist via `STARTER_CORS_ORIGIN` env var; dev fallback `localhost`; bez `*` wildcard-a
+- `<cookie-config><http-only>true</http-only></cookie-config>` u `web.xml`
+
+**Detaljan audit:** `SECURITY_AUDIT.md` — trenutna ocena 82/100, 0 critical, 0 high production ranjivosti.
 
 ## Pravila rada
 
 1. Nikad ne menjati generisani kod u `target/` direktno.
-2. Svaka funkcionalna izmena ažurira `README.md` ako menja setup, build, login flow ili bazu.
+2. **Pre svakog commita:** ažurirati `README.md`, `DEVELOPMENT_PLAN.md` i `CLAUDE.md` ako izmena menja strukturu, infrastukturu, pakete, sigurnost ili setup. `SPRINT.md` i `SECURITY_AUDIT.md` ažurirati na kraju sprinta ili kada se status ranjivosti menja. Sve .md izmene idu u isti commit sa funkcionalnom izmenom.
 3. Nova tabela = novi numerisani SQL fajl u `db/mysql/`.
 4. Tajne vrednosti ne idu na Git (lozinke, API ključevi, lokalni kredencijali).
 5. `local-db.properties` je gitignored — ne pokušavati ga commitovati.

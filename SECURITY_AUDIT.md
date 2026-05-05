@@ -2,16 +2,18 @@
 
 **Scope:** `src/main/java/com/starter/` + `src/main/webapp/`
 **Auditor:** Claude (AI)
-**Datum poslednjeg audita:** 2026-05-04
+**Datum poslednjeg audita:** 2026-05-05
 **Standard:** OWASP Top 10 (2021)
 
 ---
 
 ## Executive Summary
 
-- **Risk Level:** MEDIUM (posle primenjenih fixeva iz prethodnih sprinteva)
-- **Ocena:** 68/100
-- **Otvorene ranjivosti:** 8 (2 critical, 3 high, 3 medium)
+- **Risk Level:** LOW-MEDIUM
+- **Ocena:** 82/100
+- **Otvorene ranjivosti:** 6 (0 critical, 1 high/pre-prod, 2 medium, 3 low)
+
+Sprint 8 zatvorio sve CRITICAL i HIGH production ranjivosti (V008, V009, V010, V011) i CSRF zaštitu na JSP formama (V003). Preostale ranjivosti su ili pre-prod konfiguracija (V002) ili low/medium backlog stavke bez kritičnog rizika.
 
 ---
 
@@ -20,165 +22,116 @@
 | ID | Category | Severity | Location | Status |
 |----|----------|----------|----------|--------|
 | V001 | A07 — Session Fixation | HIGH | `LoginServlet.java`, `AdminLoginBean.java` | ✅ FIXED (Sprint 3) |
-| V002 | A05 — JSF Development Stage | HIGH | `web.xml:8` | ⏳ Pre-prod |
-| V003 | A01 — CSRF na JSP formama | MEDIUM | `login.jsp`, `register.jsp`, `profile.jsp` | 🔵 Sprint 8 |
+| V002 | A05 — JSF Development Stage | HIGH | `web.xml` | ⏳ Pre-prod only |
+| V003 | A01 — CSRF na JSP formama | MEDIUM | `login.jsp`, `register.jsp`, `profile.jsp` | ✅ FIXED (Sprint 8) |
 | V004 | A05 — Missing CSP header | MEDIUM | `AuthFilter.java` | ✅ FIXED (Sprint 7) |
 | V005 | A07 — No brute-force protection | MEDIUM | `LoginServlet`, `AdminLoginBean` | ✅ FIXED (Sprint 3) |
-| V006 | A01 — IDOR na avatarima | LOW | `AvatarServlet.java:33` | 🔵 Acceptable |
-| V007 | A02 — MIME type bez magic bytes | LOW | `UserAvatarService.java:44` | 🔵 Acceptable |
-| V008 | A05 — CORS: `*` wildcard | CRITICAL | `CorsFilter.java:25` | 🔵 Sprint 8 |
-| V009 | A05 — Missing HttpOnly/Secure/SameSite na session cookie | CRITICAL | `web.xml` (session-config) | 🔵 Sprint 8 |
-| V010 | A07 — X-Forwarded-For spoofing u rate limiteru | HIGH | `RateLimitFilter.java` | 🔵 Sprint 8 |
-| V011 | A07 — Rate limit ne pokriva `/api/auth/login` | HIGH | `ApiLoginServlet.java` | 🔵 Sprint 8 |
-| V012 | A03 — LIKE wildcards nisu escaped u pretrazi | LOW | `UserDao.java:138` | 🔵 Backlog |
-| V013 | A09 — Profile izmene nisu u audit logu | MEDIUM | `UserProfileServlet.java` | 🔵 Backlog |
-| V014 | A03 — `verifyUrl` nije HTML-escaped u mail templateu | MEDIUM | `EmailService.java:34` | 🔵 Backlog |
+| V006 | A01 — IDOR na avatarima | LOW | `AvatarServlet.java` | 🔵 Acceptable |
+| V007 | A02 — MIME type bez magic bytes | LOW | `UserAvatarService.java` | 🔵 Acceptable |
+| V008 | A05 — CORS wildcard `*` | CRITICAL | `CorsFilter.java` | ✅ FIXED (Sprint 8) |
+| V009 | A05 — Missing HttpOnly/SameSite na session cookie | CRITICAL | `web.xml`, `AuthFilter.java` | ✅ FIXED (Sprint 8) |
+| V010 | A07 — X-Forwarded-For spoofing u rate limiteru | HIGH | `RateLimitFilter.java` | ✅ FIXED (Sprint 8) |
+| V011 | A07 — Rate limit ne pokriva `/api/auth/login` | HIGH | `ApiLoginServlet.java` | ✅ FIXED (Sprint 8) |
+| V012 | A03 — LIKE wildcards nisu escaped u pretrazi | LOW | `UserDao.java` | 🟡 Sprint 9 |
+| V013 | A09 — Profile izmene nisu u audit logu | MEDIUM | `UserProfileServlet.java` | 🟡 Sprint 9 |
+| V014 | A03 — `verifyUrl` nije HTML-escaped u mail templateu | MEDIUM | `EmailService.java` | 🟡 Sprint 9 |
 
 ---
 
-## V001 — Session Fixation ✅ FIXED (Sprint 3)
+## Fiksevi iz Sprint 8
 
-**Severity:** HIGH (CVSS 7.5)
+### V003 — CSRF na JSP formama ✅ FIXED
 
-`getSession(true)` vraćao postojeću sesiju bez invalidacije. Fiksirano invalidacijom stare sesije pre kreiranja nove pri svakom uspešnom loginu.
+`CsrfFilter` generiše per-session 32-byte `SecureRandom` token pri svakom requestu (skip za `/assets/`, `/jakarta.faces.resource/`, `/api/`, `.xhtml`, `/update-theme`). Sva 4 JSP POST forma (login, register, complete-profile, user profile) imaju hidden field `_csrf`. JSF forme su zaštićene ViewState mehanizmom — filter ih preskače.
+
+### V008 — CORS wildcard ✅ FIXED
+
+`CorsFilter` koristi konfigurabilan whitelist:
+- `STARTER_CORS_ORIGIN` env varijabla za produkciju
+- Dev fallback: bilo koji `http(s)://localhost[:port]`
+- Ako origin nije na listi: `Access-Control-Allow-Origin` se ne dodaje (request pada)
+
+### V009 — Session cookie bez zaštite ✅ FIXED
+
+- `HttpOnly=true` deklarativno u `web.xml` `<cookie-config>`
+- `SameSite=Strict` programatski u `AuthFilter.addSameSite()` — repisuje `Set-Cookie` headere post-chain (TomEE 10.1.4 OpenEJB parser ne podržava deklarativni `<same-site>`)
+- `Secure` ostaje `false` za dev; dodati `<secure>true</secure>` u `web.xml` pre HTTPS deploymenata
+
+### V010 — XFF spoofing ✅ FIXED
+
+`RateLimitFilter` sada koristi isključivo `request.getRemoteAddr()`. X-Forwarded-For header se ignoriše.
+
+### V011 — Rate limit ne pokriva API login ✅ FIXED
+
+`web.xml` — `RateLimitFilter` mapping dodat za `/api/auth/login`. API putanje vraćaju JSON 429 umesto redirect-a na `/login.jsp`.
 
 ---
 
-## V002 — JSF Development Stage ⏳ Pre-prod
+## Otvorene ranjivosti
+
+### V002 — JSF Development Stage ⏳ Pre-prod only
 
 **Severity:** HIGH (CVSS 7.0)
-**Location:** `web.xml:8`
+**Location:** `web.xml`
 
-`PROJECT_STAGE = Development` otkriva stack trace i interne JSF informacije. Ostaviti na Development za lokalni dev, promeniti na `Production` pre deploymenata.
+`PROJECT_STAGE = Development` otkriva stack trace i interne JSF informacije u error odgovorima.
+
+**Akcija:** Pre svakog deploymenata promeniti na `Production`. Nije prioritet za template/dev okruženje.
 
 ```xml
-<!-- Pre deploymenata: -->
 <param-value>Production</param-value>
 ```
 
 ---
 
-## V003 — CSRF na JSP formama 🔵 Sprint 8
-
-**Severity:** MEDIUM (CVSS 5.4)
-**Location:** `login.jsp`, `register.jsp`, `user/profile.jsp`, `user/complete-profile.jsp`
-
-JSF forme imaju `ViewState` CSRF zaštitu. JSP forme nemaju token.
-
-**Remediation:** `CsrfFilter` — per-session token, hidden field `_csrf`, validacija na svakom POST.
-
----
-
-## V004 — Missing Content-Security-Policy ✅ FIXED (Sprint 7)
-
-**Severity:** MEDIUM (CVSS 5.0)
-
-CSP header dodat u `AuthFilter.java`. Implementiran sa `unsafe-inline` zbog inline stilova — V004b u backlogu.
-
----
-
-## V005 — No Brute-Force Protection ✅ FIXED (Sprint 3)
-
-`RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min na `/login` i `/register`.
-
----
-
-## V006 — IDOR na avatarima 🔵 Acceptable
+### V006 — IDOR na avatarima 🔵 Acceptable
 
 **Severity:** LOW (CVSS 3.1)
+**Location:** `AvatarServlet.java`, `GET /api/avatar/{userId}`
 
-`/avatar/{userId}` vraća avatar bilo kog korisnika. Prihvatljivo za template (avatari su niske osetljivosti).
+`/avatar/{userId}` vraća avatar bilo kog korisnika. Prihvatljivo za template (avatari su niske osetljivosti, endpointi su read-only).
 
 ---
 
-## V007 — MIME type bez magic bytes 🔵 Acceptable
+### V007 — MIME type bez magic bytes 🔵 Acceptable
 
 **Severity:** LOW (CVSS 2.5)
+**Location:** `UserAvatarService.java`
 
-Fajlovi se čuvaju van webroot-a, nema server-side izvršavanja. Prihvatljiv rizik.
-
----
-
-## V008 — CORS wildcard `*` 🔵 Sprint 8
-
-**Severity:** CRITICAL (CVSS 8.1)
-**Location:** `CorsFilter.java:25`
-
-`Access-Control-Allow-Origin: *` dozvoljava svim domenima cross-origin requeste na API endpointe. Omogućuje CSRF i data exfiltration iz browsera.
-
-**Remediation:** Konfigurabilan whitelist domena, default `localhost` za dev.
+Avatar validacija proverava MIME tip po Content-Type headeru, ne po magic bytes u fajlu. Prihvatljiv rizik jer se fajlovi čuvaju van webroot-a i nikad ne izvršavaju server-side.
 
 ---
 
-## V009 — Session cookie bez HttpOnly/Secure/SameSite 🔵 Sprint 8
-
-**Severity:** CRITICAL (CVSS 8.0)
-**Location:** `web.xml` (session-config odeljak)
-
-Cookie nema zaštitne atribute:
-- `HttpOnly` — cookie čitljiv iz JS (XSS vektor)
-- `Secure` — cookie se šalje i preko HTTP
-- `SameSite=Strict` — CSRF vektor
-
-**Remediation:**
-```xml
-<session-config>
-  <cookie-config>
-    <http-only>true</http-only>
-    <secure>false</secure><!-- true u produkciji -->
-  </cookie-config>
-</session-config>
-```
-`SameSite` se dodaje programatski u `AuthFilter` (Servlet spec ne podržava deklarativno).
-
----
-
-## V010 — X-Forwarded-For spoofing 🔵 Sprint 8
-
-**Severity:** HIGH (CVSS 7.3)
-**Location:** `RateLimitFilter.java`
-
-Rate limiter bezuslovno veruje `X-Forwarded-For` headeru. Napadač može rotirati IP adrese i zaobići rate limit.
-
-**Remediation:** Koristiti samo real remote addr; `X-Forwarded-For` samo ako je proxy na whitelisti.
-
----
-
-## V011 — Bez rate limitinga na `/api/auth/login` 🔵 Sprint 8
-
-**Severity:** HIGH (CVSS 7.3)
-**Location:** `ApiLoginServlet.java`
-
-`RateLimitFilter` pokriva samo `/login` i `/register`. API login endpoint je potpuno nezaštićen od brute-force.
-
-**Remediation:** Proširiti `RateLimitFilter` da pokriva i `/api/auth/login`.
-
----
-
-## V012 — LIKE wildcards u pretrazi 🔵 Backlog
+### V012 — LIKE wildcards u pretrazi 🟡 Sprint 9
 
 **Severity:** LOW (CVSS 2.5)
-**Location:** `UserDao.java:138`
+**Location:** `UserDao.java`
 
-`%` i `_` u search termu nisu escaped. Nema SQL injection rizika (PreparedStatement), ali pogrešni rezultati.
+`%` i `_` u search termu nisu escaped pre umetanja u `LIKE` klauzulu. Nema SQL injection rizika (PreparedStatement), ali pogrešni/neočekivani rezultati pretrage su mogući.
+
+**Fix:** Escape `%` → `\%`, `_` → `\_` pre bindinga.
 
 ---
 
-## V013 — Profile izmene nisu u audit logu 🔵 Backlog
+### V013 — Profile izmene nisu u audit logu 🟡 Sprint 9
 
 **Severity:** MEDIUM (CVSS 4.3)
 **Location:** `UserProfileServlet.java`
 
-Promene lozinke, emaila i punog imena nisu logovane u `app_audit_log`.
+Promene emaila, lozinke i punog imena kroz `/user/profile.jsp` nisu logovane u `app_audit_log`. Admin izmene kroz `EditUserBean` jesu logovane.
+
+**Fix:** `AuditLogService.log(EMAIL_CHANGED / PASSWORD_CHANGED / NAME_CHANGED)` u `UserProfileServlet`.
 
 ---
 
-## V014 — verifyUrl nije HTML-escaped u mailu 🔵 Backlog
+### V014 — verifyUrl nije HTML-escaped u mail templateu 🟡 Sprint 9
 
 **Severity:** MEDIUM (CVSS 4.0)
-**Location:** `EmailService.java:34`
+**Location:** `EmailService.java`
 
-`verifyUrl` se ubacuje u HTML template bez escaping-a. Nizak rizik jer URL generiše server.
+`verifyUrl` se ubacuje direktno u HTML template bez `escapeHtml()`. Nizak rizik jer URL generiše server (nije user input), ali princip defense-in-depth nalaže escaping.
+
+**Fix:** Primeniti `EmailService.escapeHtml()` na URL pre supstitucije.
 
 ---
 
@@ -189,11 +142,12 @@ Promene lozinke, emaila i punog imena nisu logovane u `app_audit_log`.
 | X-Content-Type-Options | ✅ | `nosniff` |
 | X-Frame-Options | ✅ | `DENY` |
 | Cache-Control | ✅ | `no-store` |
-| Content-Security-Policy | ✅ | Dodat Sprint 7, `unsafe-inline` ostaje |
-| Strict-Transport-Security | ❌ | Samo za HTTPS deployment |
+| Content-Security-Policy | ✅ | Sprint 7, `unsafe-inline` ostaje |
+| HttpOnly cookie | ✅ | Sprint 8 |
+| SameSite=Strict cookie | ✅ | Sprint 8, programatski u AuthFilter |
+| Secure cookie | ⏳ | Samo za HTTPS deployment |
+| Strict-Transport-Security | ⏳ | Samo za HTTPS deployment |
 | Referrer-Policy | ❌ | Backlog |
-| HttpOnly cookie | ❌ | Sprint 8 (V009) |
-| SameSite=Strict cookie | ❌ | Sprint 8 (V009) |
 
 ---
 
@@ -209,16 +163,17 @@ Promene lozinke, emaila i punog imena nisu logovane u `app_audit_log`.
 
 ## Remediation Priority
 
-🔴 **Sprint 8 (CRITICAL/HIGH):**
-1. V008 — CORS wildelist
-2. V009 — Secure cookie atributi
-3. V003 — CSRF tokeni
-4. V010 / V011 — Rate limit fix
+🟢 **Sve CRITICAL/HIGH production ranjivosti zatvorene (Sprint 8)**
 
 🟠 **Pre produkcije:**
-5. V002 — `PROJECT_STAGE = Production`
+- V002 — `PROJECT_STAGE = Production`
+- Cookie `Secure=true`
 
-🟡 **Backlog:**
-6. V012 — LIKE escaping
-7. V013 — Audit log za profile izmene
-8. V014 — verifyUrl escaping
+🟡 **Sprint 9:**
+- V013 — Audit log za profile izmene
+- V014 — verifyUrl escaping
+- V012 — LIKE escaping
+
+🔵 **Prihvatljivo:**
+- V006 — IDOR avatari
+- V007 — MIME magic bytes

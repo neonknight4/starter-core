@@ -32,83 +32,83 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - `badge-superadmin` — vizuelno razlikovanje SUPERADMIN od ADMIN u listi
 - Avatar u sidebar user chipu na svim admin i user stranicama
 - Audit log: tabela `app_audit_log` (id, event_type, actor_id, target_user_id, ip_address, details, created_at); 10 event tipova; integrisan u LoginServlet, LogoutServlet, AdminLoginBean, AdminDashboardBean, EditUserBean; paginisani prikaz `/admin/audit-log.xhtml`; AuditLogService swallows exceptions — neuspešan log nikad ne rupa glavni flow
-- Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login` (jedini login endpoint)
+- Rate limiting: `RateLimitFilter` — in-memory, IP-based, 10 pokušaja / 15 min; pokriva `/login`, `/register`, `/api/auth/login`
 - Refaktor na feature-based (vertical slice) pakete: `user/`, `user/avatar/`, `audit/`, `auth/`, `language/`, `api/`, `api/token/`, `admin/`, `util/dao/`; stari flat paketi (`beans/`, `dao/`, `model/`, `service/`, `servlet/`) uklonjeni
 - `BaseDao` u `util/dao/` — eliminisan boilerplate try-with-resources u svim DAO klasama (`queryOne`, `queryList`, `execute`, `queryCount`)
 - API osnova: `BaseApiServlet` (`api/`), `ApiToken/Dao/Service` (`api/token/`), `ApiAuthFilter` (`web/`), `CorsFilter` (`web/`), tabela `api_token` (`007_create_api_token.sql`)
-- REST JSON API (`/api/*`): 16 endpointa — `POST /api/auth/login`, `DELETE /api/auth/logout`, `GET /api/me`, `PUT /api/me/fullname|email|password`, `POST|DELETE /api/me/avatar`, `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`, `POST /api/admin/users/{id}/activate|deactivate|reset-password`, `GET /api/admin/audit-log`; svi state-changing pozivi loguju audit event
+- REST JSON API (`/api/*`): 19 endpointa — auth, me, avatar, admin users, audit log
 - OpenAPI 3.0.3 statički spec (`assets/openapi.yaml`) + Swagger UI CDN (`api-docs.jsp`); javno dostupno bez logina
-- Refresh token mehanizam: access token TTL = 1h, refresh token TTL = 90 dana; `POST /api/auth/refresh` rotira access token bez re-logina; `008_alter_api_token_refresh.sql` dodaje `refresh_token` + `refresh_expires_at` na tabelu `api_token`
-- `GET /api/avatar/{userId}` — javan API endpoint za sliku avatara (bez autentifikacije); `ApiAvatarServlet` u `user/avatar/`
-- Unified login flow: uklonjen `admin/login.xhtml` i `AdminLoginBean.login()`; svi korisnici loguju se kroz jedan `/login` endpoint; `LoginServlet` preusmerava zavisno od role (admin → dashboard, user → home); `data-role` atribut na svim admin stranicama (`admin` ili `superadmin`) kontroliše CSS temu; dodat `[data-role="superadmin"]` u `tokens.css` sa purple akcentom
-- Mail infrastruktura: `EmailService` (fail-silent SMTP, HTML template loader, `escapeHtml`); `AppConfig` proširen mail config (host/port/user/password/from/tls iz env varijabli ili JVM props); HTML template `verify.html` i `welcome.html` u `WEB-INF/mail-templates/`
-- Rucna registracija: `RegisterServlet` (`GET/POST /register`), `register.jsp`, admin settings toggle (`AppSettingService` sa 60s cache, `SettingsBean`, `settings.xhtml`); `009_create_app_setting.sql` + `104_seed_app_setting.sql`; `LocaleFilter` injektuje `${registrationEnabled}`
-- Email verifikacija pri registraciji: token (`UUID` 32 hex, 128-bit entropija, 24h) čuva se inline na `app_user` (`email_token`, `email_token_expires_at`); `010_alter_app_user_email_token.sql`; `VerifyServlet` (`GET /verify?token=xxx`); `RegisterServlet` builduje base URL iz request konteksta (radi i u dev i u produkciji bez hardcode); `LoginServlet` razlikuje email-pending od netačnih kredencijala; `EMAIL_VERIFIED` audit event; "Email na čekanju" onboarding status u admin dashboardu
+- Refresh token mehanizam: access token TTL = 1h, refresh token TTL = 90 dana; `POST /api/auth/refresh` rotira access token bez re-logina
+- `GET /api/avatar/{userId}` — javan API endpoint za sliku avatara
+- Unified login flow: jedan `/login` za sve uloge; `data-role` atribut kontroliše CSS temu
+- Mail infrastruktura: `EmailService` (fail-silent SMTP, HTML template loader); `AppConfig` proširen mail config
+- Registracija: `RegisterServlet`, `register.jsp`, admin settings toggle (`SettingsBean`, `settings.xhtml`)
+- Email verifikacija pri registraciji: token (UUID 32 hex, 24h), `VerifyServlet`, inline na `app_user`
+
+### Sprint 8 — Web security + tema
+
+- **CORS fix (V008):** `CorsFilter` whitelist — `STARTER_CORS_ORIGIN` env var, dev fallback `localhost`
+- **Secure cookies (V009):** `HttpOnly` u `web.xml`, `SameSite=Strict` programatski u `AuthFilter` (TomEE 10.1.4 ne podržava deklarativno)
+- **CSRF zaštita (V003):** `CsrfFilter` — per-session 32-byte SecureRandom token; hidden `_csrf` field na svim JSP POST formama; filter preskače `/api/`, `.xhtml`, `/update-theme`; JSF zaštićen ViewState
+- **Rate limit fix (V010/V011):** isključivo `request.getRemoteAddr()` (bez XFF trust); `/api/auth/login` pokrit; JSON 429 za API putanje
+- **Light/dark tema:** `ThemeServlet` (`/update-theme`, POST, session auth required); `SessionKeys.THEME`; `LocaleFilter` injektuje `theme` request atribut (default `dark`); `AdminLoginBean.getCurrentTheme()` čita iz JSF session map; `data-theme` na `<html>` tagu server-side (eliminisan FOUC); `data-ctx` za context path u `theme.js`; `sun` i `moon` ikone u SVG sprite; `.theme-toggle` button u svim sidebar-ima
+- `SessionKeys.CSRF_TOKEN` + `SessionKeys.THEME` konstante
 
 ---
 
-### Sprint 8 — Web security hardening + password reset
+## Backlog — Sprint 9 (aktivno)
 
-#### CORS fix (V008)
-- `CorsFilter` — konfigurabilan whitelist umesto `*`; default `localhost` za dev
+### Audit log za korisničke profile izmene (V013)
+- `UserProfileServlet` loguje u `app_audit_log` pri promeni emaila, lozinke i punog imena
+- Audit eventi: `EMAIL_CHANGED`, `PASSWORD_CHANGED` (ili proširiti `AuditEvent` enum)
 
-#### Secure cookies (V009)
-- `web.xml` session-config: `HttpOnly`, `SameSite=Strict` programatski u `AuthFilter`
+### LIKE wildcard escaping (V012)
+- `UserDao` — escape `%` → `\%`, `_` → `\_` u search termu pre bindinga u LIKE klauzulu
 
-#### CSRF zaštita na JSP formama (V003)
-- `CsrfFilter` generiše per-session token, čuva u sesiji
-- Hidden field `<input type="hidden" name="_csrf" value="...">` na svim POST formama (login.jsp, register.jsp, profile forme)
-- Filter proverava token na svakom POST — 403 ako se ne poklapa
-- JSF forme su zaštićene View State mehanizmom — filter pokriva samo JSP
+### verifyUrl HTML-escaped u mailu (V014)
+- `EmailService.java` — primeniti `escapeHtml()` na URL pre supstitucije u mail template
 
-#### Rate limit fix (V010 + V011)
-- `RateLimitFilter` — ukloniti poverenje u `X-Forwarded-For`; dodati `/api/auth/login` u pokrivenost
-
-#### Forgot password flow
-- Korisnik unosi email na `/forgot-password.jsp`
-- Generiše se reset token (UUID, 1h TTL), čuva inline na `app_user` (slično email_token)
-- `EmailService.sendPasswordResetEmail()` šalje link `/reset-password?token=xxx`
-- `ResetPasswordServlet` validira token, prikazuje formu za novu lozinku, upisuje hash, briše token
-- Audit event `PASSWORD_RESET_VIA_EMAIL`
-
----
-
-### Backlog — Auth & bezbednost
-
-#### Account lockout per-user
+### Account lockout per-user
 - Tabela `app_user` dobija kolonu `failed_login_attempts INT DEFAULT 0` i `locked_until TIMESTAMP NULL`
-- `LoginServlet`: posle N neuspelih pokušaja (npr. 5) → `locked_until = NOW() + 15 min`
+- `LoginServlet`: posle 5 neuspelih pokušaja → `locked_until = NOW() + 15 min`
 - `AuthService` proverava `locked_until` pre autentifikacije
 - Admin može ručno da otključa korisnika sa dashboard-a
 - Audit event `ACCOUNT_LOCKED`
 
-#### Export korisnika u CSV
-- Admin dashboard: dugme "Eksportuj CSV" u toolbar-u liste korisnika
-- `GET /admin/users/export` — `AdminExportServlet`, primenjuje iste filtere kao i lista
-- Vraća `text/csv; charset=UTF-8`, header `Content-Disposition: attachment; filename=users.csv`
+### Password reset flow (odloženo — čeka external SMTP)
+- Korisnik unosi email na `/forgot-password.jsp`
+- Generiše se reset token (UUID, 1h TTL), čuva inline na `app_user`
+- `EmailService.sendPasswordResetEmail()` šalje link `/reset-password?token=xxx`
+- `ResetPasswordServlet` validira token, prikazuje formu, upisuje hash, briše token
+- Audit event `PASSWORD_RESET_VIA_EMAIL`
+
+---
+
+## Backlog — Infrastruktura
+
+### Export korisnika u CSV
+- Admin dashboard: dugme "Eksportuj CSV"
+- `AdminExportServlet` — primenjuje iste filtere kao lista, vraća `text/csv`
 - Kolone: ID, email, puno ime, rola, status, datum registracije
 
----
+### Scheduled jobs infrastruktura
+- Jakarta EE `@Schedule` bean za periodične taskove
+- Nova tabela `app_job_log`: job_name, started_at, finished_at, status, details
+- Primer job-a: brisanje isteklih email/reset tokena
 
-### Sprint 5 — Mobilna integracija
-
-Zavisi od izabranog stack-a (React Native / Flutter / nativni Android).
-
-#### Push notifikacije
-- FCM integracija na backend strani (HTTP v1 API)
-- Nova tabela `device_token`: user_id, fcm_token, platform, created_at
-- `POST /api/me/device-token` — registracija uredjaja
-- Servis za slanje notifikacija (koristi se iz audit/admin logike)
+### Referrer-Policy header
+- Dodati `Referrer-Policy: strict-origin-when-cross-origin` u `AuthFilter`
 
 ---
 
-### Backlog — Infrastruktura
+## Pre finalizacije / template export
 
-#### Scheduled jobs infrastruktura
-- Jakarta EE `@Schedule` bean (bez Quartz-a) za periodične taskove
-- Nova tabela `app_job_log`: job_name, started_at, finished_at, status (SUCCESS/FAILURE), details
-- `JobLogDao` + `JobLogService` (swallows exceptions — neuspešan log ne rupa job)
-- Primer job-a: brisanje isteklih email tokena (`email_token_expires_at < NOW()`)
+### Kolaps SQL fajlova
+Kada razvoj starter-core-a bude završen i pre nego što se krene sa konkretnim projektom izvedenim iz ovog templatea:
+- Sve `00x_create_*.sql` fajlove spojiti u jedan `schema.sql` (CREATE TABLE, isti redosled)
+- Sve `10x_seed_*.sql` fajlove spojiti u jedan `seed.sql` (INSERT, isti redosled)
+- Cilj: pokretanje jednog SQL fajla umesto 15 ručnih koraka pri postavljanju novog projekta
+- Stare numerisane fajlove ostaviti u `db/mysql/` radi istorije — `schema.sql` i `seed.sql` su novi agregati
 
 ---
 
@@ -117,4 +117,5 @@ Zavisi od izabranog stack-a (React Native / Flutter / nativni Android).
 - Svaka nova tabela = novi numerisani SQL fajl u `db/mysql/`
 - Nema automatskih testova, nema Spring-a, nema ORM-a
 - AJAX/parcijalni update podrazumevano za sve JSF interakcije
-- REST API treba da vraca konzistentnu JSON strukturu: `{"ok": true, "data": {...}}` / `{"ok": false, "error": "..."}`
+- REST API vraća konzistentnu JSON strukturu: `{"ok": true, "data": {...}}` / `{"ok": false, "error": "..."}`
+- **Praksa:** README + DEVELOPMENT_PLAN + CLAUDE.md se ažuriraju u istom commitu u kome ide funkcionalna izmena

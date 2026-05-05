@@ -1,7 +1,7 @@
-# Sprint 8
+# Sprint 9
 
-**Period:** 2026-05-04 — ongoing
-**Cilj:** Web security hardening — CORS, CSRF, secure cookies, rate limit fix; password reset flow.
+**Period:** 2026-05-05 — ongoing
+**Cilj:** Backlog finalizacija pre v1.0 — audit log za korisničke akcije, LIKE escaping, account lockout, password reset.
 
 ---
 
@@ -9,18 +9,34 @@
 
 | # | Task | Veličina | Status |
 |---|------|----------|--------|
-| 1 | CORS: whitelist umesto `*` u `CorsFilter` | XS | ✅ Done |
-| 2 | Secure cookies: `HttpOnly + SameSite=Strict` u `web.xml` | XS | ✅ Done |
-| 3 | CSRF zaštita na JSP POST formama (`CsrfFilter` + hidden field) | M | ✅ Done |
-| 4 | Rate limit fix: bez XFF spoofing-a + pokriven `/api/auth/login` | S | ✅ Done |
-| 5 | Password reset flow (`/forgot-password`, `/reset-password`, `EmailService`) | M | ⏳ Odloženo — čeka external SMTP setup |
+| 1 | Audit log za profile izmene (V013) — `UserProfileServlet` loguje promena emaila/lozinke/ime | S | ⬜ Todo |
+| 2 | LIKE wildcard escaping u pretrazi (V012) — `UserDao.java` search term escape `%` i `_` | XS | ⬜ Todo |
+| 3 | `verifyUrl` HTML-escaped u mail templateu (V014) — `EmailService.java` | XS | ⬜ Todo |
+| 4 | Account lockout per-user — `failed_login_attempts`, `locked_until`, admin unlock | M | ⬜ Todo |
+| 5 | Password reset flow — `/forgot-password`, `/reset-password`, `EmailService.sendPasswordResetEmail()` | M | ⏳ Odloženo — čeka external SMTP setup |
 
 ---
 
 ## Napomene
 
 - Svaki završen task = commit pre prelaska na sledeći
-- Ako se task tokom rada pokaže veći nego što je procenjeno, prijavi — prenosimo u sledeći sprint
+- **Praksa od Sprint 9:** README + DEVELOPMENT_PLAN + CLAUDE.md se ažuriraju u istom commitu u kome ide funkcionalna izmena
+
+---
+
+# Sprint 8 — Done
+
+**Period:** 2026-05-04 — 2026-05-05
+**Cilj:** Web security hardening + light/dark theme switcher.
+
+| # | Task | Veličina | Status |
+|---|------|----------|--------|
+| 1 | CORS: whitelist umesto `*` u `CorsFilter` — env `STARTER_CORS_ORIGIN`, dev fallback `localhost` | XS | ✅ Done |
+| 2 | Secure cookies: `HttpOnly` u `web.xml`, `SameSite=Strict` programatski u `AuthFilter` | XS | ✅ Done |
+| 3 | CSRF zaštita na JSP POST formama — `CsrfFilter`, hidden `_csrf` field, `/update-theme` excluded | M | ✅ Done |
+| 4 | Rate limit fix — bez XFF spoofing-a, pokriven `/api/auth/login` + JSON 429 za API putanje | S | ✅ Done |
+| 5 | Password reset flow | M | ⏳ Odloženo — čeka external SMTP setup |
+| 6 | Light/dark theme switcher — `ThemeServlet`, `SessionKeys.THEME`, `AdminLoginBean.getCurrentTheme()`, session-based persistencija, `theme.js` AJAX POST, anti-FOUC uklonjen | M | ✅ Done |
 
 ---
 
