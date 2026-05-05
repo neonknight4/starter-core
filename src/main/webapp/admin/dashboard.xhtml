@@ -6,6 +6,7 @@
         locale="#{languageBean.locale}">
     <html lang="#{languageBean.currentLanguage}" data-role="#{adminLoginBean.dataRole}">
         <h:head>
+            <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
             <title>#{msg['admin.dashboard.meta.title']}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
             <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -13,6 +14,7 @@
             <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
             <link rel="stylesheet" href="#{request.contextPath}/assets/css/app.css"/>
             <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/assets/favicon.svg"/>
+            <script src="#{request.contextPath}/assets/js/theme.js" defer="true"></script>
         </h:head>
         <h:body>
 
@@ -58,6 +60,10 @@
                     </nav>
 
                     <div class="sidebar-footer">
+                        <button class="theme-toggle" onclick="toggleTheme()" type="button">
+                            <svg width="14" height="14" class="theme-toggle-icon-sun"><use href="#{request.contextPath}/assets/icons.svg#sun"/></svg>
+                            <svg width="14" height="14" class="theme-toggle-icon-moon" style="display:none"><use href="#{request.contextPath}/assets/icons.svg#moon"/></svg>
+                        </button>
                         <div class="user-chip">
                             <ui:fragment rendered="#{adminLoginBean.currentUserHasAvatar}">
                                 <img src="#{request.contextPath}/avatar/#{adminLoginBean.currentUser.id}"

@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="${lang}">
     <head>
+        <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${i18n['landing.meta.title']}</title>
@@ -10,6 +11,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css">
         <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/assets/favicon.svg">
+        <script src="${pageContext.request.contextPath}/assets/js/theme.js" defer></script>
     </head>
     <body class="grain">
 

@@ -9,6 +9,7 @@
 <!DOCTYPE html>
 <html lang="${lang}">
     <head>
+        <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${i18n['access.denied.meta.title']}</title>
@@ -17,6 +18,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="<%= ctx%>/assets/css/app.css">
         <link rel="icon" type="image/svg+xml" href="<%= ctx%>/assets/favicon.svg">
+        <script src="<%= ctx%>/assets/js/theme.js" defer></script>
     </head>
     <body>
 

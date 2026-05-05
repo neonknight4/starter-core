@@ -203,6 +203,29 @@ img.avatar-img-sm {
 
 .shell-main { display: flex; flex-direction: column; min-width: 0; }
 
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.theme-toggle:hover {
+  background: var(--bg-4);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+.theme-toggle svg { flex-shrink: 0; }
+
 .page-header {
   padding: 28px 32px 20px;
   border-bottom: 1px solid var(--border-subtle);

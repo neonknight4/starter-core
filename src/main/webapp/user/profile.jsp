@@ -104,6 +104,7 @@
 <!DOCTYPE html>
 <html lang="${lang}" data-role="user">
     <head>
+        <script>(function(){var t=localStorage.getItem('starter-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${i18n['profile.meta.title']}</title>
@@ -112,6 +113,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="<%= ctx%>/assets/css/app.css">
         <link rel="icon" type="image/svg+xml" href="<%= ctx%>/assets/favicon.svg">
+        <script src="<%= ctx%>/assets/js/theme.js" defer></script>
     </head>
     <body>
 
@@ -143,6 +145,10 @@
                 </nav>
 
                 <div class="sidebar-footer">
+                    <button class="theme-toggle" onclick="toggleTheme()" type="button">
+                        <svg width="14" height="14" class="theme-toggle-icon-sun"><use href="<%= ctx%>/assets/icons.svg#sun"></use></svg>
+                        <svg width="14" height="14" class="theme-toggle-icon-moon" style="display:none"><use href="<%= ctx%>/assets/icons.svg#moon"></use></svg>
+                    </button>
                     <div class="user-chip">
                         <% if (hasAvatar) {%>
                         <img src="<%= ctx%>/avatar/<%= currentUser.getId()%>" class="avatar-img-sm" alt="<%= initials%>">
