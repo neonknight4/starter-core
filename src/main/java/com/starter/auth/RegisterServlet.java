@@ -33,7 +33,7 @@ public class RegisterServlet extends HttpServlet {
             throws ServletException, IOException {
         try {
             if (!settingService.isRegistrationEnabled()) {
-                response.sendRedirect(request.getContextPath() + "/login.jsp");
+                response.sendRedirect(request.getContextPath() + "/login");
                 return;
             }
         } catch (SQLException ex) {
@@ -80,7 +80,7 @@ public class RegisterServlet extends HttpServlet {
             }
 
             String lang = request.getParameter("lang");
-            response.sendRedirect(request.getContextPath() + "/login.jsp?" + redirectSuffix
+            response.sendRedirect(request.getContextPath() + "/login?" + redirectSuffix
                     + (lang != null ? "&lang=" + lang : ""));
         } catch (SQLException ex) {
             throw new ServletException("Registration failed.", ex);

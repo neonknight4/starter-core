@@ -74,7 +74,7 @@ public class RateLimitFilter implements Filter {
             response.getWriter().write("{\"ok\":false,\"error\":\"Too many requests. Try again in 15 minutes.\"}");
         } else {
             request.setAttribute("errorMessage", getRateLimitMessage(request));
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
+            request.getRequestDispatcher("/login").forward(request, response);
         }
     }
 

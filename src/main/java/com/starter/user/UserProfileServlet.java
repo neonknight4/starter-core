@@ -1,5 +1,6 @@
 package com.starter.user;
 
+import com.starter.user.avatar.UserAvatarDao;
 import com.starter.util.LocaleUtil;
 import com.starter.util.PasswordUtil;
 import com.starter.util.SessionKeys;
@@ -13,10 +14,77 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet(name = "UserProfileServlet", urlPatterns = "/update-profile")
+@WebServlet(name = "UserProfileServlet", urlPatterns = {"/update-profile", "/user/profile"})
 public class UserProfileServlet extends HttpServlet {
 
     private final UserService userService = new UserService();
+    private final UserAvatarDao avatarDao = new UserAvatarDao();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
+        if (user == null) {
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login", request));
+            return;
+        }
+
+        request.setAttribute("userInitials", UserService.getInitials(user));
+        request.setAttribute("userId", user.getId());
+        request.setAttribute("userFullName", user.getFullName());
+        request.setAttribute("userEmail", user.getEmail());
+
+        boolean hasAvatar = false;
+        try { hasAvatar = avatarDao.findByUserId(user.getId()) != null; } catch (Exception ignored) {}
+        request.setAttribute("hasAvatar", hasAvatar);
+
+        resolveFlashMessage(request, request.getParameter("section"), request.getParameter("msg"));
+
+        request.getRequestDispatcher("/user/profile.jsp").forward(request, response);
+    }
+
+    private void resolveFlashMessage(HttpServletRequest request, String section, String msg) {
+        if (msg == null) return;
+        switch (msg) {
+            case "changed":
+                request.setAttribute("emailMsg", LocaleUtil.message(request, "profile.email.changed"));
+                request.setAttribute("emailSuccess", Boolean.TRUE); break;
+            case "taken":
+                request.setAttribute("emailMsg", LocaleUtil.message(request, "profile.email.taken")); break;
+            case "pass_changed":
+                request.setAttribute("passwordMsg", LocaleUtil.message(request, "profile.password.changed"));
+                request.setAttribute("passwordSuccess", Boolean.TRUE); break;
+            case "wrong_pass":
+                request.setAttribute("passwordMsg", LocaleUtil.message(request, "profile.password.wrong_current")); break;
+            case "mismatch":
+                request.setAttribute("passwordMsg", LocaleUtil.message(request, "profile.password.mismatch")); break;
+            case "short":
+                request.setAttribute("passwordMsg", LocaleUtil.message(request, "profile.password.short")); break;
+            case "avatar_saved":
+                request.setAttribute("avatarMsg", LocaleUtil.message(request, "profile.avatar.saved"));
+                request.setAttribute("avatarSuccess", Boolean.TRUE); break;
+            case "avatar_too_large":
+                request.setAttribute("avatarMsg", LocaleUtil.message(request, "profile.avatar.too_large")); break;
+            case "avatar_bad_type":
+                request.setAttribute("avatarMsg", LocaleUtil.message(request, "profile.avatar.bad_type")); break;
+            case "avatar_empty":
+                request.setAttribute("avatarMsg", LocaleUtil.message(request, "profile.avatar.empty")); break;
+            case "fn_changed":
+                request.setAttribute("fullnameMsg", LocaleUtil.message(request, "profile.fullname.changed"));
+                request.setAttribute("fullnameSuccess", Boolean.TRUE); break;
+            case "blank":
+                if ("email".equals(section)) request.setAttribute("emailMsg", LocaleUtil.message(request, "profile.email.blank"));
+                else if ("fullname".equals(section)) request.setAttribute("fullnameMsg", LocaleUtil.message(request, "profile.fullname.blank"));
+                else request.setAttribute("passwordMsg", LocaleUtil.message(request, "profile.password.blank"));
+                break;
+            default:
+                if ("email".equals(section)) request.setAttribute("emailMsg", LocaleUtil.message(request, "common.error.retry"));
+                else if ("password".equals(section)) request.setAttribute("passwordMsg", LocaleUtil.message(request, "common.error.retry"));
+                else if ("fullname".equals(section)) request.setAttribute("fullnameMsg", LocaleUtil.message(request, "common.error.retry"));
+                else request.setAttribute("avatarMsg", LocaleUtil.message(request, "common.error.retry"));
+        }
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -25,7 +93,7 @@ public class UserProfileServlet extends HttpServlet {
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login", request));
             return;
         }
 
@@ -39,7 +107,7 @@ public class UserProfileServlet extends HttpServlet {
         } else if ("fullname".equals(action)) {
             handleFullNameUpdate(request, response, user, ctx);
         } else {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile", request));
         }
     }
 
@@ -48,14 +116,14 @@ public class UserProfileServlet extends HttpServlet {
         String newEmail = request.getParameter("email");
 
         if (isBlank(newEmail)) {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=blank", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=email&msg=blank", request));
             return;
         }
 
         try {
             String error = userService.updateEmail(user.getId(), newEmail);
             if ("taken".equals(error)) {
-                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=taken", request));
+                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=email&msg=taken", request));
                 return;
             }
         } catch (SQLException ex) {
@@ -63,7 +131,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setEmail(newEmail.trim().toLowerCase(Locale.ROOT));
-        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=email&msg=changed", request));
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=email&msg=changed", request));
     }
 
     private void handlePasswordUpdate(HttpServletRequest request, HttpServletResponse response,
@@ -73,24 +141,24 @@ public class UserProfileServlet extends HttpServlet {
         String confirmPassword = request.getParameter("confirmPassword");
 
         if (isBlank(currentPassword) || isBlank(newPassword) || isBlank(confirmPassword)) {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=blank", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=blank", request));
             return;
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=mismatch", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=mismatch", request));
             return;
         }
 
         if (newPassword.length() < 8) {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=short", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=short", request));
             return;
         }
 
         try {
             boolean updated = userService.updatePassword(user.getId(), currentPassword, user.getPasswordHash(), newPassword);
             if (!updated) {
-                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=wrong_pass", request));
+                response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=wrong_pass", request));
                 return;
             }
         } catch (SQLException ex) {
@@ -98,7 +166,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setPasswordHash(PasswordUtil.hash(newPassword));
-        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=password&msg=pass_changed", request));
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=pass_changed", request));
     }
 
     private void handleFullNameUpdate(HttpServletRequest request, HttpServletResponse response,
@@ -106,7 +174,7 @@ public class UserProfileServlet extends HttpServlet {
         String fullName = request.getParameter("fullName");
 
         if (isBlank(fullName)) {
-            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=fullname&msg=blank", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=fullname&msg=blank", request));
             return;
         }
 
@@ -117,7 +185,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setFullName(fullName.trim());
-        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile.jsp?section=fullname&msg=fn_changed", request));
+        response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=fullname&msg=fn_changed", request));
     }
 
     private boolean isBlank(String value) {

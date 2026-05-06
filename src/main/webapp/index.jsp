@@ -26,7 +26,7 @@
                         <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
                         <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/index.jsp?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
                     </div>
-                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
+                    <a class="landing-btn-primary" href="${pageContext.request.contextPath}/login?lang=${lang}">
                         ${i18n['landing.action.login']}
                     </a>
                 </div>
@@ -39,7 +39,7 @@
                     <h1 class="landing-title">${i18n['landing.title']}<br>${i18n['landing.title.highlight']}</h1>
                     <p class="landing-desc">${i18n['landing.description']}</p>
                     <div class="landing-actions">
-                        <a class="landing-btn-primary landing-btn-primary--lg" href="${pageContext.request.contextPath}/login.jsp?lang=${lang}">
+                        <a class="landing-btn-primary landing-btn-primary--lg" href="${pageContext.request.contextPath}/login?lang=${lang}">
                             ${i18n['landing.action.login']}
                             <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#arrow-right"></use></svg>
                         </a>

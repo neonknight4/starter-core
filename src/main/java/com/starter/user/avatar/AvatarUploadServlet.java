@@ -31,14 +31,14 @@ public class AvatarUploadServlet extends HttpServlet {
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login", request));
             return;
         }
 
         String ctx = request.getContextPath();
         String profileBase = user.getRole() != null && user.getRole().isAdminAreaRole()
                 ? ctx + "/admin/profile.xhtml"
-                : ctx + "/user/profile.jsp";
+                : ctx + "/user/profile";
         Part filePart = request.getPart("avatar");
 
         String error;

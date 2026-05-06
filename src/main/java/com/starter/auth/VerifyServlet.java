@@ -23,18 +23,18 @@ public class VerifyServlet extends HttpServlet {
             throws ServletException, IOException {
         String token = request.getParameter("token");
         if (token == null || token.isBlank()) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp?verify_error=1");
+            response.sendRedirect(request.getContextPath() + "/login?verify_error=1");
             return;
         }
         try {
             User user = userService.findByEmailToken(token);
             if (user == null || user.isEmailTokenExpired()) {
-                response.sendRedirect(request.getContextPath() + "/login.jsp?verify_error=1");
+                response.sendRedirect(request.getContextPath() + "/login?verify_error=1");
                 return;
             }
             userService.activateAccount(user.getId());
             auditLogService.log(AuditEvent.EMAIL_VERIFIED, user.getId(), null, request.getRemoteAddr(), null);
-            response.sendRedirect(request.getContextPath() + "/login.jsp?verified=1");
+            response.sendRedirect(request.getContextPath() + "/login?verified=1");
         } catch (SQLException ex) {
             throw new ServletException("Email verification failed.", ex);
         }

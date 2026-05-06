@@ -1,11 +1,4 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%
-    boolean isEnabled = Boolean.TRUE.equals(request.getAttribute("registrationEnabled"));
-    String errorMessage = (String) request.getAttribute("errorMessage");
-    String ctx = request.getContextPath();
-    String lang = (String) request.getAttribute("lang");
-    if (lang == null) lang = "sr";
-%>
 <!DOCTYPE html>
 <html lang="${lang}">
     <head>
@@ -15,23 +8,23 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="<%= ctx%>/assets/css/app.css">
-        <link rel="icon" type="image/svg+xml" href="<%= ctx%>/assets/favicon.svg">
-        <script src="<%= ctx%>/assets/js/theme.js" defer></script>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/app.css">
+        <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/assets/favicon.svg">
+        <script src="${pageContext.request.contextPath}/assets/js/theme.js" defer></script>
     </head>
     <body class="grain">
 
-        <% if (isEnabled) { %>
+        <% if (Boolean.TRUE.equals(request.getAttribute("registrationEnabled"))) { %>
 
         <div class="login-page">
             <div class="login-form-side">
                 <div class="login-shell">
                     <div class="language-switcher language-switcher-corner">
-                        <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="<%= ctx%>/register?lang=sr"><img src="<%= ctx%>/assets/flags/sr.svg" alt="Srpski">SR</a>
-                        <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="<%= ctx%>/register?lang=en"><img src="<%= ctx%>/assets/flags/gb.svg" alt="English">EN</a>
+                        <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/register?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
+                        <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/register?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
                     </div>
                     <div class="login-logo">
-                        <svg width="28" height="28"><use href="<%= ctx%>/assets/icons.svg#logo"></use></svg>
+                        <svg width="28" height="28"><use href="${pageContext.request.contextPath}/assets/icons.svg#logo"></use></svg>
                         <div class="login-logo-text">
                             <span class="login-logo-name">starter core</span>
                             <span class="login-logo-sub mono">${i18n['user.login.logo.sub']}</span>
@@ -41,11 +34,11 @@
                     <h1 class="login-heading">${i18n['register.heading']}</h1>
                     <p class="login-sub">${i18n['register.subheading']}</p>
 
-                    <form method="post" action="<%= ctx%>/register?lang=<%= lang%>" class="login-form">
+                    <form method="post" action="${pageContext.request.contextPath}/register?lang=${lang}" class="login-form">
                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
-                        <% if (errorMessage != null) { %>
-                        <div class="alert-error"><%= errorMessage%></div>
+                        <% if (request.getAttribute("errorMessage") != null) { %>
+                        <div class="alert-error">${requestScope.errorMessage}</div>
                         <% } %>
 
                         <div class="field-group">
@@ -82,20 +75,20 @@
 
                         <button type="submit" class="btn-primary">
                             ${i18n['register.submit']}
-                            <svg width="14" height="14"><use href="<%= ctx%>/assets/icons.svg#arrow-right"></use></svg>
+                            <svg width="14" height="14"><use href="${pageContext.request.contextPath}/assets/icons.svg#arrow-right"></use></svg>
                         </button>
 
                     </form>
 
                     <p class="login-sub" style="margin-top:16px;font-size:13px;">
-                        <a href="<%= ctx%>/login.jsp?lang=<%= lang%>">${i18n['register.login.link']}</a>
+                        <a href="${pageContext.request.contextPath}/login?lang=${lang}">${i18n['register.login.link']}</a>
                     </p>
                 </div>
 
                 <footer class="login-footer">
                     <span class="mono">v0.1.1</span>
                     <span>·</span>
-                    <a href="<%= ctx%>/index.jsp?lang=<%= lang%>">${i18n['common.home']}</a>
+                    <a href="${pageContext.request.contextPath}/index.jsp?lang=${lang}">${i18n['common.home']}</a>
                 </footer>
             </div>
 
@@ -133,12 +126,12 @@
         <div class="error-page">
             <div class="error-card">
                 <div class="error-icon-box">
-                    <svg width="24" height="24"><use href="<%= ctx%>/assets/icons.svg#lock"></use></svg>
+                    <svg width="24" height="24"><use href="${pageContext.request.contextPath}/assets/icons.svg#lock"></use></svg>
                 </div>
                 <div class="mono error-label">${i18n['register.disabled.title']}</div>
                 <h1 class="error-title">${i18n['register.disabled.desc']}</h1>
                 <div class="error-actions">
-                    <a class="landing-btn-ghost" href="<%= ctx%>/login.jsp?lang=<%= lang%>">
+                    <a class="landing-btn-ghost" href="${pageContext.request.contextPath}/login?lang=${lang}">
                         ← ${i18n['register.login.link']}
                     </a>
                 </div>

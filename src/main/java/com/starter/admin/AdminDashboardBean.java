@@ -380,17 +380,8 @@ public class AdminDashboardBean implements Serializable {
     }
 
     public String getInitials(User user) {
-        if (user == null || user.getFullName() == null) {
-            return "?";
-        }
-        String[] parts = user.getFullName().trim().split("\\s+");
-        if (parts.length >= 2 && !parts[0].isEmpty() && !parts[1].isEmpty()) {
-            return String.valueOf(Character.toUpperCase(parts[0].charAt(0))) + Character.toUpperCase(parts[1].charAt(0));
-        }
-        if (parts.length == 1 && !parts[0].isEmpty()) {
-            return String.valueOf(Character.toUpperCase(parts[0].charAt(0)));
-        }
-        return "?";
+        String i = UserService.getInitials(user);
+        return i.isEmpty() ? "?" : i;
     }
 
     public String getRoleLabel(User user) {

@@ -11,6 +11,14 @@ public class UserService {
 
     private final UserDao userDao = new UserDao();
 
+    public static String getInitials(User user) {
+        if (user == null || user.getFullName() == null) return "";
+        String[] parts = user.getFullName().trim().split("\\s+");
+        if (parts.length >= 2) return ("" + parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase(Locale.ROOT);
+        if (parts.length == 1 && !parts[0].isEmpty()) return String.valueOf(parts[0].charAt(0)).toUpperCase(Locale.ROOT);
+        return "";
+    }
+
     public List<User> findAllUsers() throws SQLException {
         return userDao.findAll();
     }

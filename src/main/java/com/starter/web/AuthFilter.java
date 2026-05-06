@@ -59,7 +59,7 @@ public class AuthFilter implements Filter {
         }
 
         if (currentUser.isMustChangePassword() && !isOnboardingAllowed(path)) {
-            httpResponse.sendRedirect(contextPath + "/user/complete-profile.jsp");
+            httpResponse.sendRedirect(contextPath + "/complete-profile");
             return;
         }
 
@@ -102,10 +102,10 @@ public class AuthFilter implements Filter {
     }
 
     private boolean isOnboardingAllowed(String path) {
-        return "/user/complete-profile.jsp".equals(path) || "/complete-profile".equals(path);
+        return "/complete-profile".equals(path);
     }
 
     private void redirectToLogin(HttpServletResponse response, String contextPath, String path) throws IOException {
-        response.sendRedirect(contextPath + "/login.jsp");
+        response.sendRedirect(contextPath + "/login");
     }
 }

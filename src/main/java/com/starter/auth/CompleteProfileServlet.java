@@ -19,13 +19,28 @@ public class CompleteProfileServlet extends HttpServlet {
     private final UserService userService = new UserService();
 
     @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession(false);
+        User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
+        if (user == null) {
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login", request));
+            return;
+        }
+        String displayName = user.getFullName() != null ? user.getFullName()
+                : LocaleUtil.message(request, "common.user.fallback");
+        request.setAttribute("displayName", displayName);
+        request.getRequestDispatcher("/user/complete-profile.jsp").forward(request, response);
+    }
+
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         User user = session == null ? null : (User) session.getAttribute(SessionKeys.CURRENT_USER);
 
         if (user == null) {
-            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login.jsp", request));
+            response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + "/login", request));
             return;
         }
 
@@ -66,7 +81,7 @@ public class CompleteProfileServlet extends HttpServlet {
 
         String redirectTarget = user.getRole().isAdminAreaRole()
                 ? "/admin/dashboard.xhtml"
-                : "/user/home.jsp";
+                : "/user/home";
         response.sendRedirect(LocaleUtil.appendLanguage(request.getContextPath() + redirectTarget, request));
     }
 

@@ -1,12 +1,4 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%
-    String errorMessage = (String) request.getAttribute("errorMessage");
-    boolean registrationEnabled = Boolean.TRUE.equals(request.getAttribute("registrationEnabled"));
-    boolean justRegistered = "1".equals(request.getParameter("registered"));
-    boolean verifyEmailSent = justRegistered && "1".equals(request.getParameter("verify"));
-    boolean justVerified = "1".equals(request.getParameter("verified"));
-    boolean verifyError = "1".equals(request.getParameter("verify_error"));
-%>
 <!DOCTYPE html>
 <html lang="${lang}">
     <head>
@@ -26,8 +18,8 @@
             <div class="login-form-side">
                 <div class="login-shell">
                     <div class="language-switcher language-switcher-corner">
-                        <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/login.jsp?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
-                        <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/login.jsp?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
+                        <a class="language-switcher-link ${'sr' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/login?lang=sr"><img src="${pageContext.request.contextPath}/assets/flags/sr.svg" alt="Srpski">SR</a>
+                        <a class="language-switcher-link ${'en' eq lang ? 'is-active' : ''}" href="${pageContext.request.contextPath}/login?lang=en"><img src="${pageContext.request.contextPath}/assets/flags/gb.svg" alt="English">EN</a>
                     </div>
                     <div class="login-logo">
                         <svg width="28" height="28"><use href="${pageContext.request.contextPath}/assets/icons.svg#logo"></use></svg>
@@ -43,18 +35,18 @@
                     <form method="post" action="${pageContext.request.contextPath}/login?lang=${lang}" class="login-form">
                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
-                        <% if (verifyEmailSent) { %>
+                        <% if (Boolean.TRUE.equals(request.getAttribute("verifyEmailSent"))) { %>
                         <div class="alert-success">${i18n['register.success.verify']}</div>
-                        <% } else if (justRegistered) { %>
+                        <% } else if (Boolean.TRUE.equals(request.getAttribute("justRegistered"))) { %>
                         <div class="alert-success">${i18n['register.success']}</div>
-                        <% } else if (justVerified) { %>
+                        <% } else if (Boolean.TRUE.equals(request.getAttribute("justVerified"))) { %>
                         <div class="alert-success">${i18n['login.verified']}</div>
-                        <% } else if (verifyError) { %>
+                        <% } else if (Boolean.TRUE.equals(request.getAttribute("verifyError"))) { %>
                         <div class="alert-error">${i18n['login.verify_error']}</div>
                         <% } %>
-                        <% if (errorMessage != null) {%>
-                        <div class="alert-error"><%= errorMessage%></div>
-                        <% }%>
+                        <% if (request.getAttribute("errorMessage") != null) { %>
+                        <div class="alert-error">${requestScope.errorMessage}</div>
+                        <% } %>
 
                         <div class="field-group">
                             <div class="field-header">
@@ -79,12 +71,12 @@
 
                     </form>
 
-                    <% if (registrationEnabled) { %>
+                    <% if (Boolean.TRUE.equals(request.getAttribute("registrationEnabled"))) { %>
                     <p class="login-sub" style="margin-top:16px;font-size:13px;">
                         ${i18n['login.register.prompt']}
                         <a href="${pageContext.request.contextPath}/register?lang=${lang}">${i18n['login.register.link']}</a>
                     </p>
-                    <% } %>
+                    <% }%>
 
                 </div>
 

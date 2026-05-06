@@ -51,7 +51,7 @@ public class AdminLoginBean implements Serializable {
             session.setAttribute(SessionKeys.CURRENT_USER, user);
             clearCredentials();
             if (user.isMustChangePassword()) {
-                return "/user/complete-profile.jsp?faces-redirect=true";
+                return "/complete-profile?faces-redirect=true";
             }
             return "/admin/dashboard.xhtml?faces-redirect=true";
         } catch (SQLException ex) {

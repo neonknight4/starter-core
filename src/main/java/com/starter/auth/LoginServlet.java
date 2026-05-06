@@ -2,6 +2,7 @@ package com.starter.auth;
 
 import com.starter.audit.AuditEvent;
 import com.starter.audit.AuditLogService;
+import com.starter.setting.AppSettingService;
 import com.starter.user.User;
 import com.starter.util.LocaleUtil;
 import com.starter.util.SessionKeys;
@@ -19,6 +20,23 @@ public class LoginServlet extends HttpServlet {
 
     private final AuthService authService = new AuthService();
     private final AuditLogService auditLogService = new AuditLogService();
+    private final AppSettingService settingService = new AppSettingService();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        boolean justRegistered = "1".equals(request.getParameter("registered"));
+        request.setAttribute("justRegistered", justRegistered);
+        request.setAttribute("verifyEmailSent", justRegistered && "1".equals(request.getParameter("verify")));
+        request.setAttribute("justVerified", "1".equals(request.getParameter("verified")));
+        request.setAttribute("verifyError", "1".equals(request.getParameter("verify_error")));
+        try {
+            request.setAttribute("registrationEnabled", settingService.isRegistrationEnabled());
+        } catch (SQLException ex) {
+            request.setAttribute("registrationEnabled", Boolean.FALSE);
+        }
+        request.getRequestDispatcher("/login.jsp").forward(request, response);
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -54,11 +72,11 @@ public class LoginServlet extends HttpServlet {
 
             String redirectTarget;
             if (user.isMustChangePassword()) {
-                redirectTarget = "/user/complete-profile.jsp";
+                redirectTarget = "/complete-profile";
             } else if (user.getRole().isAdminAreaRole()) {
                 redirectTarget = "/admin/dashboard.xhtml";
             } else {
-                redirectTarget = "/user/home.jsp";
+                redirectTarget = "/user/home";
             }
             response.sendRedirect(request.getContextPath() + redirectTarget);
         } catch (SQLException ex) {
