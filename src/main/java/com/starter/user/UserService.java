@@ -109,6 +109,10 @@ public class UserService {
         return userDao.findById(id);
     }
 
+    public boolean deleteUser(Long id) throws SQLException {
+        return userDao.deleteById(id);
+    }
+
     public String adminUpdateUser(UserRole actorRole, Long userId, String fullName, String email, String roleName) throws SQLException {
         UserRole requestedRole;
         try {

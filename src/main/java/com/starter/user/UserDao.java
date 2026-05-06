@@ -52,6 +52,8 @@ public class UserDao extends BaseDao {
             = "UPDATE app_user SET email_token = ?, email_token_expires_at = ? WHERE id = ?";
     private static final String ACTIVATE_ACCOUNT_SQL
             = "UPDATE app_user SET active = 1, email_token = NULL, email_token_expires_at = NULL WHERE id = ?";
+    private static final String DELETE_BY_ID_SQL
+            = "DELETE FROM app_user WHERE id = ?";
 
     public User findByLoginIdentifier(String identifier) throws SQLException {
         return queryOne(FIND_BY_LOGIN_IDENTIFIER_SQL, this::mapUser, identifier);
@@ -121,6 +123,10 @@ public class UserDao extends BaseDao {
         return execute(ACTIVATE_ACCOUNT_SQL, userId) > 0;
     }
 
+    public boolean deleteById(Long userId) throws SQLException {
+        return execute(DELETE_BY_ID_SQL, userId) > 0;
+    }
+
     public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
         String sql = FIND_PAGE_BASE_SQL + buildWhereClause(filter)
                 + " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
@@ -144,10 +150,12 @@ public class UserDao extends BaseDao {
         if (filter.getRole() != null && !filter.getRole().isBlank()) {
             conditions.add("role = ?");
         }
-        if ("ACTIVE".equals(filter.getStatus())) {
-            conditions.add("active = 1");
-        } else if ("INACTIVE".equals(filter.getStatus())) {
-            conditions.add("active = 0");
+        if (filter.getStatus() != null && !filter.getStatus().isBlank()) {
+            switch (filter.getStatus().toLowerCase(Locale.ROOT)) {
+                case "active":     conditions.add("active = 1 AND must_change_password = 0"); break;
+                case "invited":    conditions.add("must_change_password = 1"); break;
+                case "suspended":  conditions.add("active = 0"); break;
+            }
         }
         return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
     }

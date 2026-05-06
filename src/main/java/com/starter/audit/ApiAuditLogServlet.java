@@ -25,9 +25,9 @@ public class ApiAuditLogServlet extends BaseApiServlet {
             throws ServletException, IOException {
         if (!requireAdmin(req, res)) return;
         try {
-            int page = intParam(req, "page", 1);
-            int size = Math.min(intParam(req, "size", DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
-            int offset = (page - 1) * size;
+            int page = Math.max(0, intParam(req, "page", 0));
+            int size = Math.max(1, Math.min(intParam(req, "size", DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE));
+            int offset = page * size;
 
             List<AuditLogEntry> items = auditLogService.findPage(offset, size)
                     .stream().map(AuditLogEntry::from).collect(Collectors.toList());
@@ -45,7 +45,7 @@ public class ApiAuditLogServlet extends BaseApiServlet {
     }
 
     private int intParam(HttpServletRequest req, String name, int defaultValue) {
-        try { return Math.max(1, Integer.parseInt(req.getParameter(name))); } catch (Exception ex) { return defaultValue; }
+        try { return Integer.parseInt(req.getParameter(name)); } catch (Exception ex) { return defaultValue; }
     }
 
     public static class AuditLogEntry {

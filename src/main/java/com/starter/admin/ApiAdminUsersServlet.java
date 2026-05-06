@@ -8,11 +8,13 @@ import com.starter.user.UserFilter;
 import com.starter.user.UserResponse;
 import com.starter.user.UserRole;
 import com.starter.user.UserService;
+import com.starter.user.avatar.UserAvatarDao;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -36,6 +38,7 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
 
     private final UserService userService = new UserService();
     private final AuditLogService auditLogService = new AuditLogService();
+    private final UserAvatarDao avatarDao = new UserAvatarDao();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
@@ -47,12 +50,16 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
             if (path.id == null) {
                 // list
                 UserFilter filter = buildFilter(req);
-                int page = intParam(req, "page", 1);
-                int size = Math.min(intParam(req, "size", DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
-                int offset = (page - 1) * size;
+                int page = Math.max(0, intParam(req, "page", 0));
+                int size = Math.max(1, Math.min(intParam(req, "size", DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE));
+                int offset = page * size;
 
-                List<UserResponse> items = userService.findPage(filter, offset, size)
-                        .stream().map(UserResponse::from).collect(Collectors.toList());
+                List<User> users = userService.findPage(filter, offset, size);
+                List<Long> ids = users.stream().map(User::getId).collect(Collectors.toList());
+                Set<Long> withAvatar = avatarDao.findUserIdsWithAvatar(ids);
+                List<UserResponse> items = users.stream()
+                        .map(u -> UserResponse.from(u, withAvatar.contains(u.getId())))
+                        .collect(Collectors.toList());
                 int total = userService.countFiltered(filter);
 
                 Map<String, Object> data = new LinkedHashMap<>();
@@ -65,7 +72,8 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
                 // single user
                 User user = userService.findById(path.id);
                 if (user == null) { error(res, 404, "User not found."); return; }
-                ok(res, UserResponse.from(user));
+                boolean hasAvatar = avatarDao.findByUserId(path.id) != null;
+                ok(res, UserResponse.from(user, hasAvatar));
             }
         } catch (SQLException ex) {
             error(res, 500, "Internal server error.");
@@ -88,6 +96,24 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
             handleResetPassword(req, res, path.id);
         } else {
             error(res, 404, "Unknown endpoint.");
+        }
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+        if (!requireAdmin(req, res)) return;
+        PathInfo path = parsePath(req);
+        if (path.id == null) { error(res, 405, "Method not allowed."); return; }
+        User actor = getAuthUser(req);
+        if (actor.getId().equals(path.id)) { error(res, 422, "Cannot delete your own account."); return; }
+        try {
+            boolean deleted = userService.deleteUser(path.id);
+            if (!deleted) { error(res, 404, "User not found."); return; }
+            auditLogService.log(AuditEvent.USER_DELETED, actor.getId(), path.id, clientIp(req), "api");
+            ok(res);
+        } catch (SQLException ex) {
+            error(res, 500, "Internal server error.");
         }
     }
 
@@ -157,7 +183,8 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
         try {
             boolean updated = userService.updateUserActiveStatus(userId, active);
             if (!updated) { error(res, 404, "User not found."); return; }
-            auditLogService.log(AuditEvent.STATUS_CHANGED, actor.getId(), userId, clientIp(req), "api active: " + active);
+            auditLogService.log(active ? AuditEvent.USER_ACTIVATED : AuditEvent.USER_DEACTIVATED,
+                    actor.getId(), userId, clientIp(req), "api");
             ok(res);
         } catch (SQLException ex) {
             error(res, 500, "Internal server error.");
@@ -169,9 +196,9 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
         User actor = getAuthUser(req);
         ResetPasswordRequest body;
         try { body = parseBody(req, ResetPasswordRequest.class); } catch (Exception ex) { error(res, 400, "Invalid body."); return; }
-        if (isBlank(body.password)) { error(res, 400, "password is required."); return; }
+        if (isBlank(body.newPassword)) { error(res, 400, "newPassword is required."); return; }
         try {
-            boolean updated = userService.resetPassword(userId, body.password);
+            boolean updated = userService.resetPassword(userId, body.newPassword);
             if (!updated) { error(res, 404, "User not found."); return; }
             auditLogService.log(AuditEvent.PASSWORD_RESET, actor.getId(), userId, clientIp(req), "api");
             ok(res);
@@ -205,7 +232,7 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
     }
 
     private int intParam(HttpServletRequest req, String name, int defaultValue) {
-        try { return Math.max(1, Integer.parseInt(req.getParameter(name))); } catch (Exception ex) { return defaultValue; }
+        try { return Integer.parseInt(req.getParameter(name)); } catch (Exception ex) { return defaultValue; }
     }
 
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
@@ -214,5 +241,5 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
 
     public static class CreateUserRequest { public String email; public String password; public String fullName; public String role; }
     public static class UpdateUserRequest  { public String fullName; public String email; public String role; }
-    public static class ResetPasswordRequest { public String password; }
+    public static class ResetPasswordRequest { public String newPassword; }
 }

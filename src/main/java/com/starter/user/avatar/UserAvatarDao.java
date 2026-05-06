@@ -3,6 +3,10 @@ package com.starter.user.avatar;
 import com.starter.util.dao.BaseDao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class UserAvatarDao extends BaseDao {
 
@@ -30,6 +34,14 @@ public class UserAvatarDao extends BaseDao {
 
     public void deleteByUserId(Long userId) throws SQLException {
         execute(DELETE_BY_USER_ID_SQL, userId);
+    }
+
+    public Set<Long> findUserIdsWithAvatar(List<Long> userIds) throws SQLException {
+        if (userIds == null || userIds.isEmpty()) return Collections.emptySet();
+        String placeholders = String.join(",", Collections.nCopies(userIds.size(), "?"));
+        String sql = "SELECT user_id FROM user_avatar WHERE user_id IN (" + placeholders + ")";
+        List<Long> ids = queryList(sql, rs -> rs.getLong("user_id"), userIds.toArray());
+        return new HashSet<>(ids);
     }
 
     private UserAvatar mapAvatar(ResultSet rs) throws SQLException {
