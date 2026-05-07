@@ -17,5 +17,6 @@ public enum AuditEvent {
     USER_DEACTIVATED,
     AVATAR_UPDATED,
     EMAIL_CHANGED,
-    NAME_CHANGED
+    NAME_CHANGED,
+    ACCOUNT_LOCKED
 }

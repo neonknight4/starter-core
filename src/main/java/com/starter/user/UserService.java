@@ -113,6 +113,13 @@ public class UserService {
         return userDao.deleteById(id);
     }
 
+    public boolean unlockAccount(Long userId) throws SQLException {
+        User user = userDao.findById(userId);
+        if (user == null) return false;
+        userDao.resetFailedAttempts(userId);
+        return true;
+    }
+
     public String adminUpdateUser(UserRole actorRole, Long userId, String fullName, String email, String roleName) throws SQLException {
         UserRole requestedRole;
         try {

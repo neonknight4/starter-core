@@ -79,6 +79,10 @@ public class LoginServlet extends HttpServlet {
                 redirectTarget = "/user/home";
             }
             response.sendRedirect(request.getContextPath() + redirectTarget);
+        } catch (AccountLockedException ex) {
+            auditLogService.log(AuditEvent.ACCOUNT_LOCKED, null, ex.getUserId(), request.getRemoteAddr(), "identifier: " + identifier);
+            request.setAttribute("errorMessage", LocaleUtil.message(request, "user.login.error.locked"));
+            request.getRequestDispatcher("/login.jsp").forward(request, response);
         } catch (SQLException ex) {
             throw new ServletException("Login failed.", ex);
         }

@@ -58,6 +58,9 @@ public class ApiLoginServlet extends BaseApiServlet {
             data.put("expiresAt", tokens.accessExpiresAt.getTime());
             data.put("user", UserResponse.from(user, hasAvatar));
             ok(res, data);
+        } catch (AccountLockedException ex) {
+            auditLogService.log(AuditEvent.ACCOUNT_LOCKED, null, ex.getUserId(), clientIp(req), "api identifier: " + body.identifier);
+            error(res, 423, "Account locked. Too many failed login attempts. Try again later.");
         } catch (SQLException ex) {
             error(res, 500, "Internal server error.");
         }

@@ -16,6 +16,8 @@ public class User implements Serializable {
     private Timestamp passwordChangedAt;
     private String emailToken;
     private Timestamp emailTokenExpiresAt;
+    private int failedLoginAttempts;
+    private Timestamp lockedUntil;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -49,6 +51,16 @@ public class User implements Serializable {
 
     public Timestamp getEmailTokenExpiresAt() { return emailTokenExpiresAt; }
     public void setEmailTokenExpiresAt(Timestamp emailTokenExpiresAt) { this.emailTokenExpiresAt = emailTokenExpiresAt; }
+
+    public int getFailedLoginAttempts() { return failedLoginAttempts; }
+    public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }
+
+    public Timestamp getLockedUntil() { return lockedUntil; }
+    public void setLockedUntil(Timestamp lockedUntil) { this.lockedUntil = lockedUntil; }
+
+    public boolean isLocked() {
+        return lockedUntil != null && lockedUntil.after(new Timestamp(System.currentTimeMillis()));
+    }
 
     public boolean hasEmailTokenPending() {
         return emailToken != null;

@@ -29,6 +29,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * POST   /api/admin/users/{id}/activate    — activate
  * POST   /api/admin/users/{id}/deactivate  — deactivate
  * POST   /api/admin/users/{id}/reset-password — set new password
+ * POST   /api/admin/users/{id}/unlock      — clear lockout
  */
 @WebServlet(name = "ApiAdminUsersServlet", urlPatterns = {"/api/admin/users", "/api/admin/users/*"})
 public class ApiAdminUsersServlet extends BaseApiServlet {
@@ -94,6 +95,8 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
             handleSetActive(req, res, path.id, false);
         } else if ("reset-password".equals(path.action)) {
             handleResetPassword(req, res, path.id);
+        } else if ("unlock".equals(path.action)) {
+            handleUnlock(req, res, path.id);
         } else {
             error(res, 404, "Unknown endpoint.");
         }
@@ -185,6 +188,19 @@ public class ApiAdminUsersServlet extends BaseApiServlet {
             if (!updated) { error(res, 404, "User not found."); return; }
             auditLogService.log(active ? AuditEvent.USER_ACTIVATED : AuditEvent.USER_DEACTIVATED,
                     actor.getId(), userId, clientIp(req), "api");
+            ok(res);
+        } catch (SQLException ex) {
+            error(res, 500, "Internal server error.");
+        }
+    }
+
+    // POST /api/admin/users/{id}/unlock
+    private void handleUnlock(HttpServletRequest req, HttpServletResponse res, Long userId) throws IOException {
+        User actor = getAuthUser(req);
+        try {
+            boolean updated = userService.unlockAccount(userId);
+            if (!updated) { error(res, 404, "User not found."); return; }
+            auditLogService.log(AuditEvent.USER_UPDATED, actor.getId(), userId, clientIp(req), "api unlock");
             ok(res);
         } catch (SQLException ex) {
             error(res, 500, "Internal server error.");

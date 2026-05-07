@@ -12,7 +12,8 @@ public class UserDao extends BaseDao {
 
     private static final String COLS
             = "id, email, password_hash, full_name, role, active, must_change_password, "
-            + "activated_at, password_changed_at, email_token, email_token_expires_at";
+            + "activated_at, password_changed_at, email_token, email_token_expires_at, "
+            + "failed_login_attempts, locked_until";
 
     private static final String FIND_BY_LOGIN_IDENTIFIER_SQL
             = "SELECT " + COLS + " FROM app_user WHERE email = ? LIMIT 1";
@@ -54,6 +55,12 @@ public class UserDao extends BaseDao {
             = "UPDATE app_user SET active = 1, email_token = NULL, email_token_expires_at = NULL WHERE id = ?";
     private static final String DELETE_BY_ID_SQL
             = "DELETE FROM app_user WHERE id = ?";
+    private static final String INCREMENT_FAILED_ATTEMPTS_SQL
+            = "UPDATE app_user SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ?";
+    private static final String LOCK_ACCOUNT_SQL
+            = "UPDATE app_user SET locked_until = ?, failed_login_attempts = ? WHERE id = ?";
+    private static final String RESET_FAILED_ATTEMPTS_SQL
+            = "UPDATE app_user SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?";
 
     public User findByLoginIdentifier(String identifier) throws SQLException {
         return queryOne(FIND_BY_LOGIN_IDENTIFIER_SQL, this::mapUser, identifier);
@@ -125,6 +132,18 @@ public class UserDao extends BaseDao {
 
     public boolean deleteById(Long userId) throws SQLException {
         return execute(DELETE_BY_ID_SQL, userId) > 0;
+    }
+
+    public void incrementFailedAttempts(Long userId) throws SQLException {
+        execute(INCREMENT_FAILED_ATTEMPTS_SQL, userId);
+    }
+
+    public void lockAccount(Long userId, Timestamp lockedUntil, int attempts) throws SQLException {
+        execute(LOCK_ACCOUNT_SQL, lockedUntil, attempts, userId);
+    }
+
+    public void resetFailedAttempts(Long userId) throws SQLException {
+        execute(RESET_FAILED_ATTEMPTS_SQL, userId);
     }
 
     public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
@@ -201,6 +220,8 @@ public class UserDao extends BaseDao {
         user.setPasswordChangedAt(rs.getTimestamp("password_changed_at"));
         user.setEmailToken(rs.getString("email_token"));
         user.setEmailTokenExpiresAt(rs.getTimestamp("email_token_expires_at"));
+        user.setFailedLoginAttempts(rs.getInt("failed_login_attempts"));
+        user.setLockedUntil(rs.getTimestamp("locked_until"));
         return user;
     }
 }
