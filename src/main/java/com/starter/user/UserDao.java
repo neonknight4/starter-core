@@ -142,19 +142,27 @@ public class UserDao extends BaseDao {
     }
 
     private String buildWhereClause(UserFilter filter) {
-        if (filter == null || filter.isEmpty()) return "";
+        if (filter == null || filter.isEmpty()) {
+            return "";
+        }
         List<String> conditions = new ArrayList<>();
         if (filter.getSearchTerm() != null && !filter.getSearchTerm().isBlank()) {
-            conditions.add("(LOWER(full_name) LIKE ? OR LOWER(email) LIKE ?)");
+            conditions.add("(LOWER(full_name) LIKE ? ESCAPE '\\' OR LOWER(email) LIKE ? ESCAPE '\\')");
         }
         if (filter.getRole() != null && !filter.getRole().isBlank()) {
             conditions.add("role = ?");
         }
         if (filter.getStatus() != null && !filter.getStatus().isBlank()) {
             switch (filter.getStatus().toLowerCase(Locale.ROOT)) {
-                case "active":     conditions.add("active = 1 AND must_change_password = 0"); break;
-                case "invited":    conditions.add("must_change_password = 1"); break;
-                case "suspended":  conditions.add("active = 0"); break;
+                case "active":
+                    conditions.add("active = 1 AND must_change_password = 0");
+                    break;
+                case "invited":
+                    conditions.add("must_change_password = 1");
+                    break;
+                case "suspended":
+                    conditions.add("active = 0");
+                    break;
             }
         }
         return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
@@ -162,9 +170,15 @@ public class UserDao extends BaseDao {
 
     private List<Object> collectFilterParams(UserFilter filter) {
         List<Object> params = new ArrayList<>();
-        if (filter == null) return params;
+        if (filter == null) {
+            return params;
+        }
         if (filter.getSearchTerm() != null && !filter.getSearchTerm().isBlank()) {
-            String pattern = "%" + filter.getSearchTerm().trim().toLowerCase(Locale.ROOT) + "%";
+            String term = filter.getSearchTerm().trim().toLowerCase(Locale.ROOT)
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            String pattern = "%" + term + "%";
             params.add(pattern);
             params.add(pattern);
         }

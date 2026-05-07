@@ -45,7 +45,7 @@ public class EmailService {
         try {
             String body = loadTemplate("verify.html")
                     .replace("{fullName}", escapeHtml(fullName))
-                    .replace("{verifyUrl}", verifyUrl);
+                    .replace("{verifyUrl}", escapeHtml(verifyUrl));
             send(toEmail, "Potvrdite vašu email adresu", body);
         } catch (Exception ex) {
             LOG.log(Level.WARNING, "Failed to send verification email to " + toEmail, ex);

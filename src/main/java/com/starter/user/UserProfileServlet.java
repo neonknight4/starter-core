@@ -1,5 +1,7 @@
 package com.starter.user;
 
+import com.starter.audit.AuditEvent;
+import com.starter.audit.AuditLogService;
 import com.starter.user.avatar.UserAvatarDao;
 import com.starter.util.LocaleUtil;
 import com.starter.util.PasswordUtil;
@@ -19,6 +21,7 @@ public class UserProfileServlet extends HttpServlet {
 
     private final UserService userService = new UserService();
     private final UserAvatarDao avatarDao = new UserAvatarDao();
+    private final AuditLogService auditService = new AuditLogService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -131,6 +134,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setEmail(newEmail.trim().toLowerCase(Locale.ROOT));
+        auditService.log(AuditEvent.EMAIL_CHANGED, user.getId(), user.getId(), request.getRemoteAddr(), null);
         response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=email&msg=changed", request));
     }
 
@@ -166,6 +170,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setPasswordHash(PasswordUtil.hash(newPassword));
+        auditService.log(AuditEvent.PASSWORD_CHANGED, user.getId(), user.getId(), request.getRemoteAddr(), null);
         response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=password&msg=pass_changed", request));
     }
 
@@ -185,6 +190,7 @@ public class UserProfileServlet extends HttpServlet {
         }
 
         user.setFullName(fullName.trim());
+        auditService.log(AuditEvent.NAME_CHANGED, user.getId(), user.getId(), request.getRemoteAddr(), null);
         response.sendRedirect(LocaleUtil.appendLanguage(ctx + "/user/profile?section=fullname&msg=fn_changed", request));
     }
 
