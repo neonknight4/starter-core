@@ -25,7 +25,15 @@ public class AuditLogService {
         return dao.findPage(offset, limit);
     }
 
+    public List<AuditLog> findPage(int offset, int limit, String eventType) throws SQLException {
+        return dao.findPage(offset, limit, eventType);
+    }
+
     public int count() throws SQLException {
         return dao.count();
+    }
+
+    public int count(String eventType) throws SQLException {
+        return dao.count(eventType);
     }
 }

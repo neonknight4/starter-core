@@ -28,10 +28,11 @@ public class ApiAuditLogServlet extends BaseApiServlet {
             int page = Math.max(0, intParam(req, "page", 0));
             int size = Math.max(1, Math.min(intParam(req, "size", DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE));
             int offset = page * size;
+            String eventType = resolveEventType(req.getParameter("eventType"));
 
-            List<AuditLogEntry> items = auditLogService.findPage(offset, size)
+            List<AuditLogEntry> items = auditLogService.findPage(offset, size, eventType)
                     .stream().map(AuditLogEntry::from).collect(Collectors.toList());
-            int total = auditLogService.count();
+            int total = auditLogService.count(eventType);
 
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("items", items);
@@ -42,6 +43,11 @@ public class ApiAuditLogServlet extends BaseApiServlet {
         } catch (SQLException ex) {
             error(res, 500, "Internal server error.");
         }
+    }
+
+    private String resolveEventType(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try { AuditEvent.valueOf(raw.toUpperCase()); return raw.toUpperCase(); } catch (IllegalArgumentException ex) { return null; }
     }
 
     private int intParam(HttpServletRequest req, String name, int defaultValue) {

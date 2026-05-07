@@ -34,8 +34,32 @@ public class AuditLogDao extends BaseDao {
         return queryList(FIND_PAGE_SQL, this::map, limit, offset);
     }
 
+    public List<AuditLog> findPage(int offset, int limit, String eventType) throws SQLException {
+        if (eventType == null || eventType.isBlank()) {
+            return findPage(offset, limit);
+        }
+        String sql = """
+                SELECT l.id, l.event_type, l.actor_id, l.target_user_id, l.ip_address, l.details, l.created_at,
+                       a.email AS actor_email, t.email AS target_email
+                FROM app_audit_log l
+                LEFT JOIN app_user a ON l.actor_id = a.id
+                LEFT JOIN app_user t ON l.target_user_id = t.id
+                WHERE l.event_type = ?
+                ORDER BY l.created_at DESC
+                LIMIT ? OFFSET ?
+                """;
+        return queryList(sql, this::map, eventType, limit, offset);
+    }
+
     public int count() throws SQLException {
         return queryCount(COUNT_SQL);
+    }
+
+    public int count(String eventType) throws SQLException {
+        if (eventType == null || eventType.isBlank()) {
+            return count();
+        }
+        return queryCount("SELECT COUNT(*) FROM app_audit_log WHERE event_type = ?", eventType);
     }
 
     private AuditLog map(ResultSet rs) throws SQLException {
