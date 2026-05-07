@@ -11,6 +11,7 @@ public class UserResponse {
     public Long activatedAt;
     public Long passwordChangedAt;
     public boolean hasAvatar;
+    public boolean locked;
 
     public static UserResponse from(User user) {
         return from(user, false);
@@ -27,6 +28,7 @@ public class UserResponse {
         r.activatedAt = user.getActivatedAt() == null ? null : user.getActivatedAt().getTime();
         r.passwordChangedAt = user.getPasswordChangedAt() == null ? null : user.getPasswordChangedAt().getTime();
         r.hasAvatar = hasAvatar;
+        r.locked = user.isLocked();
         return r;
     }
 }
