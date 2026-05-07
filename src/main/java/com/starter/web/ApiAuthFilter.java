@@ -18,7 +18,8 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ApiAuthFilter implements Filter {
 
     // /api/avatar matches servletPath for /api/avatar/* wildcard servlet
-    private static final Set<String> PUBLIC_PATHS = Set.of("/api/auth/login", "/api/auth/refresh", "/api/avatar");
+    private static final Set<String> PUBLIC_PATHS = Set.of(
+            "/api/auth/login", "/api/auth/refresh", "/api/auth/register", "/api/avatar");
 
     private final ApiTokenService apiTokenService = new ApiTokenService();
 
