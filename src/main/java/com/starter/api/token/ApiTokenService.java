@@ -34,19 +34,16 @@ public class ApiTokenService {
         return userDao.findById(apiToken.getUserId());
     }
 
-    /**
-     * Rotates the access token for the given refresh token.
-     * Returns null if the refresh token is missing or expired.
-     */
     public TokenPair refreshAccessToken(String refreshToken) throws SQLException {
         ApiToken existing = apiTokenDao.findValidByRefreshToken(refreshToken);
         if (existing == null) {
             return null;
         }
-        String newAccessToken = generateToken();
+        String newAccessToken  = generateToken();
+        String newRefreshToken = generateToken();
         Timestamp newExpiry = new Timestamp(System.currentTimeMillis() + ACCESS_TTL_MS);
-        apiTokenDao.updateAccessToken(existing.getId(), newAccessToken, newExpiry);
-        return new TokenPair(newAccessToken, refreshToken, newExpiry);
+        apiTokenDao.updateTokens(existing.getId(), newAccessToken, newExpiry, newRefreshToken);
+        return new TokenPair(newAccessToken, newRefreshToken, newExpiry);
     }
 
     public void revokeToken(String token) throws SQLException {
