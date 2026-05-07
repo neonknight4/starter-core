@@ -13,15 +13,19 @@
 | 2 | URL cleanup — sve `.jsp` URL reference zamenjene servlet URL-ovima kroz projekat (redirect, link, navigation) | S | ✅ Done |
 | 3 | Mobile API sync — 7 bugova usklađenih sa `starter_core_mobile` Flutter klijentom: DELETE user endpoint, 0-indexed paginacija, reset-password polje, status filter (case + `invited`/`suspended`/`active`), `hasAvatar` batch check u admin user listi, audit eventi (`USER_ACTIVATED`, `USER_DEACTIVATED`, `USER_DELETED`, `AVATAR_UPDATED`), avatar audit logging | M | ✅ Done |
 
-## In Progress / Todo
+| 4 | Audit log za profile izmene (V013) — `EMAIL_CHANGED`, `PASSWORD_CHANGED`, `NAME_CHANGED`; `AuditEvent` enum proširen | S | ✅ Done |
+| 5 | LIKE wildcard escaping u pretrazi (V012) — escape `%`, `_`, `\` + `ESCAPE '\'` klauzula | XS | ✅ Done |
+| 6 | `verifyUrl` HTML-escaped u mail templateu (V014) | XS | ✅ Done |
+| 7 | Audit log API `eventType` filter — `ApiAuditLogServlet` čita param, `AuditLogDao/Service` overloadi | S | ✅ Done |
+| 8 | Account lockout — `011_alter_app_user_lockout.sql`, `AccountLockedException`, HTTP 423, admin unlock endpoint | M | ✅ Done |
+| 9 | `POST /api/auth/register` — REST self-registracija, poštuje settings, `requiresVerification` response | S | ✅ Done |
+| 10 | `GET/PUT /api/admin/settings` — REST settings API, partial update | S | ✅ Done |
+
+## Sprint 10 — Todo
 
 | # | Task | Veličina | Status |
 |---|------|----------|--------|
-| 1 | Audit log za profile izmene (V013) — `UserProfileServlet` loguje promena emaila/lozinke/ime | S | ⬜ Todo |
-| 2 | LIKE wildcard escaping u pretrazi (V012) — `UserDao.java` search term escape `%` i `_` | XS | ⬜ Todo |
-| 3 | `verifyUrl` HTML-escaped u mail templateu (V014) — `EmailService.java` | XS | ⬜ Todo |
-| 4 | Account lockout per-user — `failed_login_attempts`, `locked_until`, admin unlock | M | ⬜ Todo |
-| 5 | Password reset flow — `/forgot-password`, `/reset-password`, `EmailService.sendPasswordResetEmail()` | M | ⏳ Odloženo — čeka external SMTP setup |
+| 1 | Password reset flow — web + REST API | M | ⏳ Odloženo — čeka external SMTP setup |
 
 ---
 

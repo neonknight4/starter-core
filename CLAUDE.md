@@ -14,11 +14,13 @@ mvn clean package -DskipTests  # čist build
 
 ```
 src/main/java/com/starter/
-  admin/       — JSF beans i API servleti za admin panel (dashboard, users, profile, settings, audit)
+  admin/       — JSF beans i API servleti za admin panel (dashboard, users, profile, settings, audit);
+                 ApiAdminSettingsServlet (GET/PUT /api/admin/settings)
   api/         — BaseApiServlet, token/ (ApiToken, ApiTokenDao, ApiTokenService)
   audit/       — AuditLog, AuditLogDao, AuditLogService, AuditEvent
   auth/        — LoginServlet, LogoutServlet, RegisterServlet, VerifyServlet, CompleteProfileServlet,
-                 ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet, AuthService
+                 ApiLoginServlet, ApiLogoutServlet, ApiRefreshServlet, ApiRegisterServlet,
+                 AuthService, AccountLockedException
   config/      — AppConfig (ServletContextListener, učitava DB konfiguraciju)
   health/      — HealthServlet (/health endpoint)
   language/    — AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
@@ -86,7 +88,7 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 4. `web.xml` context params (ostavljati prazne)
 
 **Tabele:**
-- `app_user` — korisnici (id, email, password_hash, full_name, role, active, local_login, email_verified, email_token, email_token_expires_at, created_at)
+- `app_user` — korisnici (id, email, password_hash, full_name, role, active, local_login, email_verified, email_token, email_token_expires_at, failed_login_attempts, locked_until, created_at)
 - `user_avatar` — binarni avatar podaci (user_id, content_type, data)
 - `app_language` — dostupni jezici (code, name, active)
 - `app_audit_log` — audit trail svih akcija (event, actor_id, target_id, ip, detail, created_at)
@@ -104,6 +106,7 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 - `008_alter_api_token_refresh.sql`
 - `009_create_app_setting.sql`
 - `010_alter_app_user_email_token.sql`
+- `011_alter_app_user_lockout.sql`
 - `101_seed_app_user.sql`
 - `102_seed_admin_local_login.sql` ← samo za lokalni dev, sadrži PBKDF2 hash lozinke "admin"
 - `103_seed_app_language.sql`
@@ -168,6 +171,7 @@ Design sistem je prebačen sa Claude Design React templatea u čist CSS.
 - `PasswordUtil` — `PBKDF2WithHmacSHA256`, random salt, 65536 iteracija
 - `AuthFilter` — `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`, `Content-Security-Policy`, `SameSite=Strict` (programatski rewriting Set-Cookie headera post-chain)
 - `RateLimitFilter` — IP-based (samo `request.getRemoteAddr()`, bez XFF trust), pokriva `/login`, `/register`, `/api/auth/login`; JSON 429 za API putanje
+- Account lockout — `AuthService` broji neuspele pokušaje po korisniku; posle 5 → `locked_until = NOW() + 15min`; `AccountLockedException` (RuntimeException); API vraća 423; admin unlock: `POST /api/admin/users/{id}/unlock`
 - `CsrfFilter` — per-session 32-byte SecureRandom token; skip za `/api/`, `.xhtml`, `/assets/`, `/jakarta.faces.resource/`, `/update-theme`; 403 na mismatch
 - `CorsFilter` — whitelist via `STARTER_CORS_ORIGIN` env var; dev fallback `localhost`; bez `*` wildcard-a
 - `<cookie-config><http-only>true</http-only></cookie-config>` u `web.xml`

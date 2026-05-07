@@ -45,7 +45,7 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Registracija: `RegisterServlet`, `register.jsp`, admin settings toggle (`SettingsBean`, `settings.xhtml`)
 - Email verifikacija pri registraciji: token (UUID 32 hex, 24h), `VerifyServlet`, inline na `app_user`
 
-### Sprint 9 — JSP refaktoring + Mobile API sync
+### Sprint 9 — JSP refaktoring + Mobile API sync + Security + New API endpoints
 
 - **JSP refaktoring:** scriptleti uklonjeni iz `home.jsp`, `profile.jsp`, `login.jsp`, `register.jsp`, `complete-profile.jsp`; logika prebačena u `HomeServlet` (novi), `LoginServlet.doGet()`, `UserProfileServlet.doGet()`, `CompleteProfileServlet.doGet()`; sve JSP stranice sada servisiraju servleti koji setuju request atribute pre forwarda
 - **`UserService.getInitials()`:** statička metoda, deduplikovana u 3 admin JSF bina (`AdminDashboardBean`, `AdminProfileBean`, `EditUserBean`)
@@ -58,6 +58,14 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
   - `hasAvatar` u admin user listi: batch `SELECT user_id FROM user_avatar WHERE user_id IN (...)` umesto konstantno `false`
   - Audit eventi: `USER_ACTIVATED`, `USER_DEACTIVATED`, `USER_DELETED`, `AVATAR_UPDATED` dodati u `AuditEvent` enum; `STATUS_CHANGED` zamenjen odgovarajućim u activate/deactivate flow-u
   - Avatar audit logging: `AVATAR_UPDATED` logovan u `ApiMeAvatarServlet` za upload i delete
+- **Bugfixes i security (V012, V013, V014):**
+  - V012: `UserDao` — escape `%`, `_`, `\` u search termu pre LIKE bindinga; `ESCAPE '\'` klauzula
+  - V013: `UserProfileServlet` loguje `EMAIL_CHANGED`, `PASSWORD_CHANGED`, `NAME_CHANGED` u audit log; `AuditEvent` enum proširen sa `EMAIL_CHANGED`, `NAME_CHANGED`, `ACCOUNT_LOCKED`
+  - V014: `EmailService.sendVerificationEmail()` — `escapeHtml()` primenjen i na `verifyUrl`
+- **Audit log API filter:** `GET /api/admin/audit-log?eventType=LOGIN_SUCCESS` — `ApiAuditLogServlet` čita i validira `eventType` param prema `AuditEvent` enum-u; `AuditLogDao/Service` dobili overloade sa eventType filterom
+- **Account lockout:** `failed_login_attempts` + `locked_until` na `app_user` (`011_alter_app_user_lockout.sql`); `AuthService.findByCredentials()` i `authenticate()` broze pokušaje, posle 5 lock 15 min; `AccountLockedException` (RuntimeException); `LoginServlet` prikazuje i18n poruku; `ApiLoginServlet` vraća HTTP 423; `POST /api/admin/users/{id}/unlock` — admin briše lockout
+- **`POST /api/auth/register`:** REST endpoint za self-registraciju; poštuje `registration.enabled` setting; poštuje `email.verification.enabled` setting (šalje mail ako konfigurisano); vraća `{requiresVerification: bool}`; javno dostupan (dodat u `ApiAuthFilter.PUBLIC_PATHS`)
+- **`GET/PUT /api/admin/settings`:** REST endpoint za čitanje i izmenu app settings; partial update (samo ključevi prisutni u body-u se pišu); vraća trenutno stanje posle write-a
 
 ### Sprint 8 — Web security + tema
 
@@ -70,30 +78,18 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 ---
 
-## Backlog — Sprint 9 (aktivno)
+## Backlog — Sprint 9 (završen)
 
-### Audit log za korisničke profile izmene (V013)
-- `UserProfileServlet` loguje u `app_audit_log` pri promeni emaila, lozinke i punog imena
-- Audit eventi: `EMAIL_CHANGED`, `PASSWORD_CHANGED` (ili proširiti `AuditEvent` enum)
+Sve Sprint 9 stavke završene. Detalji u sekciji "Završeno" iznad.
 
-### LIKE wildcard escaping (V012)
-- `UserDao` — escape `%` → `\%`, `_` → `\_` u search termu pre bindinga u LIKE klauzulu
-
-### verifyUrl HTML-escaped u mailu (V014)
-- `EmailService.java` — primeniti `escapeHtml()` na URL pre supstitucije u mail template
-
-### Account lockout per-user
-- Tabela `app_user` dobija kolonu `failed_login_attempts INT DEFAULT 0` i `locked_until TIMESTAMP NULL`
-- `LoginServlet`: posle 5 neuspelih pokušaja → `locked_until = NOW() + 15 min`
-- `AuthService` proverava `locked_until` pre autentifikacije
-- Admin može ručno da otključa korisnika sa dashboard-a
-- Audit event `ACCOUNT_LOCKED`
+## Backlog — Sprint 10
 
 ### Password reset flow (odloženo — čeka external SMTP)
 - Korisnik unosi email na `/forgot-password.jsp`
 - Generiše se reset token (UUID, 1h TTL), čuva inline na `app_user`
 - `EmailService.sendPasswordResetEmail()` šalje link `/reset-password?token=xxx`
 - `ResetPasswordServlet` validira token, prikazuje formu, upisuje hash, briše token
+- REST: `POST /api/auth/forgot-password` + `POST /api/auth/reset-password`
 - Audit event `PASSWORD_RESET_VIA_EMAIL`
 
 ---
