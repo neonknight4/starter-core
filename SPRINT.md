@@ -17,9 +17,10 @@
 | 5 | LIKE wildcard escaping u pretrazi (V012) — escape `%`, `_`, `\` + `ESCAPE '\'` klauzula | XS | ✅ Done |
 | 6 | `verifyUrl` HTML-escaped u mail templateu (V014) | XS | ✅ Done |
 | 7 | Audit log API `eventType` filter — `ApiAuditLogServlet` čita param, `AuditLogDao/Service` overloadi | S | ✅ Done |
-| 8 | Account lockout — `011_alter_app_user_lockout.sql`, `AccountLockedException`, HTTP 423, admin unlock endpoint | M | ✅ Done |
+| 8 | Account lockout — `011_alter_app_user_lockout.sql`, `AccountLockedException`, HTTP 423, admin unlock endpoint; `UserResponse.locked` field za mobile klijent | M | ✅ Done |
 | 9 | `POST /api/auth/register` — REST self-registracija, poštuje settings, `requiresVerification` response | S | ✅ Done |
 | 10 | `GET/PUT /api/admin/settings` — REST settings API, partial update | S | ✅ Done |
+| 11 | API token security — SHA-256 heširanje tokena u `ApiTokenDao` (V015); rate limit za `/api/auth/register` u `web.xml` (V016); refresh token rotacija u `ApiTokenService` (V017) | S | ✅ Done |
 
 ## Sprint 10 — Todo
 

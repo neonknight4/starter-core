@@ -63,9 +63,13 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
   - V013: `UserProfileServlet` loguje `EMAIL_CHANGED`, `PASSWORD_CHANGED`, `NAME_CHANGED` u audit log; `AuditEvent` enum proširen sa `EMAIL_CHANGED`, `NAME_CHANGED`, `ACCOUNT_LOCKED`
   - V014: `EmailService.sendVerificationEmail()` — `escapeHtml()` primenjen i na `verifyUrl`
 - **Audit log API filter:** `GET /api/admin/audit-log?eventType=LOGIN_SUCCESS` — `ApiAuditLogServlet` čita i validira `eventType` param prema `AuditEvent` enum-u; `AuditLogDao/Service` dobili overloade sa eventType filterom
-- **Account lockout:** `failed_login_attempts` + `locked_until` na `app_user` (`011_alter_app_user_lockout.sql`); `AuthService.findByCredentials()` i `authenticate()` broze pokušaje, posle 5 lock 15 min; `AccountLockedException` (RuntimeException); `LoginServlet` prikazuje i18n poruku; `ApiLoginServlet` vraća HTTP 423; `POST /api/admin/users/{id}/unlock` — admin briše lockout
+- **Account lockout:** `failed_login_attempts` + `locked_until` na `app_user` (`011_alter_app_user_lockout.sql`); `AuthService.findByCredentials()` i `authenticate()` broje pokušaje, posle 5 lock 15 min; `AccountLockedException` (RuntimeException); `LoginServlet` prikazuje i18n poruku; `ApiLoginServlet` vraća HTTP 423; `POST /api/admin/users/{id}/unlock` — admin briše lockout; `UserResponse.locked` — API izlaže stanje zaključanosti mobilnom klijentu
 - **`POST /api/auth/register`:** REST endpoint za self-registraciju; poštuje `registration.enabled` setting; poštuje `email.verification.enabled` setting (šalje mail ako konfigurisano); vraća `{requiresVerification: bool}`; javno dostupan (dodat u `ApiAuthFilter.PUBLIC_PATHS`)
 - **`GET/PUT /api/admin/settings`:** REST endpoint za čitanje i izmenu app settings; partial update (samo ključevi prisutni u body-u se pišu); vraća trenutno stanje posle write-a
+- **API token security (V015, V016, V017):**
+  - V015: `ApiTokenDao.hashToken()` — SHA-256 heširanje svih tokena pre upisa i pre lookup-a; raw token nikad ne dospe u bazu; no-salt dovoljno jer su tokeni 256-bit random
+  - V016: `web.xml` — `RateLimitFilter` dodat za `/api/auth/register`
+  - V017: `ApiTokenService.refreshAccessToken()` — generiše i novi refresh token; `ApiTokenDao.updateTokens()` atomično piše oba; stari refresh token odmah postaje nevažeći
 
 ### Sprint 8 — Web security + tema
 
