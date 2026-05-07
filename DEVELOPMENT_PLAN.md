@@ -45,6 +45,20 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 - Registracija: `RegisterServlet`, `register.jsp`, admin settings toggle (`SettingsBean`, `settings.xhtml`)
 - Email verifikacija pri registraciji: token (UUID 32 hex, 24h), `VerifyServlet`, inline na `app_user`
 
+### Sprint 9 — JSP refaktoring + Mobile API sync
+
+- **JSP refaktoring:** scriptleti uklonjeni iz `home.jsp`, `profile.jsp`, `login.jsp`, `register.jsp`, `complete-profile.jsp`; logika prebačena u `HomeServlet` (novi), `LoginServlet.doGet()`, `UserProfileServlet.doGet()`, `CompleteProfileServlet.doGet()`; sve JSP stranice sada servisiraju servleti koji setuju request atribute pre forwarda
+- **`UserService.getInitials()`:** statička metoda, deduplikovana u 3 admin JSF bina (`AdminDashboardBean`, `AdminProfileBean`, `EditUserBean`)
+- **URL cleanup:** sve direktne `.jsp` i `.xhtml` URL reference u Java kodu, JSP linkovima i JSF navigaciji zamenjene servlet URL-ovima (`/login`, `/user/home`, `/user/profile`, `/complete-profile`)
+- **Mobile API sync — 7 bugova (starter_core_mobile Flutter klijent):**
+  - `DELETE /api/admin/users/{id}` — dodat `doDelete()` handler u `ApiAdminUsersServlet`
+  - Paginacija: prebačena na 0-indexed (`page * size`), default `page=0` — za users i audit-log endpointe
+  - Reset lozinke: polje `body.password` → `body.newPassword` u `ResetPasswordRequest`
+  - Status filter: case-insensitive, `active`→`active=1 AND must_change_password=0`, `invited`→`must_change_password=1`, `suspended`→`active=0`
+  - `hasAvatar` u admin user listi: batch `SELECT user_id FROM user_avatar WHERE user_id IN (...)` umesto konstantno `false`
+  - Audit eventi: `USER_ACTIVATED`, `USER_DEACTIVATED`, `USER_DELETED`, `AVATAR_UPDATED` dodati u `AuditEvent` enum; `STATUS_CHANGED` zamenjen odgovarajućim u activate/deactivate flow-u
+  - Avatar audit logging: `AVATAR_UPDATED` logovan u `ApiMeAvatarServlet` za upload i delete
+
 ### Sprint 8 — Web security + tema
 
 - **CORS fix (V008):** `CorsFilter` whitelist — `STARTER_CORS_ORIGIN` env var, dev fallback `localhost`

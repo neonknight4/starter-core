@@ -2,7 +2,7 @@
 
 **Scope:** `src/main/java/com/starter/` + `src/main/webapp/`
 **Auditor:** Claude (AI)
-**Datum poslednjeg audita:** 2026-05-05
+**Datum poslednjeg audita:** 2026-05-07
 **Standard:** OWASP Top 10 (2021)
 
 ---

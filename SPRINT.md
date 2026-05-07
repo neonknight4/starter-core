@@ -5,6 +5,14 @@
 
 ---
 
+## Done (Sprint 9)
+
+| # | Task | Veličina | Status |
+|---|------|----------|--------|
+| 1 | JSP refaktoring — scriptleti uklonjeni iz `home.jsp`, `profile.jsp`, `login.jsp`, `register.jsp`, `complete-profile.jsp`; logika prebačena u `HomeServlet`, `LoginServlet.doGet()`, `UserProfileServlet.doGet()`, `CompleteProfileServlet.doGet()`; `UserService.getInitials()` deduplicirano | M | ✅ Done |
+| 2 | URL cleanup — sve `.jsp` URL reference zamenjene servlet URL-ovima kroz projekat (redirect, link, navigation) | S | ✅ Done |
+| 3 | Mobile API sync — 7 bugova usklađenih sa `starter_core_mobile` Flutter klijentom: DELETE user endpoint, 0-indexed paginacija, reset-password polje, status filter (case + `invited`/`suspended`/`active`), `hasAvatar` batch check u admin user listi, audit eventi (`USER_ACTIVATED`, `USER_DEACTIVATED`, `USER_DELETED`, `AVATAR_UPDATED`), avatar audit logging | M | ✅ Done |
+
 ## In Progress / Todo
 
 | # | Task | Veličina | Status |

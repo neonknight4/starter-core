@@ -24,7 +24,7 @@ src/main/java/com/starter/
   language/    — AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
   mail/        — EmailService (JavaMail, HTML template)
   setting/     — AppSetting, AppSettingDao, AppSettingService
-  user/        — User, UserRole, UserDao, UserService, UserFilter, UserProfileServlet, ThemeServlet
+  user/        — User, UserRole, UserDao, UserService, UserFilter, HomeServlet, UserProfileServlet, ThemeServlet
     avatar/    — UserAvatar, UserAvatarDao, UserAvatarService, AvatarServlet, AvatarUploadServlet
   util/        — DatabaseProvider, PasswordUtil, SessionKeys, ResourceBundleMap, LocaleUtil, BaseDao
   web/         — AuthFilter, ApiAuthFilter, CorsFilter, CsrfFilter, LocaleFilter, RateLimitFilter
@@ -58,7 +58,7 @@ db/mysql/                    — SQL skripte, izvršavati ručno redom
 | Uloga | Login stranica | Nakon logina |
 |-------|---------------|-------------|
 | `SUPERADMIN`, `ADMIN` | `/admin/login.xhtml` (JSF, AdminLoginBean) | `/admin/dashboard.xhtml` |
-| bilo koji aktivan korisnik | `/login.jsp` (JSP, POST → LoginServlet) | `/user/home.jsp` |
+| bilo koji aktivan korisnik | `GET /login` → `LoginServlet.doGet()` → `login.jsp` | `/user/home` |
 
 `AuthFilter` štiti sve rute osim `/`, `/index.jsp`, `/login.jsp`, `/login`, `/logout`, `/access-denied.jsp`, `/admin/login.xhtml`, `/assets/*`, `/jakarta.faces.resource/*`.
 
@@ -66,7 +66,14 @@ Admin rute (`/admin/*`) zahtevaju `role.isAdminAreaRole() == true`.
 
 Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 
-`/login.jsp` prihvata email adresu ili lokalni login identifikator, na primer `admin`.
+**URL model:** JSP fajlovi su interni — nikad se ne linkuju direktno. Ulazne tačke su servleti:
+- `GET/POST /login` → `LoginServlet`
+- `GET/POST /user/home` → `HomeServlet`
+- `GET/POST /user/profile`, `POST /update-profile` → `UserProfileServlet`
+- `GET/POST /complete-profile` → `CompleteProfileServlet`
+- `GET/POST /register` → `RegisterServlet`
+
+`/login` prihvata email adresu ili lokalni login identifikator, na primer `admin`.
 
 ## Baza podataka
 

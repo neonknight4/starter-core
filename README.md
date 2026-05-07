@@ -18,7 +18,7 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 ## Ugrađeno
 
 **Auth & infrastruktura**
-- jedan login endpoint (`/login.jsp`) za sve uloge — posle auth, `SUPERADMIN`/`ADMIN` → `/admin/dashboard.xhtml`, `REGULAR_USER` → `/user/home.jsp`
+- jedan login endpoint (`/login`) za sve uloge — posle auth, `SUPERADMIN`/`ADMIN` → `/admin/dashboard.xhtml`, `REGULAR_USER` → `/user/home`
 - `AuthFilter` sa HTTP security headerima (X-Content-Type-Options, X-Frame-Options, Cache-Control)
 - obavezna promena lozinke pri prvom logovanju (onboarding flow, `must_change_password`)
 - dvojezični ekranovi (`sr` i `en`) — `LocaleFilter` injektuje `${i18n['key']}` i `${lang}` u svaki request
@@ -63,7 +63,7 @@ Pravila razvoja i održavanja su definisana u [`AGENTS.md`](AGENTS.md). Instrukc
 - `GET /api/avatar/{userId}` — javan endpoint za sliku avatara (bez autentifikacije)
 - `GET /api/admin/dashboard`, `GET|POST /api/admin/users`, `GET|PUT|DELETE /api/admin/users/{id}`
 - `POST /api/admin/users/{id}/activate|deactivate|reset-password`
-- `GET /api/admin/audit-log` — paginisani log (query param `page`, `size`)
+- `GET /api/admin/audit-log` — paginisani log (query param `page`, `size`; paginacija je 0-indexed)
 - `BaseApiServlet` — apstraktna baza (`ok()`, `error()`, `parseBody()`, `getAuthUser()`, `requireAdmin()`, `clientIp()`)
 - `ApiAuthFilter` + `ApiTokenService` + tabela `api_token`; `CorsFilter` za preflight
 - `RateLimitFilter` — IP-based, 10 pokušaja / 15 min na `/login`, `/register`, `/api/auth/login`
@@ -118,12 +118,12 @@ Ostale lokacije:
 - JSF stranice koriste `#{msg['key']}` (bundle deklarisan u `faces-config.xml`)
 - aktivni jezici za switcher dolaze iz tabele `app_language`
 - aktivni jezik se bira preko `?lang=<code>` i čuva u session-u za naredne requestove
-- svi korisnici koriste jedan login: [`login.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/login.jsp) → POST `/login`
+- svi korisnici koriste jedan login: `GET /login` (servisira `LoginServlet`) → POST `/login`
 - login prihvata email adresu ili lokalni login identifikator (npr. `admin`)
 - `LoginServlet` posle uspešne autentifikacije preusmerava zavisno od role:
-  - `SUPERADMIN` / `ADMIN` → [`admin/dashboard.xhtml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/admin/dashboard.xhtml)
-  - `REGULAR_USER` → [`user/home.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/home.jsp)
-  - bilo koja rola sa `must_change_password = 1` → [`user/complete-profile.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/complete-profile.jsp)
+  - `SUPERADMIN` / `ADMIN` → `/admin/dashboard.xhtml`
+  - `REGULAR_USER` → `/user/home`
+  - bilo koja rola sa `must_change_password = 1` → `/complete-profile`
 - `SUPERADMIN` sa dashboarda može da kreira `SUPERADMIN`, `ADMIN` i `REGULAR_USER` naloge
 - `ADMIN` sa dashboarda može da kreira `ADMIN` i `REGULAR_USER` naloge
 
@@ -133,12 +133,12 @@ Svi novi korisnici kreirani iz admin dashboarda dobijaju `must_change_password =
 
 1. Admin kreira korisnika sa privremenom lozinkom
 2. Korisnik se loguje privremenom lozinkom
-3. Sistem preusmerava na [`user/complete-profile.jsp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/user/complete-profile.jsp)
+3. Sistem preusmerava na `/complete-profile`
 4. Korisnik postavlja novu lozinku (min. 8 karaktera)
 5. Nakon uspešne promene: `must_change_password = 0`, `activated_at` i `password_changed_at` se postavljaju na `CURRENT_TIMESTAMP`
 6. Korisnik ulazi u normalan flow (admin → dashboard, regular user → home)
 
-`AuthFilter` blokira pristup svim rutama osim `/user/complete-profile.jsp` i `/complete-profile` dok `must_change_password = 1`.
+`AuthFilter` blokira pristup svim rutama osim `/complete-profile` dok `must_change_password = 1`.
 
 ## REST API
 
@@ -165,7 +165,7 @@ Token se dobija putem `POST /api/auth/login`. Access token važi **1 sat**. Kad 
 | `POST` | `/api/me/avatar` | da | Upload avatara (multipart, field `avatar`, max 2 MB) |
 | `DELETE` | `/api/me/avatar` | da | Brisanje avatara |
 | `GET` | `/api/admin/dashboard` | admin | Metrike (ukupno, aktivni, admini, onboarding) |
-| `GET` | `/api/admin/users` | admin | Lista korisnika (paginacija: `page`, `size`) |
+| `GET` | `/api/admin/users` | admin | Lista korisnika (paginacija: `page`, `size`; 0-indexed) |
 | `POST` | `/api/admin/users` | admin | Kreiranje korisnika |
 | `GET` | `/api/admin/users/{id}` | admin | Jedan korisnik |
 | `PUT` | `/api/admin/users/{id}` | admin | Izmena korisnika |
