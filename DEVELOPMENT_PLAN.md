@@ -86,25 +86,25 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 Sve Sprint 9 stavke završene. Detalji u sekciji "Završeno" iznad.
 
-## Backlog — Sprint 10 (u toku)
+## Backlog — Sprint 10 (završen)
 
-### Password reset flow (odloženo — čeka external SMTP)
-- Korisnik unosi email na `/forgot-password.jsp`
-- Generiše se reset token (UUID, 1h TTL), čuva inline na `app_user`
+Sve Sprint 10 stavke završene. Detalji u SPRINT.md.
+
+**Odloženo indefinitely:** Password reset via email flow:
+- `GET /forgot-password` → unos emaila, generiše reset token (UUID, 1h TTL) inline na `app_user`
 - `EmailService.sendPasswordResetEmail()` šalje link `/reset-password?token=xxx`
 - `ResetPasswordServlet` validira token, prikazuje formu, upisuje hash, briše token
 - REST: `POST /api/auth/forgot-password` + `POST /api/auth/reset-password`
 - Audit event `PASSWORD_RESET_VIA_EMAIL`
+- Čeka: external SMTP konfiguracija
 
 ---
 
-### Sprint 10 — Završeno
+## starter-core status: TEMPLATE COMPLETE (v1.0)
 
-- **Referrer-Policy header:** `Referrer-Policy: strict-origin-when-cross-origin` dodat u `AuthFilter`
-- **Export korisnika u CSV:** `AdminExportServlet` (`GET /admin/export/users`) — primenjuje iste filtere kao lista, vraća `text/csv`; `created_at` dodat na `User`/`UserDao`; export link u dashboard
-- **Scheduled jobs infrastruktura:** `app_job_log` tabela (`012_create_app_job_log.sql`); `AppJobLog`, `AppJobLogDao`, `CleanupJob`, `JobScheduler` (`@WebListener`, `ScheduledExecutorService`) u paketu `job/`; `CleanupJob` briše istekle email tokene i api tokene, loguje rezultat u `app_job_log`
+Sve planirane funkcionalnosti implementirane. Template spreman za fork u konkretne projekte.
 
----
+Sledeći korak pri forkovanje: pokrenuti `schema.sql` + `seed.sql` (vidi sekciju "Pre finalizacije" ispod).
 
 ---
 

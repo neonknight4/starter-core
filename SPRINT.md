@@ -1,23 +1,16 @@
-# Sprint 10
+# Sprint 10 — Done
 
-**Period:** 2026-05-14 — ongoing
-**Cilj:** Referrer-Policy, CSV export korisnika, scheduled jobs infrastruktura.
-
----
-
-## Done (Sprint 10)
+**Period:** 2026-05-14 — 2026-05-14
+**Cilj:** Referrer-Policy, CSV export korisnika, scheduled jobs infrastruktura, mobile refresh token sync.
 
 | # | Task | Veličina | Status |
 |---|------|----------|--------|
 | 1 | `Referrer-Policy: strict-origin-when-cross-origin` header u `AuthFilter` | XS | ✅ Done |
 | 2 | Export korisnika u CSV — `AdminExportServlet` (`GET /admin/export/users`), primenjuje iste filtere kao lista; `created_at` dodat na `User` + `UserDao`; export link u dashboard | S | ✅ Done |
 | 3 | Scheduled jobs infrastruktura — `app_job_log` tabela (`012_create_app_job_log.sql`), `AppJobLog/Dao`, `CleanupJob` (briše istekle email tokene + api tokene), `JobScheduler` (`@WebListener`, `ScheduledExecutorService`, svakih 60 min) | M | ✅ Done |
+| 4 | Mobile: `ApiRefreshServlet` šalje novi `refreshToken` u response-u; `AuthService.updateTokenPair()` ažurira oba tokena; `_tryRefresh()` čuva i novi refresh token | S | ✅ Done |
 
-## Sprint 10 — Todo
-
-| # | Task | Veličina | Status |
-|---|------|----------|--------|
-| 1 | Password reset flow — web + REST API | M | ⏳ Odloženo — čeka external SMTP setup |
+**Odloženo indefinitely:** Password reset via email — čeka external SMTP konfiguraciju. Spec ostaje u DEVELOPMENT_PLAN.md.
 
 ---
 
