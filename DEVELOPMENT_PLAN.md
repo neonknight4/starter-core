@@ -86,7 +86,7 @@ Plan razvoja za `starter-core`. Cuva dogovorene sledece korake koji jos nisu imp
 
 Sve Sprint 9 stavke završene. Detalji u sekciji "Završeno" iznad.
 
-## Backlog — Sprint 10
+## Backlog — Sprint 10 (u toku)
 
 ### Password reset flow (odloženo — čeka external SMTP)
 - Korisnik unosi email na `/forgot-password.jsp`
@@ -98,20 +98,13 @@ Sve Sprint 9 stavke završene. Detalji u sekciji "Završeno" iznad.
 
 ---
 
-## Backlog — Infrastruktura
+### Sprint 10 — Završeno
 
-### Export korisnika u CSV
-- Admin dashboard: dugme "Eksportuj CSV"
-- `AdminExportServlet` — primenjuje iste filtere kao lista, vraća `text/csv`
-- Kolone: ID, email, puno ime, rola, status, datum registracije
+- **Referrer-Policy header:** `Referrer-Policy: strict-origin-when-cross-origin` dodat u `AuthFilter`
+- **Export korisnika u CSV:** `AdminExportServlet` (`GET /admin/export/users`) — primenjuje iste filtere kao lista, vraća `text/csv`; `created_at` dodat na `User`/`UserDao`; export link u dashboard
+- **Scheduled jobs infrastruktura:** `app_job_log` tabela (`012_create_app_job_log.sql`); `AppJobLog`, `AppJobLogDao`, `CleanupJob`, `JobScheduler` (`@WebListener`, `ScheduledExecutorService`) u paketu `job/`; `CleanupJob` briše istekle email tokene i api tokene, loguje rezultat u `app_job_log`
 
-### Scheduled jobs infrastruktura
-- Jakarta EE `@Schedule` bean za periodične taskove
-- Nova tabela `app_job_log`: job_name, started_at, finished_at, status, details
-- Primer job-a: brisanje isteklih email/reset tokena
-
-### Referrer-Policy header
-- Dodati `Referrer-Policy: strict-origin-when-cross-origin` u `AuthFilter`
+---
 
 ---
 

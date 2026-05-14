@@ -40,6 +40,7 @@ public class ApiRefreshServlet extends BaseApiServlet {
             }
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("token", tokens.accessToken);
+            data.put("refreshToken", tokens.refreshToken);
             data.put("expiresAt", tokens.accessExpiresAt.getTime());
             ok(res, data);
         } catch (SQLException ex) {

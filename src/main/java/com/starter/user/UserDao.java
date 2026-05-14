@@ -13,7 +13,7 @@ public class UserDao extends BaseDao {
     private static final String COLS
             = "id, email, password_hash, full_name, role, active, must_change_password, "
             + "activated_at, password_changed_at, email_token, email_token_expires_at, "
-            + "failed_login_attempts, locked_until";
+            + "failed_login_attempts, locked_until, created_at";
 
     private static final String FIND_BY_LOGIN_IDENTIFIER_SQL
             = "SELECT " + COLS + " FROM app_user WHERE email = ? LIMIT 1";
@@ -146,6 +146,11 @@ public class UserDao extends BaseDao {
         execute(RESET_FAILED_ATTEMPTS_SQL, userId);
     }
 
+    public List<User> findFiltered(UserFilter filter) throws SQLException {
+        String sql = FIND_PAGE_BASE_SQL + buildWhereClause(filter) + " ORDER BY created_at DESC, id DESC";
+        return queryList(sql, this::mapUser, collectFilterParams(filter).toArray());
+    }
+
     public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
         String sql = FIND_PAGE_BASE_SQL + buildWhereClause(filter)
                 + " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
@@ -222,6 +227,7 @@ public class UserDao extends BaseDao {
         user.setEmailTokenExpiresAt(rs.getTimestamp("email_token_expires_at"));
         user.setFailedLoginAttempts(rs.getInt("failed_login_attempts"));
         user.setLockedUntil(rs.getTimestamp("locked_until"));
+        user.setCreatedAt(rs.getTimestamp("created_at"));
         return user;
     }
 }

@@ -23,6 +23,10 @@ public class UserService {
         return userDao.findAll();
     }
 
+    public List<User> findFiltered(UserFilter filter) throws SQLException {
+        return userDao.findFiltered(filter);
+    }
+
     public List<User> findPage(UserFilter filter, int offset, int limit) throws SQLException {
         return userDao.findPage(filter, offset, limit);
     }

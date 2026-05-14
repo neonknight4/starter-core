@@ -401,6 +401,12 @@
                                                             render=":messages :userListSection"
                                                             resetValues="true"/>
                                                 </h:commandButton>
+                                                <h:outputLink value="#{request.contextPath}/admin/export/users" styleClass="btn-ghost">
+                                                    <f:param name="search" value="#{adminDashboardBean.searchTerm}"/>
+                                                    <f:param name="role" value="#{adminDashboardBean.selectedRole}"/>
+                                                    <f:param name="status" value="#{adminDashboardBean.selectedStatus}"/>
+                                                    #{msg['admin.dashboard.export.csv']}
+                                                </h:outputLink>
                                             </div>
                                         </div>
 

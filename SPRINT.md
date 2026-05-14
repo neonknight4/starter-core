@@ -1,6 +1,29 @@
+# Sprint 10
+
+**Period:** 2026-05-14 — ongoing
+**Cilj:** Referrer-Policy, CSV export korisnika, scheduled jobs infrastruktura.
+
+---
+
+## Done (Sprint 10)
+
+| # | Task | Veličina | Status |
+|---|------|----------|--------|
+| 1 | `Referrer-Policy: strict-origin-when-cross-origin` header u `AuthFilter` | XS | ✅ Done |
+| 2 | Export korisnika u CSV — `AdminExportServlet` (`GET /admin/export/users`), primenjuje iste filtere kao lista; `created_at` dodat na `User` + `UserDao`; export link u dashboard | S | ✅ Done |
+| 3 | Scheduled jobs infrastruktura — `app_job_log` tabela (`012_create_app_job_log.sql`), `AppJobLog/Dao`, `CleanupJob` (briše istekle email tokene + api tokene), `JobScheduler` (`@WebListener`, `ScheduledExecutorService`, svakih 60 min) | M | ✅ Done |
+
+## Sprint 10 — Todo
+
+| # | Task | Veličina | Status |
+|---|------|----------|--------|
+| 1 | Password reset flow — web + REST API | M | ⏳ Odloženo — čeka external SMTP setup |
+
+---
+
 # Sprint 9
 
-**Period:** 2026-05-05 — ongoing
+**Period:** 2026-05-05 — 2026-05-14
 **Cilj:** Backlog finalizacija pre v1.0 — audit log za korisničke akcije, LIKE escaping, account lockout, password reset.
 
 ---
@@ -21,12 +44,6 @@
 | 9 | `POST /api/auth/register` — REST self-registracija, poštuje settings, `requiresVerification` response | S | ✅ Done |
 | 10 | `GET/PUT /api/admin/settings` — REST settings API, partial update | S | ✅ Done |
 | 11 | API token security — SHA-256 heširanje tokena u `ApiTokenDao` (V015); rate limit za `/api/auth/register` u `web.xml` (V016); refresh token rotacija u `ApiTokenService` (V017) | S | ✅ Done |
-
-## Sprint 10 — Todo
-
-| # | Task | Veličina | Status |
-|---|------|----------|--------|
-| 1 | Password reset flow — web + REST API | M | ⏳ Odloženo — čeka external SMTP setup |
 
 ---
 

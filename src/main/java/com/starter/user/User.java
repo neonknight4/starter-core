@@ -18,6 +18,7 @@ public class User implements Serializable {
     private Timestamp emailTokenExpiresAt;
     private int failedLoginAttempts;
     private Timestamp lockedUntil;
+    private Timestamp createdAt;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -57,6 +58,9 @@ public class User implements Serializable {
 
     public Timestamp getLockedUntil() { return lockedUntil; }
     public void setLockedUntil(Timestamp lockedUntil) { this.lockedUntil = lockedUntil; }
+
+    public Timestamp getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 
     public boolean isLocked() {
         return lockedUntil != null && lockedUntil.after(new Timestamp(System.currentTimeMillis()));

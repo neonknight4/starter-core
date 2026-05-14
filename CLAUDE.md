@@ -23,6 +23,7 @@ src/main/java/com/starter/
                  AuthService, AccountLockedException
   config/      — AppConfig (ServletContextListener, učitava DB konfiguraciju)
   health/      — HealthServlet (/health endpoint)
+  job/         — AppJobLog, AppJobLogDao, CleanupJob, JobScheduler (@WebListener, ScheduledExecutorService)
   language/    — AppLanguage, AppLanguageDao, AppLanguageService, LanguageBean
   mail/        — EmailService (JavaMail, HTML template)
   setting/     — AppSetting, AppSettingDao, AppSettingService
@@ -94,6 +95,7 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 - `app_audit_log` — audit trail svih akcija (event, actor_id, target_id, ip, detail, created_at)
 - `api_token` — access/refresh token parovi (user_id, token_hash, refresh_token_hash, expires_at)
 - `app_setting` — key/value konfiguracija (key, value); trenutni ključevi: `email.verification.enabled`, `registration.enabled`
+- `app_job_log` — log periodičnih jobova (job_name, started_at, finished_at, status ENUM, details)
 
 **SQL fajlovi** — izvršavati ručno u numerisanom redu:
 - `001_create_app_user.sql`
@@ -107,6 +109,7 @@ Sesija: `SessionKeys.CURRENT_USER` → `User` objekat.
 - `009_create_app_setting.sql`
 - `010_alter_app_user_email_token.sql`
 - `011_alter_app_user_lockout.sql`
+- `012_create_app_job_log.sql`
 - `101_seed_app_user.sql`
 - `102_seed_admin_local_login.sql` ← samo za lokalni dev, sadrži PBKDF2 hash lozinke "admin"
 - `103_seed_app_language.sql`
