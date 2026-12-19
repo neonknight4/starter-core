@@ -20,8 +20,8 @@ Projekat služi kao baza za buduće aplikacije i zato izmene moraju da ostanu:
 
 ## Obavezna pravila rada
 
-1. Svaka funkcionalna izmena mora da ažurira [`README.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/README.md) ako menja setup, tok rada, login flow, build ili bazu.
-2. Svaka promena šeme baze mora da doda novi SQL fajl u [`db/mysql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql).
+1. Svaka funkcionalna izmena mora da ažurira [`README.md`](README.md) ako menja setup, tok rada, login flow, build ili bazu.
+2. Svaka promena šeme baze mora da doda novi SQL fajl u [`db/mysql`](db/mysql).
 3. SQL fajlovi moraju da budu ručni i izvršivi redom iz baze, bez oslanjanja na automatske migracije.
 4. Svaka tabela mora da ima svoj poseban `create` SQL fajl.
 5. Seed podaci treba da budu u posebnom `seed` fajlu, odvojeno od `create table`.
@@ -30,7 +30,7 @@ Projekat služi kao baza za buduće aplikacije i zato izmene moraju da ostanu:
 8. Stilovi se organizuju modularno u više CSS fajlova pod `src/main/webapp/assets/css`, grupisano po odgovornosti.
 9. Novi UI ekrani moraju da koriste postojeću CSS strukturu ili da prošire odgovarajuće module umesto inline stilova.
 10. Ako se menja login ili autorizacija, mora da se dokumentuje koji tip korisnika ide na koju stranu.
-11. Ako se menja konekcija ka bazi, mora da se ažuriraju i [`README.md`](/home/mihailo-jankovic/NetBeansProjects/starter-core/README.md) i eventualni datasource primeri poput [`context.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/META-INF/context.xml).
+11. Ako se menja konekcija ka bazi, mora da se ažuriraju i [`README.md`](README.md) i eventualni datasource primeri poput [`context.xml`](src/main/webapp/META-INF/context.xml).
 12. Tajne vrednosti ne smeju da ostanu u fajlovima koji idu na Git.
 13. Lozinke, API ključevi i lokalni kredencijali moraju da dolaze iz environment varijabli, system properties ili lokalne server konfiguracije.
 14. Interaktivne UI akcije treba po default-u da koriste AJAX/parcijalni update gde god je to moguće, umesto full-page refresh pristupa.

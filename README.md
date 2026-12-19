@@ -1,5 +1,19 @@
 # starter-core
 
+**English summary.** starter-core is my template for new Jakarta EE web applications. A new project gets working login, user management and an admin panel from day one, so work can start on the actual business logic.
+
+- **Stack:** Java 17, Jakarta EE 10 on TomEE 10, JSP and JSF, MySQL with plain JDBC (no ORM), Maven
+- **Auth:** one login for all roles (SUPERADMIN, ADMIN, REGULAR_USER), registration with email verification, forced password change on first login
+- **REST API** for a mobile client: JWT access and refresh tokens with rotation, OpenAPI docs
+- **Admin panel:** dashboard, paginated user list, create / edit / activate / deactivate users, settings, audit log, CSV export
+- **Security:** PBKDF2 password hashing, CSRF filter, rate limiting, account lockout after 5 failed logins, CORS whitelist, security headers
+- **Other:** scheduled cleanup jobs, Serbian and English UI, avatar upload
+- I used it as the base for a personal trainer app with a Flutter mobile client ([personal_treiner_mobile](https://github.com/neonknight4/personal_treiner_mobile)).
+
+The rest of this README is in Serbian.
+
+---
+
 Starter Maven `war` projekat za Java 17, JSP, JSF i MySQL na TomEE 10.
 
 Zamišljen kao GitHub template za buduće web aplikacije — kada počneš novi projekat, koristiš **Use this template** na GitHubu i dobijaš čist repo sa svim auth, profil i admin infrastrukturom gotovom.
@@ -104,11 +118,11 @@ src/main/java/com/starter/
 
 Ostale lokacije:
 
-- JSP i JSF stranice: [`src/main/webapp`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp)
-- CSS: [`src/main/webapp/assets/css`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/assets/css)
-- Web konfiguracija: [`src/main/webapp/WEB-INF/web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml)
-- SQL skripte za ručno izvršavanje: [`db/mysql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql)
-- flag asseti za language switcher: [`src/main/webapp/assets/flags`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/assets/flags)
+- JSP i JSF stranice: [`src/main/webapp`](src/main/webapp)
+- CSS: [`src/main/webapp/assets/css`](src/main/webapp/assets/css)
+- Web konfiguracija: [`src/main/webapp/WEB-INF/web.xml`](src/main/webapp/WEB-INF/web.xml)
+- SQL skripte za ručno izvršavanje: [`db/mysql`](db/mysql)
+- flag asseti za language switcher: [`src/main/webapp/assets/flags`](src/main/webapp/assets/flags)
 
 ## Login flow
 
@@ -215,19 +229,19 @@ Podržane JVM system properties:
 
 Podržan je i lokalni fajl za development:
 
-- [`src/main/resources/local-db.properties.example`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/resources/local-db.properties.example)
+- [`src/main/resources/local-db.properties.example`](src/main/resources/local-db.properties.example)
 - stvarni lokalni fajl je `src/main/resources/local-db.properties`
 - `local-db.properties` je ignorisan kroz Git i ne ide na remote
 
-Za tvoj lokalni setup koristi ove vrednosti:
+Za lokalni setup postavi ove vrednosti (svoje korisnicko ime i lozinku za MySQL):
 
 ```bash
 STARTER_DB_URL='jdbc:mysql://localhost:3306/db_init?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Belgrade'
-STARTER_DB_USERNAME='mihailo'
+STARTER_DB_USERNAME='<db_user>'
 STARTER_DB_PASSWORD='<db_password>'
 ```
 
-Ako ove vrednosti nisu postavljene, aplikacija pada nazad na vrednosti iz [`web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml), ali taj fajl sada ostaje bez tajni da bi bezbedno išao na Git.
+Ako ove vrednosti nisu postavljene, aplikacija pada nazad na vrednosti iz [`web.xml`](src/main/webapp/WEB-INF/web.xml), ali taj fajl sada ostaje bez tajni da bi bezbedno išao na Git.
 
 Redosled učitavanja konfiguracije je:
 
@@ -236,16 +250,16 @@ Redosled učitavanja konfiguracije je:
 3. `local-db.properties`
 4. `web.xml`
 
-SQL fajlove izvršavaš ručno redom iz foldera [`db/mysql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql).
+SQL fajlove izvršavaš ručno redom iz foldera [`db/mysql`](db/mysql).
 
 ### Opcioni JNDI datasource
 
-Ako kasnije odlučiš da prebaciš konekciju na TomEE datasource, spreman je primer u [`context.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/META-INF/context.xml).
+Ako kasnije odlučiš da prebaciš konekciju na TomEE datasource, spreman je primer u [`context.xml`](src/main/webapp/META-INF/context.xml).
 
 Da pređeš na datasource režim:
 
-1. ostavi ili prilagodi resource u [`context.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/META-INF/context.xml)
-2. u [`web.xml`](/home/mihailo-jankovic/NetBeansProjects/starter-core/src/main/webapp/WEB-INF/web.xml) postavi `app.db.jndi` na `java:comp/env/jdbc/starterDb`
+1. ostavi ili prilagodi resource u [`context.xml`](src/main/webapp/META-INF/context.xml)
+2. u [`web.xml`](src/main/webapp/WEB-INF/web.xml) postavi `app.db.jndi` na `java:comp/env/jdbc/starterDb`
 3. isprazni `app.db.url`, `app.db.username` i `app.db.password`
 
 Preporuka:
@@ -255,21 +269,21 @@ Preporuka:
 
 Redosled za trenutno stanje:
 
-1. [`001_create_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/001_create_app_user.sql)
-2. [`002_alter_app_user_onboarding.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/002_alter_app_user_onboarding.sql)
-3. [`003_create_user_avatar.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/003_create_user_avatar.sql)
-4. [`004_create_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/004_create_app_language.sql)
-5. [`005_alter_app_user_password_hash.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/005_alter_app_user_password_hash.sql)
-6. [`006_create_app_audit_log.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/006_create_app_audit_log.sql)
-7. [`007_create_api_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/007_create_api_token.sql)
-8. [`008_alter_api_token_refresh.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/008_alter_api_token_refresh.sql)
-9. [`009_create_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/009_create_app_setting.sql)
-10. [`010_alter_app_user_email_token.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/010_alter_app_user_email_token.sql)
-11. [`101_seed_app_user.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/101_seed_app_user.sql)
-11. [`102_seed_admin_local_login.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/102_seed_admin_local_login.sql) ← samo lokalni dev
-12. [`103_seed_app_language.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/103_seed_app_language.sql)
-13. [`104_seed_app_setting.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/104_seed_app_setting.sql)
-14. [`105_seed_app_setting_email_verification.sql`](/home/mihailo-jankovic/NetBeansProjects/starter-core/db/mysql/105_seed_app_setting_email_verification.sql)
+1. [`001_create_app_user.sql`](db/mysql/001_create_app_user.sql)
+2. [`002_alter_app_user_onboarding.sql`](db/mysql/002_alter_app_user_onboarding.sql)
+3. [`003_create_user_avatar.sql`](db/mysql/003_create_user_avatar.sql)
+4. [`004_create_app_language.sql`](db/mysql/004_create_app_language.sql)
+5. [`005_alter_app_user_password_hash.sql`](db/mysql/005_alter_app_user_password_hash.sql)
+6. [`006_create_app_audit_log.sql`](db/mysql/006_create_app_audit_log.sql)
+7. [`007_create_api_token.sql`](db/mysql/007_create_api_token.sql)
+8. [`008_alter_api_token_refresh.sql`](db/mysql/008_alter_api_token_refresh.sql)
+9. [`009_create_app_setting.sql`](db/mysql/009_create_app_setting.sql)
+10. [`010_alter_app_user_email_token.sql`](db/mysql/010_alter_app_user_email_token.sql)
+11. [`101_seed_app_user.sql`](db/mysql/101_seed_app_user.sql)
+11. [`102_seed_admin_local_login.sql`](db/mysql/102_seed_admin_local_login.sql) ← samo lokalni dev
+12. [`103_seed_app_language.sql`](db/mysql/103_seed_app_language.sql)
+13. [`104_seed_app_setting.sql`](db/mysql/104_seed_app_setting.sql)
+14. [`105_seed_app_setting_email_verification.sql`](db/mysql/105_seed_app_setting_email_verification.sql)
 
 ### Multilanguage setup
 
